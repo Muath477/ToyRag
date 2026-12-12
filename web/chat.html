@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Toyrag</title>
+  <link rel="stylesheet" href="/static/styles/tokens.css">
+  <link rel="stylesheet" href="/static/styles/sidebar.css">
+  <link rel="stylesheet" href="/static/styles/chat.css">
+  <link rel="stylesheet" href="/static/styles/composer.css">
+  <link rel="stylesheet" href="/static/styles/slash-menu.css">
+  <script type="module" src="/static/chat.js"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <svg width="30" height="30" viewBox="0 0 120 120" role="img" aria-label="شعار Toyrag"><rect x="12" y="58" width="50" height="50" rx="6" fill="#D62839"/><rect x="58" y="12" width="50" height="50" rx="6" fill="#1D6FB8"/><rect x="62" y="62" width="46" height="46" rx="6" fill="#1F7A31"/><line x1="74" y1="52" x2="92" y2="22" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/><circle cx="37" cy="83" r="8" fill="#FFFFFF"/></svg>
+      <span class="wordmark" dir="ltr">toyrag<span class="slash">/</span></span>
+    </div>
+    <button id="new-chat-button" class="block-button" type="button">محادثة جديدة</button>
+    <nav class="side-links">
+      <a href="/" aria-current="page">المحادثة</a>
+      <a href="/plugins">البلوقنات</a>
+    </nav>
+  </aside>
+
+  <main class="chat">
+    <section id="message-list" class="message-list" aria-live="polite">
+      <div id="empty-state" class="empty-state">
+        <h1>وش نبني اليوم؟</h1>
+        <p>اكتب رسالتك، أو اكتب <code dir="ltr">/</code> عشان تختار سكل.</p>
+      </div>
+    </section>
+
+    <form id="composer" class="composer">
+      <ul id="slash-menu" class="slash-menu" hidden></ul>
+      <div class="composer-box">
+        <button id="skill-chip" class="skill-chip" type="button" hidden aria-label="شيل السكل"></button>
+        <label class="visually-hidden" for="message-input">رسالتك</label>
+        <textarea id="message-input" rows="1" placeholder="اكتب رسالتك..."></textarea>
+        <div class="composer-actions">
+          <label class="visually-hidden" for="model-select">الموديل</label>
+          <select id="model-select" class="model-select"></select>
+          <button id="send-button" class="send-button" type="submit" aria-label="أرسل">&#8593;</button>
+        </div>
+      </div>
+      <p id="model-note" class="model-note"></p>
+    </form>
+  </main>
+</body>
+</html>

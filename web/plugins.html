@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>البلوقنات · Toyrag</title>
+  <link rel="stylesheet" href="/static/styles/tokens.css">
+  <link rel="stylesheet" href="/static/styles/sidebar.css">
+  <link rel="stylesheet" href="/static/styles/plugins.css">
+  <script type="module" src="/static/plugins.js"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <svg width="30" height="30" viewBox="0 0 120 120" role="img" aria-label="شعار Toyrag"><rect x="12" y="58" width="50" height="50" rx="6" fill="#D62839"/><rect x="58" y="12" width="50" height="50" rx="6" fill="#1D6FB8"/><rect x="62" y="62" width="46" height="46" rx="6" fill="#1F7A31"/><line x1="74" y1="52" x2="92" y2="22" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/><circle cx="37" cy="83" r="8" fill="#FFFFFF"/></svg>
+      <span class="wordmark" dir="ltr">toyrag<span class="slash">/</span></span>
+    </div>
+    <nav class="side-links">
+      <a href="/">المحادثة</a>
+      <a href="/plugins" aria-current="page">البلوقنات</a>
+    </nav>
+  </aside>
+
+  <main class="plugins-page">
+    <header class="plugins-header">
+      <div>
+        <h1>البلوقنات</h1>
+        <p>ارفع بلوقن بصيغة zip، وسكلزه تطلع لك في قائمة <code dir="ltr">/</code> بالمحادثة.</p>
+      </div>
+      <label class="block-button upload-button">
+        ارفع بلوقن
+        <input id="plugin-file-input" class="visually-hidden" type="file" accept=".zip,application/zip">
+      </label>
+    </header>
+    <p id="upload-status" class="upload-status" role="status"></p>
+
+    <div class="plugins-layout">
+      <section aria-label="البلوقنات المرفوعة">
+        <ul id="plugin-list" class="plugin-list"></ul>
+        <p id="no-plugins" class="muted-note" hidden>ما فيه بلوقنات للحين. ارفع أول واحد.</p>
+      </section>
+      <section aria-label="ملفات البلوقن">
+        <ul id="file-list" class="file-list"></ul>
+      </section>
+      <section class="file-viewer" aria-label="محتوى الملف">
+        <h2 id="file-title" class="file-title" dir="ltr">اختر ملف</h2>
+        <pre id="file-content" class="file-content" dir="auto"></pre>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

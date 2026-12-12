@@ -1,0 +1,45 @@
+.slash-menu {
+  position: absolute;
+  inset-block-end: 100%;
+  inset-inline: 16px;
+  max-block-size: 280px;
+  overflow-y: auto;
+  margin: 0 0 8px;
+  padding: 6px;
+  list-style: none;
+  border: var(--border-chunky);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-block);
+  background: var(--surface);
+}
+
+.slash-menu button {
+  inline-size: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 8px 10px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.slash-menu button:hover {
+  background: var(--raised);
+}
+
+.skill-name {
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+.skill-description,
+.model-note {
+  color: var(--muted);
+  font-size: 14px;
+}

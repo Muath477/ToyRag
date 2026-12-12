@@ -1,0 +1,82 @@
+.composer {
+  position: relative;
+  inline-size: 100%;
+  max-inline-size: var(--chat-width);
+  margin-inline: auto;
+  padding: 0 16px 16px;
+}
+
+.composer-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: var(--border-chunky);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-block);
+  background: var(--surface);
+}
+
+.composer-box textarea {
+  border: none;
+  resize: none;
+  min-block-size: 48px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+}
+
+.composer-box textarea:focus {
+  outline: none;
+}
+
+.composer-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.model-select {
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--raised);
+  color: var(--text);
+  font: inherit;
+}
+
+.send-button {
+  inline-size: 40px;
+  block-size: 40px;
+  border: var(--border-chunky);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-block-sm);
+  background: var(--red);
+  color: var(--on-red);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.send-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.send-button:focus-visible,
+.skill-chip:focus-visible,
+.slash-menu button:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.skill-chip {
+  align-self: flex-start;
+  padding: 4px 10px;
+  border: var(--border-chunky);
+  border-radius: var(--radius-sm);
+  background: var(--green);
+  color: var(--on-green);
+  font-family: var(--font-mono);
+  cursor: pointer;
+}

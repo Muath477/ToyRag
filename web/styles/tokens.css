@@ -1,0 +1,75 @@
+:root {
+  --bg: #FFFFFF;
+  --sidebar: #FFF7E0;
+  --surface: #FFFFFF;
+  --raised: #FFF7E0;
+  --text: #1D1D1B;
+  --muted: #5F5E5A;
+  --line: #E8E2D0;
+  --ink: #1D1D1B;
+  --shadow: #1D1D1B;
+  --red: #D62839;
+  --blue: #1D6FB8;
+  --green: #1F7A31;
+  --yellow: #F2B705;
+  --on-red: #FFFFFF;
+  --on-blue: #FFFFFF;
+  --on-green: #FFFFFF;
+  --on-yellow: #1D1D1B;
+  --scrim: rgba(29,29,27,0.45);
+  --font-brand: "Baloo Bhaijaan 2", sans-serif;
+  --font-read: "IBM Plex Sans Arabic", sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --border-chunky: 2px solid var(--ink);
+  --shadow-block: 3px 3px 0 var(--shadow);
+  --shadow-block-sm: 2px 2px 0 var(--shadow);
+  --chat-width: 760px;
+  --sidebar-width: 272px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161616;
+    --sidebar: #1D1D1C;
+    --surface: #222222;
+    --raised: #2C2C2A;
+    --text: #F5F5F2;
+    --muted: #B0B0AA;
+    --line: #34342F;
+    --ink: #76766F;
+    --shadow: #000000;
+    --red: #FF6B75;
+    --blue: #6FA8E8;
+    --green: #5CC872;
+    --yellow: #F2C94C;
+    --on-red: #161616;
+    --on-blue: #161616;
+    --on-green: #161616;
+    --on-yellow: #161616;
+    --scrim: rgba(0,0,0,0.6);
+  }
+}
+
+[data-theme="dark"] {
+  --bg: #161616;
+  --sidebar: #1D1D1C;
+  --surface: #222222;
+  --raised: #2C2C2A;
+  --text: #F5F5F2;
+  --muted: #B0B0AA;
+  --line: #34342F;
+  --ink: #76766F;
+  --shadow: #000000;
+  --red: #FF6B75;
+  --blue: #6FA8E8;
+  --green: #5CC872;
+  --yellow: #F2C94C;
+  --on-red: #161616;
+  --on-blue: #161616;
+  --on-green: #161616;
+  --on-yellow: #161616;
+  --scrim: rgba(0,0,0,0.6);
+}
