@@ -1,0 +1,60 @@
+.tool-line {
+  margin: 0;
+  padding: 6px 12px;
+  border-inline-start: 3px solid var(--blue);
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.permission-card {
+  padding: 14px 16px;
+  border: var(--border-chunky);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-block);
+  background: var(--raised);
+}
+
+.permission-title {
+  margin: 0 0 10px;
+  font-weight: 700;
+}
+
+.permission-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.permission-options button {
+  padding: 8px 14px;
+  border: var(--border-chunky);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-block-sm);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.permission-options button:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.allow-button {
+  background: var(--green);
+  color: var(--on-green);
+}
+
+.reject-button {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.permission-result {
+  margin: 8px 0 0;
+  color: var(--muted);
+}
+
+.permission-result:empty {
+  display: none;
+}

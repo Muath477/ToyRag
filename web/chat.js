@@ -1,42 +1,47 @@
 import { loadModelMenu, getChosenModelId } from "/static/model-menu.js";
-import { loadSlashMenu, updateSlashMenu, pickFirstSkill } from "/static/slash-menu.js";
-import { getChosenSkill, clearChosenSkill } from "/static/slash-menu.js";
+import {
+  loadSlashMenu, updateSlashMenu, pickFirstSkill, getChosenSkill, clearChosenSkill,
+} from "/static/slash-menu.js";
+import { addBubble, showToolUpdate, showSavedMessages } from "/static/message-view.js";
+import { startReply, addToReply, dropEmptyReply } from "/static/reply-bubble.js";
+import { showReplyError, endReply } from "/static/reply-bubble.js";
+import { showPermissionCard, closeOpenPermissionCards } from "/static/permission-card.js";
+import { loadChatList, setChatOpener } from "/static/chat-list.js";
 
-const messageList = document.getElementById("message-list");
-const emptyState = document.getElementById("empty-state");
 const composer = document.getElementById("composer");
 const messageInput = document.getElementById("message-input");
 const sendButton = document.getElementById("send-button");
 const newChatButton = document.getElementById("new-chat-button");
-
 const RECONNECT_DELAY = 1500;
-
 let chatSocket = null;
-let replyBubble = null;
-
-function addBubble(role, text) {
-  emptyState.hidden = true;
-  const bubble = document.createElement("div");
-  bubble.className = `bubble ${role}`;
-  bubble.textContent = text;
-  messageList.append(bubble);
-  messageList.scrollTop = messageList.scrollHeight;
-  return bubble;
-}
+let openChatId = null;
 
 function finishReply() {
-  replyBubble = null;
+  endReply();
+  closeOpenPermissionCards();
   sendButton.disabled = false;
+}
+
+function answerPermission(requestId, optionId) {
+  const answer = { type: "permission_answer", requestId: requestId, optionId: optionId };
+  chatSocket.send(JSON.stringify(answer));
 }
 
 function showServerMessage(event) {
   const message = JSON.parse(event.data);
   if (message.type === "text") {
-    replyBubble.textContent += message.text;
-    messageList.scrollTop = messageList.scrollHeight;
+    addToReply(message.text);
+  } else if (message.type === "chat") {
+    openChatId = message.chatId;
+    loadChatList(openChatId);
+  } else if (message.type === "tool") {
+    dropEmptyReply();
+    showToolUpdate(message);
+  } else if (message.type === "permission") {
+    dropEmptyReply();
+    showPermissionCard(message, answerPermission);
   } else if (message.type === "error") {
-    replyBubble.classList.add("error");
-    replyBubble.textContent = `صار خطأ: ${message.text}`;
+    showReplyError(message.text);
     finishReply();
   } else if (message.type === "done") {
     finishReply();
@@ -50,12 +55,9 @@ function openChatSocket() {
   chatSocket.addEventListener("close", reconnectAfterDrop);
 }
 
-function reconnectAfterDrop(event) {
-  if (event.target !== chatSocket) {
-    return;
-  }
-  if (replyBubble) {
-    replyBubble.textContent = "انقطع الاتصال بالسيرفر، أعد إرسال رسالتك.";
+function reconnectAfterDrop() {
+  if (sendButton.disabled) {
+    showReplyError("انقطع الاتصال بالسيرفر، أعد إرسال رسالتك.");
     finishReply();
   }
   setTimeout(openChatSocket, RECONNECT_DELAY);
@@ -63,24 +65,26 @@ function reconnectAfterDrop(event) {
 
 function sendMessage() {
   const text = messageInput.value.trim();
-  if (!text || replyBubble || chatSocket.readyState !== WebSocket.OPEN) {
+  if (!text || sendButton.disabled || chatSocket.readyState !== WebSocket.OPEN) {
     return;
   }
   const skillName = getChosenSkill();
   addBubble("user", skillName ? `/${skillName} ${text}` : text);
-  replyBubble = addBubble("assistant", "");
+  startReply();
   sendButton.disabled = true;
-  chatSocket.send(JSON.stringify({ text: text, modelId: getChosenModelId(), skill: skillName }));
+  const message = { type: "message", text: text, modelId: getChosenModelId() };
+  chatSocket.send(JSON.stringify({ ...message, skill: skillName, chatId: openChatId }));
   messageInput.value = "";
   clearChosenSkill();
 }
 
-function startNewChat() {
-  chatSocket.close();
-  messageList.replaceChildren(emptyState);
-  emptyState.hidden = false;
-  finishReply();
-  openChatSocket();
+function showChat(chatId, savedMessages) {
+  if (sendButton.disabled) {
+    return;
+  }
+  openChatId = chatId;
+  showSavedMessages(savedMessages);
+  loadChatList(openChatId);
 }
 
 messageInput.addEventListener("input", updateSlashMenu);
@@ -97,8 +101,10 @@ composer.addEventListener("submit", (event) => {
   event.preventDefault();
   sendMessage();
 });
-newChatButton.addEventListener("click", startNewChat);
+newChatButton.addEventListener("click", () => showChat(null, []));
+setChatOpener(showChat);
 
 openChatSocket();
 loadModelMenu();
 loadSlashMenu();
+loadChatList(null);

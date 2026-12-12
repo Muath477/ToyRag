@@ -18,6 +18,9 @@ body {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  block-size: 100vh;
+  position: sticky;
+  inset-block-start: 0;
   background: var(--sidebar);
   border-inline-start: 1px solid var(--line);
 }
@@ -95,6 +98,8 @@ body {
 
   .sidebar {
     inline-size: 100%;
+    block-size: auto;
+    position: static;
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;

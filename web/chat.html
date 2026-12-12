@@ -9,6 +9,8 @@
   <link rel="stylesheet" href="/static/styles/chat.css">
   <link rel="stylesheet" href="/static/styles/composer.css">
   <link rel="stylesheet" href="/static/styles/slash-menu.css">
+  <link rel="stylesheet" href="/static/styles/chat-list.css">
+  <link rel="stylesheet" href="/static/styles/permission-card.css">
   <script type="module" src="/static/chat.js"></script>
 </head>
 <body>
@@ -21,7 +23,10 @@
     <nav class="side-links">
       <a href="/" aria-current="page">المحادثة</a>
       <a href="/plugins">البلوقنات</a>
+      <a href="/mcp">سيرفرات MCP</a>
     </nav>
+    <h2 class="chat-list-heading">محادثاتك</h2>
+    <ul id="chat-list" class="chat-list"></ul>
   </aside>
 
   <main class="chat">

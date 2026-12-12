@@ -5,13 +5,16 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from app import settings
+from app.chat_history import delete_chat, list_chats, load_messages
 from app.chat_socket import run_chat_socket
+from app.mcp_routes import mcp_router
 from app.model_choices import list_all_models
 from app.plugin_library import PluginError, list_plugin_files, list_plugins, read_plugin_file
 from app.plugin_upload import install_plugin, read_upload_bytes
 from app.skill_library import list_skills
 
 app = FastAPI(title="Toyrag")
+app.include_router(mcp_router)
 
 
 @app.get("/")
@@ -22,6 +25,27 @@ def chat_page():
 @app.get("/plugins")
 def plugins_page():
     return FileResponse(os.path.join(settings.WEB_FOLDER, "plugins.html"))
+
+
+@app.get("/mcp")
+def mcp_page():
+    return FileResponse(os.path.join(settings.WEB_FOLDER, "mcp.html"))
+
+
+@app.get("/api/chats")
+def get_chats():
+    return list_chats(settings.HISTORY_FILE)
+
+
+@app.get("/api/chats/{chat_id}/messages")
+def get_chat_messages(chat_id: int):
+    return load_messages(settings.HISTORY_FILE, chat_id)
+
+
+@app.delete("/api/chats/{chat_id}")
+def remove_chat(chat_id: int):
+    delete_chat(settings.HISTORY_FILE, chat_id)
+    return {"deleted": chat_id}
 
 
 @app.get("/api/models")

@@ -2,30 +2,56 @@ import json
 import os
 import sys
 
+session_servers = []
+
 
 def send(message):
     sys.stdout.write(json.dumps(message, ensure_ascii=False) + "\n")
     sys.stdout.flush()
 
 
-def send_chunk(session_id, text):
-    update = {"sessionUpdate": "agent_message_chunk", "content": {"type": "text", "text": text}}
+def send_update(session_id, update):
     send({"jsonrpc": "2.0", "method": "session/update", "params": {"sessionId": session_id, "update": update}})
+
+
+def send_chunk(session_id, text):
+    send_update(session_id, {"sessionUpdate": "agent_message_chunk", "content": {"type": "text", "text": text}})
+
+
+def ask_permission(session_id):
+    send_update(session_id, {"sessionUpdate": "tool_call", "toolCallId": "t1", "title": "List files", "status": "pending"})
+    options = [{"optionId": "allow", "name": "Allow", "kind": "allow_once"}]
+    options.append({"optionId": "reject", "name": "Reject", "kind": "reject_once"})
+    tool_call = {"toolCallId": "t1", "title": "List files"}
+    params = {"sessionId": session_id, "toolCall": tool_call, "options": options}
+    send({"jsonrpc": "2.0", "id": "permission-1", "method": "session/request_permission", "params": params})
+    answer = json.loads(sys.stdin.readline())
+    outcome = answer["result"]["outcome"]
+    send_chunk(session_id, outcome.get("optionId", outcome["outcome"]))
 
 
 def answer_prompt(request):
     session_id = request["params"]["sessionId"]
     user_text = request["params"]["prompt"][0]["text"]
-    send_chunk(session_id, os.environ["GOOSE_MODEL"] + ": ")
-    send_chunk(session_id, user_text)
+    if user_text.endswith("use a tool"):
+        ask_permission(session_id)
+    elif user_text.endswith("count servers"):
+        send_chunk(session_id, f"servers: {len(session_servers)}")
+    else:
+        send_chunk(session_id, os.environ["GOOSE_MODEL"] + ": ")
+        send_chunk(session_id, user_text)
     send({"jsonrpc": "2.0", "id": request["id"], "result": {"stopReason": "end_turn"}})
 
 
-for line in sys.stdin:
+while True:
+    line = sys.stdin.readline()
+    if not line:
+        break
     request = json.loads(line)
     if request["method"] == "initialize":
         send({"jsonrpc": "2.0", "id": request["id"], "result": {"protocolVersion": 1}})
     elif request["method"] == "session/new":
+        session_servers = request["params"]["mcpServers"]
         send({"jsonrpc": "2.0", "id": request["id"], "result": {"sessionId": "fake-session"}})
     elif request["method"] == "session/prompt":
         answer_prompt(request)

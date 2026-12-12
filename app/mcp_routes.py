@@ -1,0 +1,31 @@
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel
+
+from app import settings
+from app.mcp_servers import McpServerError, add_mcp_server, read_mcp_servers, remove_mcp_server
+
+mcp_router = APIRouter()
+
+
+class McpServerForm(BaseModel):
+    name: str
+    url: str
+
+
+@mcp_router.get("/api/mcp-servers")
+def get_mcp_servers():
+    return read_mcp_servers(settings.MCP_SERVERS_FILE)
+
+
+@mcp_router.post("/api/mcp-servers")
+def save_mcp_server(form: McpServerForm):
+    try:
+        return add_mcp_server(settings.MCP_SERVERS_FILE, form.name, form.url)
+    except McpServerError as problem:
+        raise HTTPException(status_code=400, detail=str(problem))
+
+
+@mcp_router.delete("/api/mcp-servers/{server_name}")
+def delete_mcp_server(server_name: str):
+    remove_mcp_server(settings.MCP_SERVERS_FILE, server_name)
+    return {"deleted": server_name}
