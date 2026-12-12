@@ -12,6 +12,8 @@ flowchart LR
     Goose -- "HTTPS (opt-in)" --> Api["API provider"]
     App -- "files" --> Plugins[("plugins volume")]
     App -- "files" --> Skills[("skills folder")]
+    App -- "SQLite" --> History[("chats.db")]
+    Goose -- "HTTP" --> Mcp["MCP servers"]
 ```
 
 ## Message flow
@@ -24,8 +26,12 @@ sequenceDiagram
     B->>A: {text, modelId, skill}
     A->>A: add skill instructions to the prompt
     A->>G: session/prompt
-    G-->>A: session/update (text chunks)
-    A-->>B: {type: text}
+    G-->>A: session/update (text chunks, tool calls)
+    A-->>B: {type: text} / {type: tool}
+    G->>A: session/request_permission
+    A-->>B: {type: permission}
+    B->>A: {type: permission_answer}
+    A->>G: selected option or cancelled
     G->>A: result stopReason
     A-->>B: {type: done}
 ```
@@ -36,15 +42,22 @@ sequenceDiagram
 |---|---|
 | `app/main.py` | Routes: pages, models, skills, plugins, chat socket |
 | `app/settings.py` | Reads settings from environment variables |
-| `app/chat_socket.py` | One chat connection: picks the model, builds the prompt, streams the reply |
+| `app/chat_socket.py` | WebSocket loop: reads client messages and sends them to the connection |
+| `app/chat_connection.py` | One browser connection: picks the chat and model, streams the reply, asks for permission |
+| `app/chat_prompt.py` | Adds skill instructions and earlier messages to the prompt |
+| `app/chat_history.py` | Saves chats and messages in SQLite |
 | `app/goose_chat.py` | Starts `goose acp` and talks ACP (JSON-RPC over stdio) |
+| `app/goose_updates.py` | Reads text, tool and permission messages from goose |
+| `app/mcp_servers.py`, `app/mcp_routes.py` | Saves MCP servers and serves the MCP API |
 | `app/model_choices.py` | Lists local models from Ollama and API models from settings |
 | `app/skill_library.py` | Finds `SKILL.md` files in the skills folder and in plugins |
 | `app/plugin_upload.py` | Reads an upload, checks the zip and saves it safely |
 | `app/plugin_library.py` | Lists saved plugins and reads their files |
 | `web/chat.html` + `chat.js` | Chat page |
 | `web/plugins.html` + `plugins.js` | Plugins page |
+| `web/mcp.html` + `mcp.js` | MCP servers page |
 | `web/model-menu.js`, `web/slash-menu.js` | Model picker and `/` menu used by the chat page |
+| `web/message-view.js`, `web/permission-card.js`, `web/chat-list.js` | Messages, permission cards and saved chats on the chat page |
 | `web/styles/` | Locked tokens, sidebar shared by both pages, one stylesheet per part |
 
 ## Folder layout
@@ -57,9 +70,9 @@ tests/      pytest tests, with a fake goose for chat tests
 docs/       requirements, design, plan, ADRs
 ```
 
-## Known limits of slice 1
+## Known limits
 
-- goose runs in `chat` mode, so the model has no tools yet.
-- Changing the model restarts goose, so the model starts the conversation fresh.
-- A plugin skill sends its `SKILL.md` text only; files it points to are not read yet.
+- goose sees a skill's `SKILL.md` text only; files it points to are read only if the model asks for them with a tool.
+- A new goose session gets the last 12,000 characters of the chat, not the whole chat.
+- Computer and browser control is what goose and MCP servers offer from inside the container; there is no control of the Windows desktop yet.
 - Fonts fall back to system fonts until they are bundled.

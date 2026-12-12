@@ -17,10 +17,10 @@ Toyrag is a private chat platform that runs on one laptop. It looks and feels li
 | REQ-04 | Typing `/` lists skills and runs the chosen skill on the next message. | Must | 1 |
 | REQ-05 | The user uploads a plugin zip, sees its files and reads their content. | Must | 1 |
 | REQ-06 | Skills inside uploaded plugins appear in the `/` menu as `plugin:skill`. | Must | 1 |
-| REQ-07 | The user adds an MCP server by pasting its URL. | Should | 3 |
+| REQ-07 | The user adds an MCP server by pasting its URL. | Should | 2 |
 | REQ-08 | The model can use the computer and the browser, and asks before each risky step. | Should | 2 |
-| REQ-09 | Conversations are saved and can be reopened. | Should | 4 |
-| REQ-10 | Switching model keeps the conversation history. | Could | 4 |
+| REQ-09 | Conversations are saved and can be reopened. | Should | 2 |
+| REQ-10 | Switching model keeps the conversation history. | Could | 2 |
 
 ## Non-functional requirements
 

@@ -9,7 +9,7 @@ RUN curl -fsSL "https://github.com/aaif-goose/goose/releases/download/${GOOSE_VE
     | CONFIGURE=false GOOSE_BIN_DIR=/usr/local/bin bash
 
 RUN useradd --create-home --uid 1000 toyrag \
-    && mkdir -p /data/plugins /workspace \
+    && mkdir -p /data /workspace \
     && chown -R toyrag:toyrag /data /workspace
 
 WORKDIR /app
@@ -21,7 +21,7 @@ COPY skills /skills
 
 USER toyrag
 ENV TOYRAG_SKILLS_FOLDER=/skills \
-    TOYRAG_PLUGINS_FOLDER=/data/plugins \
+    TOYRAG_DATA_FOLDER=/data \
     TOYRAG_WORK_FOLDER=/workspace
 
 EXPOSE 8000

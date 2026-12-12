@@ -8,6 +8,9 @@ A private chat platform that runs on your own laptop. Arabic right-to-left inter
 - Model picker: local Ollama models and API models, with a note that says where the message goes
 - Type `/` to pick a skill for the next message
 - Plugins page: upload a plugin zip, browse its files and read them; its skills show up in the `/` menu as `plugin:skill`
+- Tools: the model can use goose tools and MCP tools, and every tool call shows a card in the chat that waits for your Allow or Reject
+- MCP page: paste an MCP server URL and its tools are ready from the next message
+- Saved chats in the sidebar; reopen one and carry on, even with a different model
 
 ## Run it
 
@@ -40,8 +43,9 @@ Then run `docker compose up -d` again. API models send your message outside your
 | `OLLAMA_HOST` | `http://localhost:11434` | Where Ollama runs |
 | `TOYRAG_API_MODELS` | empty | Comma list of `provider/model` |
 | `TOYRAG_GOOSE_COMMAND` | `goose` | Command that starts goose |
+| `TOYRAG_GOOSE_MODE` | `approve` | `approve` asks before every tool, `chat` turns tools off, `smart_approve` asks only for risky tools |
 | `TOYRAG_SKILLS_FOLDER` | `skills` | Folder with built-in skills |
-| `TOYRAG_PLUGINS_FOLDER` | `data/plugins` | Where uploaded plugins are saved |
+| `TOYRAG_DATA_FOLDER` | `data` | Saved chats, uploaded plugins and MCP servers |
 | `TOYRAG_WORK_FOLDER` | current folder | Folder the agent works in |
 
 ## Add a skill
@@ -55,6 +59,10 @@ description: One line that says what it does.
 ---
 The instructions the model follows.
 ```
+
+## MCP servers inside Docker
+
+The app runs inside a container, so `localhost` in an MCP URL means the container itself. To reach a server that runs on your Windows machine, use `http://host.docker.internal:PORT/...`.
 
 ## Run without Docker
 

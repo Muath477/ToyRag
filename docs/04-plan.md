@@ -1,18 +1,17 @@
 # Plan
 
-## Slice 1: done
+## Done
 
-Chat page, model picker (local or API), `/` skills, plugin upload and file viewer, Docker Compose. Covers REQ-01 to REQ-06.
+| Slice | What | Requirements |
+|---|---|---|
+| 1 | Chat page, model picker, `/` skills, plugin upload and viewer, Docker Compose | REQ-01 to REQ-06 |
+| 2 | goose tools with a permission card per tool call, MCP servers by URL, saved chats, history kept on model switch | REQ-07 to REQ-10 |
 
-## Next slices
+## Next
 
-| Slice | Goal | Requirements | Main risk |
-|---|---|---|---|
-| 2 | Turn on goose tools and show each permission request as a card in the chat | REQ-08 | Small local models call tools badly |
-| 3 | Add an MCP server by URL and pass it to `session/new` | REQ-07 | Only real MCP servers can be added, not any website |
-| 4 | Save chats in SQLite and keep history on model switch with `session/load` | REQ-09, REQ-10 | Session format changes between goose versions |
-| 5 | Bundle the three fonts and finish the dark theme | NFR-05 | None |
-
-## Check before slice 2
-
-Run the blind tool-calling test from the idea document on `qwen3.5:4b` and `qwen3.5:9b`. If neither passes, slice 2 uses API models for tools and keeps local models for plain chat.
+| Slice | Goal | Main risk |
+|---|---|---|
+| 3 | Run the blind tool-calling test on `qwen3.5:4b` and `qwen3.5:9b`, then set the default model and goose mode from the result | Small local models call tools badly |
+| 4 | Browser control through a browser MCP server, with its own permission rules | A browser inside a container cannot see the user's own signed-in browser |
+| 5 | Bundle the three fonts and finish the dark theme | None |
+| 6 | Show and pick skills from plugins inside the chat menu by plugin | Many skills make the menu long |

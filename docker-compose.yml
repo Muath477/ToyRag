@@ -9,7 +9,7 @@ services:
     environment:
       OLLAMA_HOST: http://ollama:11434
     volumes:
-      - toyrag-plugins:/data/plugins
+      - toyrag-data:/data
       - ./workspace:/workspace
     depends_on:
       - ollama
@@ -22,5 +22,5 @@ services:
       - ollama-models:/root/.ollama
 
 volumes:
-  toyrag-plugins:
+  toyrag-data:
   ollama-models:
