@@ -18,9 +18,11 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY app ./app
 COPY web ./web
 COPY skills /skills
+COPY agents /agents
 
 USER toyrag
 ENV TOYRAG_SKILLS_FOLDER=/skills \
+    TOYRAG_AGENTS_FOLDER=/agents \
     TOYRAG_DATA_FOLDER=/data \
     TOYRAG_WORK_FOLDER=/workspace
 

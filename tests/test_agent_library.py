@@ -10,9 +10,8 @@ def write_agent(folder, name, tools_line, body="Find the bug."):
 def test_built_in_agent_gets_folder_as_category(tmp_path):
     write_agent(tmp_path / "agents" / "coding", "bug-finder", "tools: files, shell\n")
     agents = list_agents(str(tmp_path / "agents"), str(tmp_path / "no-plugins"))
-    assert agents == [
-        {"name": "bug-finder", "description": "Fix bugs", "category": "coding", "tools": ["files", "shell"]}
-    ]
+    expected_card = {"name": "bug-finder", "description": "Fix bugs", "category": "coding"}
+    assert agents == [{**expected_card, "tools": ["files", "shell"]}]
 
 
 def test_plugin_agent_gets_plugin_name_first(tmp_path):
@@ -40,7 +39,8 @@ def test_agent_without_body_is_skipped(tmp_path):
 
 def test_unknown_agent_returns_none(tmp_path):
     write_agent(tmp_path / "agents" / "coding", "bug-finder", "")
-    assert load_agent(str(tmp_path / "agents"), str(tmp_path / "no-plugins"), "../bug-finder") is None
+    agents_folder = str(tmp_path / "agents")
+    assert load_agent(agents_folder, str(tmp_path / "no-plugins"), "../bug-finder") is None
 
 
 def test_agent_with_no_tools_tells_model_not_to_call_tools(tmp_path):
@@ -54,7 +54,8 @@ def test_agent_with_no_tools_tells_model_not_to_call_tools(tmp_path):
 def test_agent_with_tools_names_only_those_tools(tmp_path):
     write_agent(tmp_path / "agents" / "coding", "bug-finder", "tools: files, shell\n")
     agent = load_agent(str(tmp_path / "agents"), str(tmp_path / "no-plugins"), "bug-finder")
-    assert "Use only these tools, and only when the task needs them: files, shell." in add_agent_to_prompt(agent, "hi")
+    tool_rule = "Use only these tools, and only when the task needs them: files, shell."
+    assert tool_rule in add_agent_to_prompt(agent, "hi")
 
 
 def test_agent_without_tools_line_may_use_any_tool(tmp_path):
