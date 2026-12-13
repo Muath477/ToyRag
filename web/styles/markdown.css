@@ -1,0 +1,60 @@
+.bubble.assistant > :first-child {
+  margin-block-start: 0;
+}
+
+.bubble.assistant > :last-child {
+  margin-block-end: 0;
+}
+
+.bubble.assistant p {
+  margin: 0 0 12px;
+}
+
+.bubble.assistant h3 {
+  margin: 20px 0 8px;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.bubble.assistant ul,
+.bubble.assistant ol {
+  margin: 0 0 12px;
+  padding-inline-start: 22px;
+}
+
+.bubble.assistant li {
+  margin-block: 4px;
+}
+
+.bubble.assistant li::marker {
+  color: var(--muted);
+}
+
+.bubble.assistant strong {
+  font-weight: 700;
+}
+
+.bubble code {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--raised);
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+}
+
+.bubble.assistant pre {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--sidebar);
+  text-align: start;
+  line-height: 1.6;
+}
+
+.bubble.assistant pre code {
+  padding: 0;
+  background: none;
+  white-space: pre;
+}

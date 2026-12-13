@@ -8,7 +8,7 @@
   isolation: isolate;
 }
 
-.chat::before {
+.chat:has(#empty-state:not([hidden]))::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -53,7 +53,6 @@
 
 .bubble {
   line-height: 1.85;
-  white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
@@ -64,6 +63,7 @@
   border: 1px solid var(--line);
   border-radius: 18px;
   background: var(--raised);
+  white-space: pre-wrap;
 }
 
 .bubble.assistant:empty::after {

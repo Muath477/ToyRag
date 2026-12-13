@@ -1,3 +1,5 @@
+import { showMarkdown } from "/static/markdown-view.js";
+
 const messageList = document.getElementById("message-list");
 const emptyState = document.getElementById("empty-state");
 
@@ -16,30 +18,47 @@ export function addBubble(role, text) {
   emptyState.hidden = true;
   const bubble = document.createElement("div");
   bubble.className = `bubble ${role}`;
-  bubble.textContent = text;
+  if (role === "assistant") {
+    bubble.dataset.markdown = text;
+    showMarkdown(bubble, text);
+  } else {
+    bubble.textContent = text;
+  }
   messageList.append(bubble);
   scrollToEnd();
   return bubble;
 }
 
 export function addReplyText(bubble, text) {
-  bubble.textContent += text;
+  bubble.dataset.markdown = (bubble.dataset.markdown || "") + text;
+  showMarkdown(bubble, bubble.dataset.markdown);
   scrollToEnd();
 }
 
+function makeToolLine(toolId) {
+  const toolLine = document.createElement("p");
+  toolLine.className = "tool-line";
+  toolLine.dataset.toolId = toolId;
+  const toolName = document.createElement("span");
+  toolName.className = "tool-name";
+  toolName.dir = "ltr";
+  toolName.textContent = "أداة";
+  const toolState = document.createElement("span");
+  toolState.className = "tool-state";
+  toolLine.append(toolName, toolState);
+  messageList.append(toolLine);
+  return toolLine;
+}
+
 export function showToolUpdate(toolUpdate) {
-  let toolLine = messageList.querySelector(`[data-tool-id="${CSS.escape(toolUpdate.id)}"]`);
-  if (!toolLine) {
-    toolLine = document.createElement("p");
-    toolLine.className = "tool-line";
-    toolLine.dataset.toolId = toolUpdate.id;
-    messageList.append(toolLine);
-  }
+  const toolLine = messageList.querySelector(`[data-tool-id="${CSS.escape(toolUpdate.id)}"]`)
+    || makeToolLine(toolUpdate.id);
   if (toolUpdate.title) {
-    toolLine.dataset.title = toolUpdate.title;
+    toolLine.querySelector(".tool-name").textContent = toolUpdate.title;
+    toolLine.title = toolUpdate.title;
   }
-  const statusName = TOOL_STATUS_NAMES[toolUpdate.status] || toolUpdate.status;
-  toolLine.textContent = `أداة: ${toolLine.dataset.title || "بدون اسم"} · ${statusName}`;
+  toolLine.dataset.status = toolUpdate.status;
+  toolLine.querySelector(".tool-state").textContent = TOOL_STATUS_NAMES[toolUpdate.status] || toolUpdate.status;
   scrollToEnd();
 }
 
