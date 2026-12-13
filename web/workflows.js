@@ -25,6 +25,7 @@ function fillWorkflowForm(workflow, name) {
   workflowName.value = name;
   workflowDescription.value = workflow.description;
   showSteps(workflow.steps);
+  workflowForm.closest("details").open = true;
   workflowName.focus();
 }
 

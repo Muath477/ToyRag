@@ -26,18 +26,21 @@
       </div>
     </header>
 
-    <form id="workflow-form" class="builder-form">
-      <label for="workflow-name">الاسم</label>
-      <input id="workflow-name" dir="ltr" required pattern="[a-z0-9][a-z0-9\-]{1,39}" placeholder="my-report">
-      <label for="workflow-description">وش يسوي</label>
-      <input id="workflow-description" placeholder="يبحث ثم يكتب تقرير">
-      <span class="field-label">الخطوات</span>
-      <ol id="step-list" class="step-list"></ol>
-      <div class="form-actions">
-        <button id="add-step-button" class="small-button" type="button">أضف خطوة</button>
-        <button class="block-button" type="submit">احفظ الورك فلو</button>
-      </div>
-    </form>
+    <details class="builder-drawer">
+      <summary class="block-button">ورك فلو جديد</summary>
+      <form id="workflow-form" class="builder-form">
+        <label for="workflow-name">الاسم</label>
+        <input id="workflow-name" dir="ltr" required pattern="[a-z0-9][a-z0-9\-]{1,39}" placeholder="my-report">
+        <label for="workflow-description">وش يسوي</label>
+        <input id="workflow-description" placeholder="يبحث ثم يكتب تقرير">
+        <span class="field-label">الخطوات</span>
+        <ol id="step-list" class="step-list"></ol>
+        <div class="form-actions">
+          <button id="add-step-button" class="small-button" type="button">أضف خطوة</button>
+          <button class="block-button" type="submit">احفظ الورك فلو</button>
+        </div>
+      </form>
+    </details>
     <p id="workflow-status" class="builder-status" role="status"></p>
 
     <ul id="workflow-list" class="builder-list"></ul>

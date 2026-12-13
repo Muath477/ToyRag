@@ -26,26 +26,29 @@
       </div>
     </header>
 
-    <form id="agent-form" class="builder-form">
-      <label for="agent-name">الاسم</label>
-      <input id="agent-name" dir="ltr" required pattern="[a-z0-9][a-z0-9\-]{1,39}" placeholder="trip-planner">
-      <label for="agent-description">وش يسوي</label>
-      <input id="agent-description" required placeholder="يرتب لي رحلة يوم بيوم">
-      <span class="field-label">الأدوات</span>
-      <div class="choice-row">
-        <label><input type="checkbox" name="tool" value="files"> ملفات</label>
-        <label><input type="checkbox" name="tool" value="shell"> أوامر</label>
-        <label><input type="checkbox" name="tool" value="web"> ويب</label>
-        <label><input type="checkbox" name="tool" value="any"> أي أداة</label>
-      </div>
-      <label for="agent-instructions">التعليمات</label>
-      <textarea id="agent-instructions" rows="8" required placeholder="You are a trip planner. ..."></textarea>
-      <button class="block-button" type="submit">احفظ الوكيل</button>
-    </form>
+    <details class="builder-drawer">
+      <summary class="block-button">وكيل جديد</summary>
+      <form id="agent-form" class="builder-form">
+        <label for="agent-name">الاسم</label>
+        <input id="agent-name" dir="ltr" required pattern="[a-z0-9][a-z0-9\-]{1,39}" placeholder="trip-planner">
+        <label for="agent-description">وش يسوي</label>
+        <input id="agent-description" required placeholder="يرتب لي رحلة يوم بيوم">
+        <span class="field-label">الأدوات</span>
+        <div class="choice-row">
+          <label><input type="checkbox" name="tool" value="files"> ملفات</label>
+          <label><input type="checkbox" name="tool" value="shell"> أوامر</label>
+          <label><input type="checkbox" name="tool" value="web"> ويب</label>
+          <label><input type="checkbox" name="tool" value="any"> أي أداة</label>
+        </div>
+        <label for="agent-instructions">التعليمات</label>
+        <textarea id="agent-instructions" rows="8" required placeholder="You are a trip planner. ..."></textarea>
+        <button class="block-button" type="submit">احفظ الوكيل</button>
+      </form>
+    </details>
     <p id="agent-status" class="builder-status" role="status"></p>
 
     <ul id="agent-list" class="builder-list"></ul>
-    <p id="no-agents" class="builder-status" hidden>ما سويت وكيل للحين.</p>
+    <p id="no-agents" class="builder-status" hidden>ما سويت وكيل للحين. اضغط «وكيل جديد» وابدأ بأول واحد.</p>
     </div>
   </main>
 </body>

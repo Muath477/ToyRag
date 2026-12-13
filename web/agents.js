@@ -24,6 +24,7 @@ function fillAgentForm(agent) {
   for (const box of toolBoxes) {
     box.checked = agent.tools.includes(box.value);
   }
+  agentForm.closest("details").open = true;
   agentName.focus();
 }
 

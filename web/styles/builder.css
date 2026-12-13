@@ -76,3 +76,16 @@
     grid-column: 1;
   }
 }
+
+.builder-drawer > summary {
+  inline-size: fit-content;
+  list-style: none;
+}
+
+.builder-drawer > summary::-webkit-details-marker {
+  display: none;
+}
+
+.builder-drawer[open] > summary {
+  margin-block-end: 12px;
+}
