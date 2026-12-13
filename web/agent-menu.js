@@ -1,4 +1,5 @@
 import { addChosenAgent } from "/static/agent-chips.js";
+import { makeMenuRow, readableName } from "/static/menu-row.js";
 
 const messageInput = document.getElementById("message-input");
 const agentMenu = document.getElementById("agent-menu");
@@ -24,24 +25,13 @@ function findMatchingAgents() {
 }
 
 function addAgentToMenu(agent, onChoose) {
-  const item = document.createElement("li");
-  const button = document.createElement("button");
-  button.type = "button";
-  const nameText = document.createElement("span");
-  nameText.className = "skill-name";
-  nameText.dir = "ltr";
-  nameText.textContent = `@${agent.name}`;
-  const categoryText = document.createElement("span");
-  categoryText.className = "agent-category";
-  categoryText.dir = "ltr";
-  categoryText.textContent = agent.category;
-  const descriptionText = document.createElement("span");
-  descriptionText.className = "skill-description";
-  descriptionText.textContent = agent.description;
-  button.append(nameText, categoryText, descriptionText);
-  button.addEventListener("click", onChoose);
-  item.append(button);
-  agentMenu.append(item);
+  agentMenu.append(makeMenuRow({
+    icon: "agent",
+    name: agent.label || readableName(agent.name),
+    command: `@${agent.name}`,
+    description: `${agent.category} · ${agent.description}`,
+    onPick: onChoose,
+  }));
 }
 
 function isTeamCommandStart(text) {
@@ -57,6 +47,7 @@ function useTeamCommand() {
 function addTeamCommandToMenu() {
   addAgentToMenu({
     name: "teams agents=",
+    label: "فريق وكلاء يختاره التطبيق",
     category: "team",
     description: "اكتب عدد الوكلاء بعد = والتطبيق يختارهم لموضوعك",
   }, useTeamCommand);

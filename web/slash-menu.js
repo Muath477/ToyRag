@@ -1,3 +1,5 @@
+import { makeMenuRow, readableName } from "/static/menu-row.js";
+
 const messageInput = document.getElementById("message-input");
 const slashMenu = document.getElementById("slash-menu");
 const skillChip = document.getElementById("skill-chip");
@@ -36,20 +38,13 @@ function addGroupTitle(group) {
 }
 
 function addSkillToMenu(skill) {
-  const item = document.createElement("li");
-  const button = document.createElement("button");
-  button.type = "button";
-  const nameText = document.createElement("span");
-  nameText.className = "skill-name";
-  nameText.dir = "ltr";
-  nameText.textContent = `/${skill.name}`;
-  const descriptionText = document.createElement("span");
-  descriptionText.className = "skill-description";
-  descriptionText.textContent = skill.description;
-  button.append(nameText, descriptionText);
-  button.addEventListener("click", () => chooseSkill(skill.name));
-  item.append(button);
-  slashMenu.append(item);
+  slashMenu.append(makeMenuRow({
+    icon: "plugin",
+    name: readableName(skill.name),
+    command: `/${skill.name}`,
+    description: skill.description,
+    onPick: () => chooseSkill(skill.name),
+  }));
 }
 
 export function updateSlashMenu() {

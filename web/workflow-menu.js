@@ -1,3 +1,5 @@
+import { makeMenuRow, readableName } from "/static/menu-row.js";
+
 const messageInput = document.getElementById("message-input");
 const workflowMenu = document.getElementById("workflow-menu");
 
@@ -27,23 +29,13 @@ function findMatchingWorkflows() {
 }
 
 function addWorkflowToMenu(workflow) {
-  const item = document.createElement("li");
-  const button = document.createElement("button");
-  button.type = "button";
-  const nameText = document.createElement("span");
-  nameText.className = "skill-name";
-  nameText.dir = "ltr";
-  nameText.textContent = `#${workflow.name}`;
-  const stepsText = document.createElement("span");
-  stepsText.className = "agent-category";
-  stepsText.textContent = describeStepCount(workflow.steps.length);
-  const descriptionText = document.createElement("span");
-  descriptionText.className = "skill-description";
-  descriptionText.textContent = workflow.description;
-  button.append(nameText, stepsText, descriptionText);
-  button.addEventListener("click", () => chooseWorkflow(workflow.name));
-  item.append(button);
-  workflowMenu.append(item);
+  workflowMenu.append(makeMenuRow({
+    icon: "flow",
+    name: readableName(workflow.name),
+    command: `#${workflow.name}`,
+    description: `${describeStepCount(workflow.steps.length)} · ${workflow.description}`,
+    onPick: () => chooseWorkflow(workflow.name),
+  }));
 }
 
 export function updateWorkflowMenu() {
