@@ -1,6 +1,7 @@
 import os
 
 from app.front_matter import split_front_matter
+from app.plugin_switch import read_turned_off
 
 
 def read_skill_field(details, field_name):
@@ -41,8 +42,9 @@ def find_skills_in_folder(folder, name_prefix=""):
 def find_all_skills(skills_folder, plugins_folder):
     skills = find_skills_in_folder(skills_folder)
     if os.path.isdir(plugins_folder):
+        turned_off = read_turned_off(plugins_folder)
         for plugin_name in sorted(os.listdir(plugins_folder)):
-            if plugin_name.startswith("."):
+            if plugin_name.startswith(".") or plugin_name in turned_off:
                 continue
             plugin_folder = os.path.join(plugins_folder, plugin_name)
             skills += find_skills_in_folder(plugin_folder, f"{plugin_name}:")

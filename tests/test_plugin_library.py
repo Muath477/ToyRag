@@ -20,7 +20,7 @@ def test_install_plugin_and_list_it(tmp_path):
     plugin_json = '{"name": "project", "description": "Software workflow"}'
     zip_bytes = make_zip({".claude-plugin/plugin.json": plugin_json, "skills/a/SKILL.md": "x"})
     assert install_plugin(zip_bytes, "Project Plugin.zip", str(tmp_path)) == "project-plugin"
-    assert list_plugins(str(tmp_path)) == [{"name": "project-plugin", "description": "Software workflow"}]
+    assert list_plugins(str(tmp_path)) == [{"name": "project-plugin", "description": "Software workflow", "turnedOn": True}]
 
 
 def test_plugin_files_and_content_can_be_read(tmp_path):
@@ -77,7 +77,7 @@ def test_zip_with_missing_file_data_is_refused(tmp_path):
 def test_plugin_json_with_bom_is_read(tmp_path):
     plugin_json = '\ufeff{"description": "Software workflow"}'.encode("utf-8")
     install_plugin(make_zip({".claude-plugin/plugin.json": plugin_json}), "demo.zip", str(tmp_path))
-    assert list_plugins(str(tmp_path)) == [{"name": "demo", "description": "Software workflow"}]
+    assert list_plugins(str(tmp_path)) == [{"name": "demo", "description": "Software workflow", "turnedOn": True}]
 
 
 def test_unfinished_upload_folder_is_not_listed(tmp_path):

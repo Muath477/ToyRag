@@ -3,6 +3,7 @@ import os
 
 from app.front_matter import split_front_matter
 from app.plugin_library import find_plugin_folder, list_plugin_files
+from app.plugin_switch import is_turned_on
 
 
 def read_json_file(file_path):
@@ -17,6 +18,18 @@ def read_json_file(file_path):
 def read_text_field(details, field_name):
     value = details.get(field_name)
     return value if isinstance(value, str) else ""
+
+
+def read_keywords(manifest):
+    keywords = manifest.get("keywords")
+    if not isinstance(keywords, list):
+        return []
+    return [word for word in keywords if isinstance(word, str)][:12]
+
+
+def newest_change(plugin_folder, file_paths):
+    times = [os.path.getmtime(os.path.join(plugin_folder, path)) for path in file_paths]
+    return max(times, default=0)
 
 
 def read_author(manifest):
@@ -63,6 +76,7 @@ def describe_part(plugin_folder, file_paths, root):
         "description": read_text_field(manifest, "description"),
         "version": read_text_field(manifest, "version"),
         "author": read_author(manifest),
+        "keywords": read_keywords(manifest),
         **items,
         "mcp": read_mcp_names(plugin_folder, root),
     }
@@ -88,4 +102,6 @@ def describe_plugin(plugins_folder, plugin_name):
         "parts": [describe_part(plugin_folder, file_paths, root) for root in roots],
         "looseSkills": [] if roots else loose_skills(plugin_folder, file_paths),
         "files": file_paths,
+        "turnedOn": is_turned_on(plugins_folder, plugin_name),
+        "changedAt": newest_change(plugin_folder, file_paths),
     }

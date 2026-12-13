@@ -3,6 +3,8 @@ import os
 import re
 import shutil
 
+from app.plugin_switch import read_turned_off
+
 MAX_SHOWN_FILE_SIZE = 1024 * 1024
 MAX_PLUGIN_NAME_LENGTH = 64
 
@@ -45,11 +47,13 @@ def list_plugins(plugins_folder):
     plugins = []
     if not os.path.isdir(plugins_folder):
         return plugins
+    turned_off = read_turned_off(plugins_folder)
     for plugin_name in sorted(os.listdir(plugins_folder)):
         plugin_folder = os.path.join(plugins_folder, plugin_name)
         if os.path.isdir(plugin_folder) and not plugin_name.startswith("."):
             description = read_plugin_description(plugin_folder)
-            plugins.append({"name": plugin_name, "description": description})
+            turned_on = plugin_name not in turned_off
+            plugins.append({"name": plugin_name, "description": description, "turnedOn": turned_on})
     return plugins
 
 

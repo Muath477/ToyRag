@@ -1,11 +1,17 @@
 from fastapi import APIRouter, HTTPException, UploadFile
+from pydantic import BaseModel
 
 from app import settings
 from app.plugin_details import describe_plugin
-from app.plugin_library import PluginError, list_plugins, read_plugin_file, remove_plugin
+from app.plugin_library import PluginError, find_plugin_folder, list_plugins, read_plugin_file, remove_plugin
+from app.plugin_switch import turn_plugin
 from app.plugin_upload import install_plugin, read_upload_bytes
 
 plugin_router = APIRouter()
+
+
+class PluginSwitch(BaseModel):
+    turnedOn: bool
 
 
 @plugin_router.get("/api/plugins")
@@ -47,3 +53,13 @@ def get_plugin_file(plugin_name: str, path: str):
         return {"path": path, "content": content}
     except PluginError as problem:
         raise HTTPException(status_code=400, detail=str(problem))
+
+
+@plugin_router.put("/api/plugins/{plugin_name}/switch")
+def switch_plugin(plugin_name: str, choice: PluginSwitch):
+    try:
+        find_plugin_folder(settings.PLUGINS_FOLDER, plugin_name)
+    except PluginError as problem:
+        raise HTTPException(status_code=404, detail=str(problem))
+    turn_plugin(settings.PLUGINS_FOLDER, plugin_name, choice.turnedOn)
+    return {"name": plugin_name, "turnedOn": choice.turnedOn}

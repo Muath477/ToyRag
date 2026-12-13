@@ -1,6 +1,7 @@
 import os
 
 from app.front_matter import split_front_matter
+from app.plugin_switch import read_turned_off
 
 MY_CATEGORY = "mine"
 
@@ -59,7 +60,10 @@ def find_plugin_agents(plugins_folder):
     agents = []
     if not os.path.isdir(plugins_folder):
         return agents
+    turned_off = read_turned_off(plugins_folder)
     for plugin_name in sorted(os.listdir(plugins_folder)):
+        if plugin_name in turned_off:
+            continue
         plugin_folder = os.path.join(plugins_folder, plugin_name)
         for current_folder, _, _ in sorted(os.walk(plugin_folder)):
             if os.path.basename(current_folder) == "agents":
