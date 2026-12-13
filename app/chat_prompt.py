@@ -19,7 +19,8 @@ def add_skill(user_text, skill_name):
 def add_agent(prompt_text, agent_name):
     if not agent_name:
         return prompt_text
-    agent = load_agent(settings.AGENTS_FOLDER, settings.PLUGINS_FOLDER, agent_name)
+    folders = [settings.AGENTS_FOLDER, settings.PLUGINS_FOLDER]
+    agent = load_agent(*folders, agent_name, settings.MY_AGENTS_FOLDER)
     if agent is None:
         return prompt_text
     return add_agent_to_prompt(agent, prompt_text)

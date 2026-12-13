@@ -1,0 +1,24 @@
+{
+  "name": "job-apply",
+  "description": "يقرأ الإعلان، يكتب نقاط السيرة، ثم خطاب التقديم",
+  "steps": [
+    {
+      "agent": "job-post-reader",
+      "model": "",
+      "mcp": [],
+      "task": "Read the job post in the request and list what it really asks for."
+    },
+    {
+      "agent": "cv-bullet-writer",
+      "model": "",
+      "mcp": [],
+      "task": "Write CV bullets that match those needs."
+    },
+    {
+      "agent": "cover-letter-writer",
+      "model": "",
+      "mcp": [],
+      "task": "Write a short cover letter for this job from the bullets."
+    }
+  ]
+}

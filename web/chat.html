@@ -22,6 +22,8 @@
     <button id="new-chat-button" class="block-button" type="button">محادثة جديدة</button>
     <nav class="side-links">
       <a href="/" aria-current="page">المحادثة</a>
+      <a href="/workflows">الورك فلو</a>
+      <a href="/agents">وكلائي</a>
       <a href="/plugins">البلوقنات</a>
       <a href="/mcp">سيرفرات MCP</a>
     </nav>
@@ -33,13 +35,14 @@
     <section id="message-list" class="message-list" aria-live="polite">
       <div id="empty-state" class="empty-state">
         <h1>وش نبني اليوم؟</h1>
-        <p>اكتب رسالتك، أو اكتب <code dir="ltr">/</code> عشان تختار سكل، أو <code dir="ltr">@</code> عشان تختار وكيل، ولو اخترت أكثر من وكيل يشتغلون كفريق.</p>
+        <p>اكتب رسالتك، أو اكتب <code dir="ltr">/</code> عشان تختار سكل، أو <code dir="ltr">@</code> عشان تختار وكيل، ولو اخترت أكثر من وكيل يشتغلون كفريق. واكتب <code dir="ltr">#</code> عشان تشغّل ورك فلو.</p>
       </div>
     </section>
 
     <form id="composer" class="composer">
       <ul id="slash-menu" class="slash-menu" hidden></ul>
       <ul id="agent-menu" class="slash-menu" hidden></ul>
+      <ul id="workflow-menu" class="slash-menu" hidden></ul>
       <div class="composer-box">
         <div id="agent-chips" class="agent-chips" hidden></div>
         <button id="skill-chip" class="skill-chip" type="button" hidden aria-label="شيل السكل"></button>

@@ -8,14 +8,18 @@ from app import settings
 from app.agent_library import list_agents
 from app.chat_history import delete_chat, list_chats, load_messages
 from app.chat_socket import run_chat_socket
+from app.agent_routes import agent_router
 from app.mcp_routes import mcp_router
 from app.model_choices import list_all_models
 from app.plugin_library import PluginError, list_plugin_files, list_plugins, read_plugin_file
 from app.plugin_upload import install_plugin, read_upload_bytes
 from app.skill_library import list_skills
+from app.workflow_routes import workflow_router
 
 app = FastAPI(title="Toyrag")
 app.include_router(mcp_router)
+app.include_router(agent_router)
+app.include_router(workflow_router)
 
 
 @app.get("/")
@@ -61,7 +65,7 @@ def get_skills():
 
 @app.get("/api/agents")
 def get_agents():
-    return list_agents(settings.AGENTS_FOLDER, settings.PLUGINS_FOLDER)
+    return list_agents(settings.AGENTS_FOLDER, settings.PLUGINS_FOLDER, settings.MY_AGENTS_FOLDER)
 
 
 @app.get("/api/plugins")

@@ -19,10 +19,12 @@ COPY app ./app
 COPY web ./web
 COPY skills /skills
 COPY agents /agents
+COPY workflows /workflows
 
 USER toyrag
 ENV TOYRAG_SKILLS_FOLDER=/skills \
     TOYRAG_AGENTS_FOLDER=/agents \
+    TOYRAG_WORKFLOWS_FOLDER=/workflows \
     TOYRAG_DATA_FOLDER=/data \
     TOYRAG_WORK_FOLDER=/workspace
 

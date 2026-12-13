@@ -1,0 +1,24 @@
+{
+  "name": "code-fix",
+  "description": "يقرأ الخطأ، يلقى السبب ويصلحه، ثم يكتب اختبار يمنع رجوعه",
+  "steps": [
+    {
+      "agent": "error-reader",
+      "model": "",
+      "mcp": [],
+      "task": "Explain what the error in the request means and where it comes from."
+    },
+    {
+      "agent": "python-debugger",
+      "model": "",
+      "mcp": [],
+      "task": "Find the root cause and write the smallest fix."
+    },
+    {
+      "agent": "test-writer",
+      "model": "",
+      "mcp": [],
+      "task": "Write one test that fails before the fix and passes after it."
+    }
+  ]
+}

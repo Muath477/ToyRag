@@ -10,6 +10,8 @@ A private chat platform that runs on your own laptop. Arabic right-to-left inter
 - Type `@` to pick one of 200 agents; it stays on for your messages until you remove it
 - Pick as many agents as you want to run them as a team on one message, with one merged reply at the end
 - Type `@teams agents=3` before your message and Toyrag picks the 3 agents that fit it
+- Type `#` to run a workflow: steps in order, each with its own agent, local or API model and MCP servers
+- Workflows page to make your own workflows, and My agents page to write your own agents
 - Plugins page: upload a plugin zip, browse its files and read them; its skills show up in the `/` menu as `plugin:skill`
 - Tools: the model can use goose tools and MCP tools, and every tool call shows a card in the chat that waits for your Allow or Reject
 - MCP page: paste an MCP server URL and its tools are ready from the next message
@@ -49,7 +51,8 @@ Then run `docker compose up -d` again. API models send your message outside your
 | `TOYRAG_GOOSE_MODE` | `approve` | `approve` asks before every tool, `chat` turns tools off, `smart_approve` asks only for risky tools |
 | `TOYRAG_SKILLS_FOLDER` | `skills` | Folder with built-in skills |
 | `TOYRAG_AGENTS_FOLDER` | `agents` | Folder with built-in agents |
-| `TOYRAG_DATA_FOLDER` | `data` | Saved chats, uploaded plugins and MCP servers |
+| `TOYRAG_WORKFLOWS_FOLDER` | `workflows` | Folder with built-in workflows |
+| `TOYRAG_DATA_FOLDER` | `data` | Saved chats, uploaded plugins, MCP servers, your agents and workflows |
 | `TOYRAG_WORK_FOLDER` | current folder | Folder the agent works in |
 
 ## Add a skill
@@ -98,6 +101,33 @@ You are a Python debugger.
 
 To add an agent, put a `.md` file in a folder inside `agents/`. The folder name is its category. Agents inside an uploaded plugin's `agents/` folder show up as `plugin:agent`.
 
+## My agents
+
+Open **وكلائي** to write your own agent: a name, what it does, the tools it may use and its instructions. It is saved in `data/agents` and shows up in the `@` menu and in workflow steps.
+
+## Workflows
+
+A workflow is a list of steps that run in order. Each step has an agent, a model and MCP servers, and its answer goes to the next step. Start a message with `#` and the workflow name:
+
+```
+#research-report local LLM tool calling in 2026
+```
+
+Toyrag ships 8 workflows: `research-report`, `code-fix`, `study-pack`, `linkedin-post`, `data-report`, `ui-review`, `idea-to-plan` and `job-apply`. They use the chat's model and no MCP servers. Open **الورك فلو** to copy one, pick a model for each step (for example a local model for the first steps and an API model for the last) and tick the MCP servers a step may use. A workflow file looks like this:
+
+```json
+{
+  "name": "research-report",
+  "description": "يبحث ثم يتحقق ثم يلخص",
+  "steps": [
+    {"agent": "web-researcher", "model": "", "mcp": ["search"], "task": "Find sources"},
+    {"agent": "fact-checker", "model": "openrouter/deepseek-chat", "mcp": [], "task": "Check the facts"}
+  ]
+}
+```
+
+An empty `model` means the chat's model. Steps run one at a time, so a 3-step workflow takes about 3 replies of time.
+
 ## MCP servers inside Docker
 
 The app runs inside a container, so `localhost` in an MCP URL means the container itself. To reach a server that runs on your Windows machine, use `http://host.docker.internal:PORT/...`.
@@ -126,9 +156,10 @@ The chat tests use a small fake goose, so they run without a model.
 
 ```
 app/      backend: routes, chat, goose connection, models, skills, plugins
-web/      chat page, plugins page, styles
+web/      chat, plugins, MCP, agents and workflows pages, styles
 skills/   built-in skills
 agents/   built-in agents, one folder per category
+workflows/ built-in workflows
 tests/    tests
 docs/     requirements, design, plan and decisions
 ```

@@ -1,0 +1,24 @@
+{
+  "name": "ui-review",
+  "description": "يراجع الواجهة، الوصولية، واتجاه العربي",
+  "steps": [
+    {
+      "agent": "ui-reviewer",
+      "model": "",
+      "mcp": [],
+      "task": "Review the interface in the request and list the main problems."
+    },
+    {
+      "agent": "accessibility-checker",
+      "model": "",
+      "mcp": [],
+      "task": "Check the same interface for accessibility problems."
+    },
+    {
+      "agent": "rtl-layout-checker",
+      "model": "",
+      "mcp": [],
+      "task": "Check the Arabic right-to-left layout and list fixes."
+    }
+  ]
+}

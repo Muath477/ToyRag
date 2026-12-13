@@ -2,6 +2,8 @@ import os
 
 from app.front_matter import split_front_matter
 
+MY_CATEGORY = "mine"
+
 
 def read_tool_names(tools_value):
     if tools_value is None:
@@ -65,20 +67,27 @@ def find_plugin_agents(plugins_folder):
     return agents
 
 
-def find_all_agents(agents_folder, plugins_folder):
-    return find_built_in_agents(agents_folder) + find_plugin_agents(plugins_folder)
+def find_my_agents(my_agents_folder):
+    if not my_agents_folder or not os.path.isdir(my_agents_folder):
+        return []
+    return read_folder_agents(my_agents_folder, "", MY_CATEGORY)
 
 
-def list_agents(agents_folder, plugins_folder):
+def find_all_agents(agents_folder, plugins_folder, my_agents_folder=""):
+    built_in_agents = find_built_in_agents(agents_folder)
+    return built_in_agents + find_my_agents(my_agents_folder) + find_plugin_agents(plugins_folder)
+
+
+def list_agents(agents_folder, plugins_folder, my_agents_folder=""):
     agent_cards = []
-    for agent in find_all_agents(agents_folder, plugins_folder):
+    for agent in find_all_agents(agents_folder, plugins_folder, my_agents_folder):
         card = {key: agent[key] for key in ("name", "description", "category", "tools")}
         agent_cards.append(card)
     return agent_cards
 
 
-def load_agent(agents_folder, plugins_folder, agent_name):
-    for agent in find_all_agents(agents_folder, plugins_folder):
+def load_agent(agents_folder, plugins_folder, agent_name, my_agents_folder=""):
+    for agent in find_all_agents(agents_folder, plugins_folder, my_agents_folder):
         if agent["name"] == agent_name:
             return agent
     return None

@@ -74,7 +74,8 @@ async def ask_model_to_pick(model, user_text, agent_cards, team_size):
 
 
 async def pick_team(model, request):
-    agent_cards = list_agents(settings.AGENTS_FOLDER, settings.PLUGINS_FOLDER)
+    agents_folder = settings.AGENTS_FOLDER
+    agent_cards = list_agents(agents_folder, settings.PLUGINS_FOLDER, settings.MY_AGENTS_FOLDER)
     picked_names = list(request["agents"])
     team_size = request["team_size"]
     if len(picked_names) < team_size:

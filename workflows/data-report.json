@@ -1,0 +1,24 @@
+{
+  "name": "data-report",
+  "description": "يلخص البيانات، يشرح الأرقام، ثم يقترح الرسوم المناسبة",
+  "steps": [
+    {
+      "agent": "data-summarizer",
+      "model": "",
+      "mcp": [],
+      "task": "Summarize the data in the request: size, columns and main numbers."
+    },
+    {
+      "agent": "stats-explainer",
+      "model": "",
+      "mcp": [],
+      "task": "Explain what the numbers mean in plain words."
+    },
+    {
+      "agent": "chart-picker",
+      "model": "",
+      "mcp": [],
+      "task": "Pick the charts that show these findings best and say why."
+    }
+  ]
+}

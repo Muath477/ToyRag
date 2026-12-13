@@ -1,0 +1,24 @@
+{
+  "name": "research-report",
+  "description": "بحث عن موضوع، تدقيق الحقائق، ثم ملخص عربي",
+  "steps": [
+    {
+      "agent": "web-researcher",
+      "model": "",
+      "mcp": [],
+      "task": "Find the main facts and sources for the request."
+    },
+    {
+      "agent": "fact-checker",
+      "model": "",
+      "mcp": [],
+      "task": "Check each claim in the previous result and mark what is not supported."
+    },
+    {
+      "agent": "arabic-summarizer",
+      "model": "",
+      "mcp": [],
+      "task": "Write the checked result as a short Arabic summary with its sources."
+    }
+  ]
+}

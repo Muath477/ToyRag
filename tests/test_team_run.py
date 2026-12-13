@@ -1,7 +1,7 @@
 from fastapi.testclient import TestClient
 
 from app.main import app
-from app.team_run import read_agent_names
+from app.chat_request import read_agent_names
 from tests.chat_reader import read_reply
 from tests.test_agent_library import write_agent
 

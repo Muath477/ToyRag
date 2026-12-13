@@ -1,0 +1,24 @@
+{
+  "name": "linkedin-post",
+  "description": "يرتب الفكرة، يكتب بوست لينكدإن عربي، ثم يدققه",
+  "steps": [
+    {
+      "agent": "idea-sharpener",
+      "model": "",
+      "mcp": [],
+      "task": "Turn the request into one clear idea with its main point."
+    },
+    {
+      "agent": "linkedin-post-arabic",
+      "model": "",
+      "mcp": [],
+      "task": "Write an Arabic LinkedIn post from the sharpened idea."
+    },
+    {
+      "agent": "arabic-proofreader",
+      "model": "",
+      "mcp": [],
+      "task": "Fix spelling and grammar in the post without changing its meaning."
+    }
+  ]
+}

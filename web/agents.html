@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>وكلائي · Toyrag</title>
+  <link rel="stylesheet" href="/static/styles/tokens.css">
+  <link rel="stylesheet" href="/static/styles/sidebar.css">
+  <link rel="stylesheet" href="/static/styles/builder.css">
+  <script type="module" src="/static/agents.js"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <svg width="30" height="30" viewBox="0 0 120 120" role="img" aria-label="شعار Toyrag"><rect x="12" y="58" width="50" height="50" rx="6" fill="#D62839"/><rect x="58" y="12" width="50" height="50" rx="6" fill="#1D6FB8"/><rect x="62" y="62" width="46" height="46" rx="6" fill="#1F7A31"/><line x1="74" y1="52" x2="92" y2="22" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/><circle cx="37" cy="83" r="8" fill="#FFFFFF"/></svg>
+      <span class="wordmark" dir="ltr">toyrag<span class="slash">/</span></span>
+    </div>
+    <nav class="side-links">
+      <a href="/">المحادثة</a>
+      <a href="/workflows">الورك فلو</a>
+      <a href="/agents" aria-current="page">وكلائي</a>
+      <a href="/plugins">البلوقنات</a>
+      <a href="/mcp">سيرفرات MCP</a>
+    </nav>
+  </aside>
+  <main class="builder-page">
+    <h1>وكلائي</h1>
+    <p class="builder-intro">اكتب وكيلك الخاص بوظيفة واحدة واضحة. يطلع لك في قائمة <code dir="ltr">@</code> وفي خطوات الورك فلو.</p>
+
+    <form id="agent-form" class="builder-form">
+      <label for="agent-name">الاسم</label>
+      <input id="agent-name" dir="ltr" required pattern="[a-z0-9][a-z0-9\-]{1,39}" placeholder="trip-planner">
+      <label for="agent-description">وش يسوي</label>
+      <input id="agent-description" required placeholder="يرتب لي رحلة يوم بيوم">
+      <span class="field-label">الأدوات</span>
+      <div class="choice-row">
+        <label><input type="checkbox" name="tool" value="files"> ملفات</label>
+        <label><input type="checkbox" name="tool" value="shell"> أوامر</label>
+        <label><input type="checkbox" name="tool" value="web"> ويب</label>
+        <label><input type="checkbox" name="tool" value="any"> أي أداة</label>
+      </div>
+      <label for="agent-instructions">التعليمات</label>
+      <textarea id="agent-instructions" rows="8" required placeholder="You are a trip planner. ..."></textarea>
+      <button class="block-button" type="submit">احفظ الوكيل</button>
+    </form>
+    <p id="agent-status" class="builder-status" role="status"></p>
+
+    <ul id="agent-list" class="builder-list"></ul>
+    <p id="no-agents" class="builder-status" hidden>ما سويت وكيل للحين.</p>
+  </main>
+</body>
+</html>

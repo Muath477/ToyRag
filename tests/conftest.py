@@ -19,5 +19,8 @@ def fake_goose(monkeypatch, tmp_path):
     monkeypatch.setattr(settings, "PLUGINS_FOLDER", str(data_folder / "plugins"))
     monkeypatch.setattr(settings, "HISTORY_FILE", str(data_folder / "chats.db"))
     monkeypatch.setattr(settings, "MCP_SERVERS_FILE", str(data_folder / "mcp-servers.json"))
+    monkeypatch.setattr(settings, "MY_AGENTS_FOLDER", str(data_folder / "agents"))
+    monkeypatch.setattr(settings, "WORKFLOWS_FOLDER", str(tmp_path / "workflows"))
+    monkeypatch.setattr(settings, "MY_WORKFLOWS_FOLDER", str(data_folder / "workflows"))
     monkeypatch.setattr(settings, "WORK_FOLDER", str(tmp_path))
     return tmp_path

@@ -1,8 +1,8 @@
 import { loadModelMenu, getChosenModelId } from "/static/model-menu.js";
+import { getChosenSkill, clearChosenSkill } from "/static/slash-menu.js";
 import {
-  loadSlashMenu, updateSlashMenu, pickFirstSkill, getChosenSkill, clearChosenSkill,
-} from "/static/slash-menu.js";
-import { loadAgentMenu, updateAgentMenu, pickFirstAgent } from "/static/agent-menu.js";
+  loadComposerMenus, updateComposerMenus, pickFromComposerMenus,
+} from "/static/composer-menus.js";
 import { getChosenAgents } from "/static/agent-chips.js";
 import {
   addBubble, showToolUpdate, showSavedMessages, writeShownText,
@@ -92,16 +92,13 @@ function showChat(chatId, savedMessages) {
   loadChatList(openChatId);
 }
 
-messageInput.addEventListener("input", () => {
-  updateSlashMenu();
-  updateAgentMenu();
-});
+messageInput.addEventListener("input", updateComposerMenus);
 messageInput.addEventListener("keydown", (event) => {
   if (event.key !== "Enter" || event.shiftKey || event.isComposing) {
     return;
   }
   event.preventDefault();
-  if (!pickFirstSkill() && !pickFirstAgent()) {
+  if (!pickFromComposerMenus()) {
     sendMessage();
   }
 });
@@ -114,6 +111,5 @@ setChatOpener(showChat);
 
 openChatSocket();
 loadModelMenu();
-loadSlashMenu();
-loadAgentMenu();
+loadComposerMenus();
 loadChatList(null);

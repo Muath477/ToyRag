@@ -1,0 +1,24 @@
+{
+  "name": "idea-to-plan",
+  "description": "يوضح الفكرة، يقصها لأصغر نسخة، ثم يقسمها مهام",
+  "steps": [
+    {
+      "agent": "idea-sharpener",
+      "model": "",
+      "mcp": [],
+      "task": "Turn the request into one clear idea, its user and its main problem."
+    },
+    {
+      "agent": "mvp-cutter",
+      "model": "",
+      "mcp": [],
+      "task": "Cut the idea down to the smallest version worth building first."
+    },
+    {
+      "agent": "task-breaker",
+      "model": "",
+      "mcp": [],
+      "task": "Break that smallest version into small ordered tasks."
+    }
+  ]
+}

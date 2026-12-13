@@ -8,6 +8,7 @@
 | 2 | goose tools with a permission card per tool call, MCP servers by URL, saved chats, history kept on model switch | REQ-07 to REQ-10 |
 | 2b | 200 built-in agents in 10 categories, `@` agent picker, agents from plugins | - |
 | 2c | Team run: any number of agents on one message, one after the other, then one merged reply; `@teams agents=n` lets the model pick the team | - |
+| 2d | Workflows: steps with their own agent, local or API model and MCP servers, run with `#name`; workflows page and my agents page | - |
 
 ## Next
 
