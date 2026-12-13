@@ -5,7 +5,7 @@
 
 .builder-form {
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto minmax(0, 1fr);
   gap: 10px 12px;
   align-items: start;
   padding: 16px;
@@ -68,7 +68,7 @@
 
 @media (max-width: 640px) {
   .builder-form {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .builder-form > button,
