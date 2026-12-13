@@ -17,3 +17,11 @@ def test_browser_button_keeps_one_browser_server(fake_goose):
     client.post("/api/mcp-servers/browser")
     client.post("/api/mcp-servers/browser")
     assert len(client.get("/api/mcp-servers").json()) == 1
+
+
+def test_browser_button_with_bad_url_answers_400(fake_goose, monkeypatch):
+    monkeypatch.setattr(settings, "BROWSER_MCP_URL", "localhost:8931")
+    client = TestClient(app)
+    answer = client.post("/api/mcp-servers/browser")
+    assert answer.status_code == 400
+    assert client.get("/api/mcp-servers").json() == []

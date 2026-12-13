@@ -1,5 +1,8 @@
 from fastapi.testclient import TestClient
 
+from app import settings
+from app.chat_history import create_chat, delete_chat, load_messages, save_message
+from app.chat_prompt import write_earlier_messages
 from app.main import app
 from tests.chat_reader import read_reply
 
@@ -36,7 +39,8 @@ def test_chat_is_saved_and_listed(fake_goose):
 
 def test_mcp_server_is_added_and_sent_to_goose(fake_goose):
     client = TestClient(app)
-    saved = client.post("/api/mcp-servers", json={"name": "files", "url": "http://localhost:3000/mcp"})
+    server = {"name": "files", "url": "http://localhost:3000/mcp"}
+    saved = client.post("/api/mcp-servers", json=server)
     assert saved.json() == {"name": "files", "url": "http://localhost:3000/mcp"}
     with client.websocket_connect("/ws/chat") as socket:
         socket.send_json({"text": "count servers", "modelId": "openai/model-a"})
@@ -71,3 +75,19 @@ def test_huge_chat_id_starts_a_new_chat(fake_goose):
         reply, last_message, _ = read_reply(socket)
     assert reply == "model-a: hello"
     assert last_message["type"] == "done"
+
+
+def test_message_for_deleted_chat_is_not_saved():
+    old_chat = create_chat(settings.HISTORY_FILE, "old")
+    delete_chat(settings.HISTORY_FILE, old_chat["id"])
+    save_message(settings.HISTORY_FILE, old_chat["id"], "user", "late reply")
+    new_chat = create_chat(settings.HISTORY_FILE, "new")
+    assert load_messages(settings.HISTORY_FILE, new_chat["id"]) == []
+
+
+def test_long_history_keeps_whole_messages():
+    long_question = {"role": "user", "text": "q" * 12100}
+    short_reply = {"role": "assistant", "text": "ok"}
+    assert write_earlier_messages([long_question, short_reply]) == "Assistant: ok"
+    transcript = write_earlier_messages([long_question])
+    assert transcript == "User: " + "q" * 12000

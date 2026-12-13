@@ -46,7 +46,8 @@ def read_folder_workflows(folder, is_mine):
     for file_name in sorted(os.listdir(folder)):
         if file_name.endswith(".json"):
             workflow = read_workflow_file(os.path.join(folder, file_name), is_mine)
-            workflows += [workflow] if workflow else []
+            if workflow:
+                workflows.append(workflow)
     return workflows
 
 
@@ -55,35 +56,46 @@ def list_workflows(workflows_folder, my_workflows_folder):
     return built_in + read_folder_workflows(my_workflows_folder, True)
 
 
-def load_workflow(workflows_folder, my_workflows_folder, name):
-    for workflow in list_workflows(workflows_folder, my_workflows_folder):
-        if workflow["name"] == name:
-            return workflow
-    return None
+def read_text_field(form, field):
+    value = form.get(field, "")
+    if not isinstance(value, str):
+        raise WorkflowError(f"{field} must be text")
+    return value.strip()
 
 
-def clean_step(step, known_agents, known_servers):
-    agent = str(step.get("agent", "")).strip()
-    if agent not in known_agents:
+def read_step_servers(step, known_servers):
+    servers = step.get("mcp", [])
+    if not isinstance(servers, list) or not all(isinstance(name, str) for name in servers):
+        raise WorkflowError("mcp must be a list of server names")
+    server_names = [name.strip() for name in servers]
+    for server_name in server_names:
+        if server_name not in known_servers:
+            raise WorkflowError(f"MCP server not found: {server_name}")
+    return server_names
+
+
+def clean_step(step, known_names):
+    if not isinstance(step, dict):
+        raise WorkflowError("each step must be an object")
+    agent = read_text_field(step, "agent")
+    if agent not in known_names["agents"]:
         raise WorkflowError(f"agent not found: {agent or '-'}")
-    servers = [str(server).strip() for server in step.get("mcp", [])]
-    for server in servers:
-        if server not in known_servers:
-            raise WorkflowError(f"MCP server not found: {server}")
-    model = str(step.get("model", "")).strip()
-    task = str(step.get("task", "")).strip()
-    return {"agent": agent, "model": model, "mcp": servers, "task": task}
+    servers = read_step_servers(step, known_names["servers"])
+    model = read_text_field(step, "model")
+    if model and model not in known_names["models"]:
+        raise WorkflowError(f"model not found: {model}")
+    return {"agent": agent, "model": model, "mcp": servers, "task": read_text_field(step, "task")}
 
 
-def clean_workflow(form, known_agents, known_servers):
-    name = str(form.get("name", "")).strip()
+def clean_workflow(form, known_names):
+    name = read_text_field(form, "name")
     if not re.fullmatch(NAME_PATTERN, name):
         raise WorkflowError("name must be 2 to 40 small English letters, numbers or -")
     steps = form.get("steps")
     if not isinstance(steps, list) or not steps:
         raise WorkflowError("a workflow needs at least one step")
-    cleaned_steps = [clean_step(step, known_agents, known_servers) for step in steps]
-    description = " ".join(str(form.get("description", "")).split())
+    cleaned_steps = [clean_step(step, known_names) for step in steps]
+    description = " ".join(read_text_field(form, "description").split())
     return {"name": name, "description": description, "steps": cleaned_steps}
 
 

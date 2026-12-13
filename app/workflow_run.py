@@ -6,9 +6,9 @@ from app.chat_prompt import build_prompt
 from app.mcp_servers import make_session_servers
 from app.model_choices import find_model, list_all_models
 from app.team_run import write_section_title
-from app.workflow_library import load_workflow
+from app.workflow_library import NAME_PATTERN, list_workflows
 
-WORKFLOW_COMMAND = re.compile(r"^#([a-z0-9][a-z0-9-]{1,39})(?:\s+|$)")
+WORKFLOW_COMMAND = re.compile(rf"^#({NAME_PATTERN})(?:\s+|$)")
 
 
 def read_workflow_command(user_text):
@@ -18,8 +18,7 @@ def read_workflow_command(user_text):
     return match.group(1), user_text[match.end():]
 
 
-def pick_step_servers(server_names):
-    all_servers = make_session_servers(settings.MCP_SERVERS_FILE)
+def pick_step_servers(all_servers, server_names):
     step_servers = [server for server in all_servers if server["name"] in server_names]
     found_names = {server["name"] for server in step_servers}
     for server_name in server_names:
@@ -28,10 +27,9 @@ def pick_step_servers(server_names):
     return step_servers
 
 
-async def pick_step_model(chat_model, model_id):
+def pick_step_model(chat_model, models, model_id):
     if not model_id:
         return chat_model
-    models = await list_all_models(settings.OLLAMA_URL, settings.API_MODELS)
     model = find_model(models, model_id)
     if model is None:
         raise ValueError(f"model not found: {model_id}")
@@ -49,22 +47,26 @@ def write_step_input(user_text, step, previous_result):
 
 
 def find_workflow(workflow_name):
-    workflow = load_workflow(settings.WORKFLOWS_FOLDER, settings.MY_WORKFLOWS_FOLDER, workflow_name)
-    if workflow is None:
-        raise ValueError(f"workflow not found: {workflow_name}")
-    return workflow
+    for workflow in list_workflows(settings.WORKFLOWS_FOLDER, settings.MY_WORKFLOWS_FOLDER):
+        if workflow["name"] == workflow_name:
+            return workflow
+    raise ValueError(f"workflow not found: {workflow_name}")
 
 
 async def plan_steps(chat_model, steps):
+    models = await list_all_models(settings.OLLAMA_URL, settings.API_MODELS)
+    all_servers = make_session_servers(settings.MCP_SERVERS_FILE)
     planned_steps = []
     for step in steps:
-        model = await pick_step_model(chat_model, step["model"])
-        planned_steps.append((step, model, pick_step_servers(step["mcp"])))
+        model = pick_step_model(chat_model, models, step["model"])
+        planned_steps.append((step, model, pick_step_servers(all_servers, step["mcp"])))
     return planned_steps
 
 
 async def run_workflow(connection, chat_model, request):
     workflow = find_workflow(request["workflow"])
+    if not request["text"].strip():
+        raise ValueError(f"write your request after #{workflow['name']}")
     planned_steps = await plan_steps(chat_model, workflow["steps"])
     earlier_messages = load_messages(settings.HISTORY_FILE, request["chat_id"])
     previous_result = ""

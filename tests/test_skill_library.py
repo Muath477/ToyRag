@@ -1,3 +1,7 @@
+import os
+
+import pytest
+
 from app.skill_library import add_skill_to_prompt, list_skills, load_skill_instructions
 
 
@@ -59,3 +63,34 @@ def test_frontmatter_that_is_not_a_mapping_is_skipped(tmp_path):
     skill_folder.mkdir()
     (skill_folder / "SKILL.md").write_text("---\njust text\n---\nBody", encoding="utf-8")
     assert list_skills(str(tmp_path), str(tmp_path / "no-plugins")) == []
+
+
+def test_skill_file_with_bom_is_read(tmp_path):
+    skill_folder = tmp_path / "poster"
+    skill_folder.mkdir()
+    skill_text = "---\nname: poster\ndescription: d\n---\nBody"
+    (skill_folder / "SKILL.md").write_text(skill_text, encoding="utf-8-sig")
+    skills = list_skills(str(tmp_path), str(tmp_path / "no-plugins"))
+    assert skills == [{"name": "poster", "description": "d"}]
+
+
+def test_blank_name_and_description_are_empty(tmp_path):
+    write_skill(tmp_path, "poster", "", "Body")
+    (tmp_path / "blank").mkdir()
+    (tmp_path / "blank" / "SKILL.md").write_text("---\nname:\n---\nBody", encoding="utf-8")
+    skills = list_skills(str(tmp_path), str(tmp_path / "no-plugins"))
+    assert skills == [{"name": "poster", "description": ""}]
+
+
+@pytest.mark.skipif(os.name == "nt", reason="needs symlinks")
+def test_broken_skill_link_is_skipped(tmp_path):
+    (tmp_path / "broken").mkdir()
+    os.symlink(tmp_path / "missing.md", tmp_path / "broken" / "SKILL.md")
+    assert list_skills(str(tmp_path), str(tmp_path / "no-plugins")) == []
+
+
+def test_unfinished_plugin_upload_has_no_skills(tmp_path):
+    skills_folder = tmp_path / "plugins" / ".uploading-demo"
+    skills_folder.mkdir(parents=True)
+    write_skill(skills_folder, "poster", "Make a poster", "Body")
+    assert list_skills(str(tmp_path / "no-skills"), str(tmp_path / "plugins")) == []

@@ -25,9 +25,17 @@ def ask_permission(session_id):
     tool_call = {"toolCallId": "t1", "title": "List files"}
     params = {"sessionId": session_id, "toolCall": tool_call, "options": options}
     send({"jsonrpc": "2.0", "id": "permission-1", "method": "session/request_permission", "params": params})
-    answer = json.loads(sys.stdin.readline())
-    outcome = answer["result"]["outcome"]
+    answer_line = sys.stdin.readline()
+    if not answer_line:
+        sys.exit(0)
+    outcome = json.loads(answer_line)["result"]["outcome"]
     send_chunk(session_id, outcome.get("optionId", outcome["outcome"]))
+
+
+def refuse_unknown(request):
+    if "id" in request:
+        error = {"code": -32601, "message": "unknown method"}
+        send({"jsonrpc": "2.0", "id": request["id"], "error": error})
 
 
 def answer_prompt(request):
@@ -55,3 +63,5 @@ while True:
         send({"jsonrpc": "2.0", "id": request["id"], "result": {"sessionId": "fake-session"}})
     elif request["method"] == "session/prompt":
         answer_prompt(request)
+    else:
+        refuse_unknown(request)

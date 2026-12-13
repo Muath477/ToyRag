@@ -1,10 +1,11 @@
 import re
+import sys
 
 from app import settings
 from app.agent_library import list_agents
 from app.goose_chat import start_goose_chat
 
-TEAM_COMMAND = re.compile(r"^@teams?\s+agents\s*=\s*(\d+)\s*", re.IGNORECASE)
+TEAM_COMMAND = re.compile(r"^@teams?\s+agents\s*=\s*(\d+)(?:\s+|$)", re.IGNORECASE)
 
 
 class QuietListener:
@@ -25,8 +26,15 @@ def read_team_command(user_text):
     match = TEAM_COMMAND.match(user_text)
     if not match:
         return 0, user_text
-    team_size = max(int(match.group(1)), 1)
-    return team_size, user_text[match.end():]
+    return read_team_size(match.group(1)), user_text[match.end():]
+
+
+def read_team_size(digits):
+    try:
+        team_size = int(digits)
+    except ValueError:
+        return sys.maxsize
+    return max(team_size, 1)
 
 
 def build_pick_prompt(user_text, agent_cards, team_size):

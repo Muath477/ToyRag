@@ -27,7 +27,10 @@ def save_mcp_server(form: McpServerForm):
 
 @mcp_router.post("/api/mcp-servers/browser")
 def add_browser_server():
-    return add_mcp_server(settings.MCP_SERVERS_FILE, "browser", settings.BROWSER_MCP_URL)
+    try:
+        return add_mcp_server(settings.MCP_SERVERS_FILE, "browser", settings.BROWSER_MCP_URL)
+    except McpServerError as problem:
+        raise HTTPException(status_code=400, detail=str(problem))
 
 
 @mcp_router.delete("/api/mcp-servers/{server_name}")

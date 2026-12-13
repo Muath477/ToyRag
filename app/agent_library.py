@@ -17,7 +17,7 @@ def read_tool_names(tools_value):
 
 
 def read_agent_file(agent_file_path, category):
-    with open(agent_file_path, encoding="utf-8", errors="replace") as agent_file:
+    with open(agent_file_path, encoding="utf-8-sig", errors="replace") as agent_file:
         front_matter = split_front_matter(agent_file.read())
     if front_matter is None:
         return None

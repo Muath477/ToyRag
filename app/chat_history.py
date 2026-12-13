@@ -46,8 +46,9 @@ def chat_exists(history_file, chat_id):
 def save_message(history_file, chat_id, role, text):
     with closing(open_history(history_file)) as connection, connection:
         connection.execute(
-            "INSERT INTO messages (chat_id, role, text, created_at) VALUES (?, ?, ?, ?)",
-            (chat_id, role, text, time.time()),
+            "INSERT INTO messages (chat_id, role, text, created_at) SELECT ?, ?, ?, ?"
+            " WHERE EXISTS (SELECT id FROM chats WHERE id = ?)",
+            (chat_id, role, text, time.time(), chat_id),
         )
 
 

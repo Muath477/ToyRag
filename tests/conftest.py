@@ -1,26 +1,73 @@
 import os
+import signal
 import sys
+import time
 
 import pytest
 
 from app import settings
 
-FAKE_GOOSE = f"{sys.executable} {os.path.join(os.path.dirname(__file__), 'fake_goose.py')}"
+FAKE_GOOSE_FILE = os.path.join(os.path.dirname(__file__), "fake_goose.py")
+FAKE_GOOSE = f"{sys.executable} {FAKE_GOOSE_FILE}"
+PROCESS_WAIT_SECONDS = 2
+
+
+def is_my_fake_goose(process_id):
+    try:
+        with open(f"/proc/{process_id}/cmdline", "rb") as cmdline_file:
+            cmdline = cmdline_file.read()
+        with open(f"/proc/{process_id}/status") as status_file:
+            status = status_file.read()
+    except OSError:
+        return False
+    return b"fake_goose.py" in cmdline and f"PPid:\t{os.getpid()}\n" in status
+
+
+def running_fake_goose():
+    if not os.path.isdir("/proc"):
+        return []
+    process_ids = [name for name in os.listdir("/proc") if name.isdigit()]
+    return [int(name) for name in process_ids if is_my_fake_goose(name)]
+
+
+def wait_for_fake_goose_to_end():
+    deadline = time.monotonic() + PROCESS_WAIT_SECONDS
+    while running_fake_goose() and time.monotonic() < deadline:
+        time.sleep(0.05)
+    return running_fake_goose()
+
+
+def kill_processes(process_ids):
+    for process_id in process_ids:
+        try:
+            os.kill(process_id, signal.SIGKILL)
+            os.waitpid(process_id, 0)
+        except OSError:
+            pass
+
+
+@pytest.fixture(autouse=True)
+def data_folder(monkeypatch, tmp_path_factory):
+    folder = tmp_path_factory.mktemp("data")
+    monkeypatch.setattr(settings, "DATA_FOLDER", str(folder))
+    monkeypatch.setattr(settings, "PLUGINS_FOLDER", str(folder / "plugins"))
+    monkeypatch.setattr(settings, "HISTORY_FILE", str(folder / "chats.db"))
+    monkeypatch.setattr(settings, "MCP_SERVERS_FILE", str(folder / "mcp-servers.json"))
+    monkeypatch.setattr(settings, "MY_AGENTS_FOLDER", str(folder / "agents"))
+    monkeypatch.setattr(settings, "MY_WORKFLOWS_FOLDER", str(folder / "workflows"))
+    return folder
 
 
 @pytest.fixture
-def fake_goose(monkeypatch, tmp_path):
+def fake_goose(monkeypatch, tmp_path, data_folder):
     monkeypatch.setattr(settings, "GOOSE_COMMAND", FAKE_GOOSE)
     monkeypatch.setattr(settings, "API_MODELS", "openai/model-a,openai/model-b")
     monkeypatch.setattr(settings, "OLLAMA_URL", "http://127.0.0.1:9")
     monkeypatch.setattr(settings, "SKILLS_FOLDER", str(tmp_path))
     monkeypatch.setattr(settings, "AGENTS_FOLDER", str(tmp_path / "agents"))
-    data_folder = tmp_path.parent / (tmp_path.name + "-data")
-    monkeypatch.setattr(settings, "PLUGINS_FOLDER", str(data_folder / "plugins"))
-    monkeypatch.setattr(settings, "HISTORY_FILE", str(data_folder / "chats.db"))
-    monkeypatch.setattr(settings, "MCP_SERVERS_FILE", str(data_folder / "mcp-servers.json"))
-    monkeypatch.setattr(settings, "MY_AGENTS_FOLDER", str(data_folder / "agents"))
     monkeypatch.setattr(settings, "WORKFLOWS_FOLDER", str(tmp_path / "workflows"))
-    monkeypatch.setattr(settings, "MY_WORKFLOWS_FOLDER", str(data_folder / "workflows"))
     monkeypatch.setattr(settings, "WORK_FOLDER", str(tmp_path))
-    return tmp_path
+    yield tmp_path
+    leftovers = wait_for_fake_goose_to_end()
+    kill_processes(leftovers)
+    assert leftovers == [], "a goose process was still running after the test"

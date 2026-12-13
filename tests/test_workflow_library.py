@@ -55,3 +55,29 @@ def test_only_my_workflow_can_be_deleted(fake_goose):
     client.delete("/api/workflows/mine")
     client.delete("/api/workflows/built")
     assert [flow["name"] for flow in client.get("/api/workflows").json()] == ["built"]
+
+
+def test_wrong_step_shapes_are_refused_not_crashed(fake_goose):
+    write_agent(fake_goose / "agents" / "research", "finder", "tools: none\n")
+    client = TestClient(app)
+    good_step = {"agent": "finder", "model": "", "mcp": [], "task": "find"}
+    wrong_steps = ["finder", {**good_step, "task": None}, {**good_step, "mcp": "search"}]
+    for wrong_step in wrong_steps:
+        form = {"name": "flow", "description": "d", "steps": [wrong_step]}
+        assert client.post("/api/workflows", json=form).status_code == 400
+    assert client.get("/api/workflows").json() == []
+
+
+def test_workflow_model_must_be_known(fake_goose):
+    write_agent(fake_goose / "agents" / "research", "finder", "tools: none\n")
+    workflow = make_flow("flow", ["finder"])
+    workflow["steps"][0]["model"] = "openai/ghost"
+    response = TestClient(app).post("/api/workflows", json=workflow)
+    assert response.json() == {"detail": "model not found: openai/ghost"}
+
+
+def test_workflow_name_cannot_leave_the_folder(fake_goose, data_folder):
+    write_agent(fake_goose / "agents" / "research", "finder", "tools: none\n")
+    client = TestClient(app)
+    assert client.post("/api/workflows", json=make_flow("../evil", ["finder"])).status_code == 400
+    assert not (data_folder / "evil.json").exists()

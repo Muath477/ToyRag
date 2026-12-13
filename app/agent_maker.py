@@ -21,8 +21,14 @@ def check_agent_form(form, taken_names):
         raise AgentMakerError("description and instructions are needed")
     if len(form["instructions"]) > INSTRUCTIONS_LIMIT:
         raise AgentMakerError(f"instructions must be under {INSTRUCTIONS_LIMIT} characters")
-    if not form["tools"] or any(tool not in TOOL_KINDS for tool in form["tools"]):
+    check_tool_kinds(form["tools"])
+
+
+def check_tool_kinds(tools):
+    if not tools or any(tool not in TOOL_KINDS for tool in tools):
         raise AgentMakerError("tools must be none, files, shell, web or any")
+    if len(tools) > 1 and ("none" in tools or "any" in tools):
+        raise AgentMakerError("none and any cannot be mixed with other tools")
 
 
 def write_agent_text(form):
@@ -33,11 +39,20 @@ def write_agent_text(form):
     return f"---\n{header}---\n{form['instructions']}\n"
 
 
+def clean_tool_names(tools):
+    tool_names = []
+    for tool in tools:
+        tool_name = tool.strip()
+        if tool_name and tool_name not in tool_names:
+            tool_names.append(tool_name)
+    return tool_names
+
+
 def clean_agent_form(name, description, tools, instructions):
     return {
         "name": name.strip(),
         "description": " ".join(description.split()),
-        "tools": [tool.strip() for tool in tools if tool.strip()],
+        "tools": clean_tool_names(tools),
         "instructions": instructions.strip(),
     }
 

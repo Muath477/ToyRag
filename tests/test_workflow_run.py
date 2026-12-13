@@ -1,5 +1,6 @@
 from fastapi.testclient import TestClient
 
+from app import settings
 from app.main import app
 from app.workflow_run import read_workflow_command
 from tests.chat_reader import read_reply
@@ -56,3 +57,18 @@ def test_each_step_gets_only_its_mcp_servers(fake_goose):
 def test_unknown_workflow_shows_an_error(fake_goose):
     _, last_message, _ = send_text("#missing tea")
     assert last_message == {"type": "error", "text": "workflow not found: missing"}
+
+
+def test_empty_request_does_not_run_the_steps(fake_goose):
+    save_two_step_flow(fake_goose, [], "")
+    reply, last_message, _ = send_text("#report")
+    assert reply == ""
+    assert last_message == {"type": "error", "text": "write your request after #report"}
+
+
+def test_missing_step_model_stops_before_any_step(fake_goose, monkeypatch):
+    save_two_step_flow(fake_goose, [], "openai/model-b")
+    monkeypatch.setattr(settings, "API_MODELS", "openai/model-a")
+    reply, last_message, _ = send_text("#report tea")
+    assert reply == ""
+    assert last_message == {"type": "error", "text": "model not found: openai/model-b"}

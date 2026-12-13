@@ -1,4 +1,5 @@
 import io
+import lzma
 import os
 import shutil
 import zipfile
@@ -9,6 +10,15 @@ from app.plugin_library import PluginError, make_plugin_name
 MAX_PLUGIN_SIZE = 200 * 1024 * 1024
 MAX_PLUGIN_FILES = 5000
 UPLOAD_CHUNK_SIZE = 1024 * 1024
+ZIP_READ_ERRORS = (
+    zipfile.BadZipFile,
+    EOFError,
+    OSError,
+    RuntimeError,
+    ValueError,
+    lzma.LZMAError,
+    zlib.error,
+)
 
 
 async def read_upload_bytes(upload_file):
@@ -41,7 +51,7 @@ def check_zip_is_safe(plugin_zip):
 def open_plugin_zip(zip_bytes):
     try:
         plugin_zip = zipfile.ZipFile(io.BytesIO(zip_bytes))
-    except zipfile.BadZipFile:
+    except ZIP_READ_ERRORS:
         raise PluginError("file is not a zip")
     check_zip_is_safe(plugin_zip)
     return plugin_zip
@@ -52,7 +62,7 @@ def extract_plugin_zip(plugin_zip, upload_folder):
         shutil.rmtree(upload_folder)
     try:
         plugin_zip.extractall(upload_folder)
-    except (zipfile.BadZipFile, RuntimeError, OSError, zlib.error):
+    except ZIP_READ_ERRORS:
         shutil.rmtree(upload_folder, ignore_errors=True)
         raise PluginError("could not open the files inside the zip")
 

@@ -3,6 +3,7 @@ import os
 import re
 
 MAX_SHOWN_FILE_SIZE = 1024 * 1024
+MAX_PLUGIN_NAME_LENGTH = 64
 
 
 class PluginError(Exception):
@@ -12,17 +13,24 @@ class PluginError(Exception):
 def make_plugin_name(file_name):
     base_name = os.path.splitext(os.path.basename(file_name))[0]
     plugin_name = re.sub(r"[^A-Za-z0-9_-]+", "-", base_name).strip("-").lower()
+    plugin_name = plugin_name[:MAX_PLUGIN_NAME_LENGTH].strip("-")
     if not plugin_name:
         raise PluginError("plugin name is empty")
     return plugin_name
 
 
 def read_description_file(manifest_path):
-    with open(manifest_path, encoding="utf-8", errors="replace") as manifest_file:
+    with open(manifest_path, encoding="utf-8-sig", errors="replace") as manifest_file:
         try:
-            return str(json.load(manifest_file).get("description", ""))
-        except (json.JSONDecodeError, AttributeError):
+            manifest = json.load(manifest_file)
+        except json.JSONDecodeError:
             return ""
+    if not isinstance(manifest, dict):
+        return ""
+    description = manifest.get("description")
+    if not isinstance(description, str):
+        return ""
+    return description
 
 
 def read_plugin_description(plugin_folder):
@@ -38,7 +46,7 @@ def list_plugins(plugins_folder):
         return plugins
     for plugin_name in sorted(os.listdir(plugins_folder)):
         plugin_folder = os.path.join(plugins_folder, plugin_name)
-        if os.path.isdir(plugin_folder):
+        if os.path.isdir(plugin_folder) and not plugin_name.startswith("."):
             description = read_plugin_description(plugin_folder)
             plugins.append({"name": plugin_name, "description": description})
     return plugins
@@ -57,7 +65,8 @@ def list_plugin_files(plugins_folder, plugin_name):
     for current_folder, _, file_names in os.walk(plugin_folder):
         for file_name in file_names:
             full_path = os.path.join(current_folder, file_name)
-            file_paths.append(os.path.relpath(full_path, plugin_folder).replace("\\", "/"))
+            if not os.path.islink(full_path):
+                file_paths.append(os.path.relpath(full_path, plugin_folder).replace("\\", "/"))
     return sorted(file_paths)
 
 
@@ -69,6 +78,8 @@ def read_plugin_file(plugins_folder, plugin_name, file_path):
         raise PluginError("file is too big to show")
     with open(full_path, "rb") as plugin_file:
         content = plugin_file.read()
+    if b"\x00" in content:
+        raise PluginError("file is not text")
     try:
         return content.decode("utf-8")
     except UnicodeDecodeError:

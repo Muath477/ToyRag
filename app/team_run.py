@@ -1,9 +1,11 @@
 from app import settings
 from app.chat_history import load_messages
 from app.chat_prompt import build_prompt
+from app.goose_chat import GooseError
 from app.mcp_servers import make_session_servers
 
 MERGE_TITLE = "الرد المجمّع"
+AGENT_FAILED_TEXT = "تعذّر رد هذا الوكيل"
 
 
 def write_section_title(title, is_first):
@@ -23,15 +25,26 @@ def build_merge_prompt(user_text, team_answers):
     )
 
 
+async def ask_team_agent(connection, model, prompt_text, mcp_servers):
+    try:
+        return await connection.ask_fresh(model, prompt_text, mcp_servers)
+    except GooseError as problem:
+        await connection.on_text(f"{AGENT_FAILED_TEXT}: {problem}")
+        return None
+
+
 async def run_team(connection, model, request):
     earlier_messages = load_messages(settings.HISTORY_FILE, request["chat_id"])
     mcp_servers = make_session_servers(settings.MCP_SERVERS_FILE)
     team_answers = []
-    for agent_name in request["agents"]:
-        await connection.on_text(write_section_title(f"@{agent_name}", not team_answers))
+    for number, agent_name in enumerate(request["agents"]):
+        await connection.on_text(write_section_title(f"@{agent_name}", number == 0))
         prompt_text = build_prompt(request["text"], request["skill"], agent_name, earlier_messages)
-        answer_text = await connection.ask_fresh(model, prompt_text, mcp_servers)
-        team_answers.append((agent_name, answer_text))
+        answer_text = await ask_team_agent(connection, model, prompt_text, mcp_servers)
+        if answer_text is not None:
+            team_answers.append((agent_name, answer_text))
+    if not team_answers:
+        raise GooseError("no agent in the team could answer")
     await connection.on_text(write_section_title(MERGE_TITLE, False))
     await connection.ask_fresh(model, build_merge_prompt(request["text"], team_answers), [])
     await connection.close()

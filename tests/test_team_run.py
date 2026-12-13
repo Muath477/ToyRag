@@ -1,5 +1,7 @@
 from fastapi.testclient import TestClient
 
+from app.chat_connection import ChatConnection
+from app.goose_chat import GooseError
 from app.main import app
 from app.chat_request import read_agent_names
 from tests.chat_reader import read_reply
@@ -30,6 +32,42 @@ def test_team_answers_one_by_one_then_merges(fake_goose):
     assert "Check the facts." in merge_part
     saved = TestClient(app).get(f"/api/chats/{events[0]['chatId']}/messages").json()
     assert saved[0]["text"] == "@finder @checker hello"
+
+
+def make_finder_fail(monkeypatch):
+    real_ask_fresh = ChatConnection.ask_fresh
+
+    async def ask_fresh_or_fail(connection, model, prompt_text, mcp_servers):
+        if "Find the facts." in prompt_text and "<answer" not in prompt_text:
+            raise GooseError("goose stopped")
+        return await real_ask_fresh(connection, model, prompt_text, mcp_servers)
+
+    monkeypatch.setattr(ChatConnection, "ask_fresh", ask_fresh_or_fail)
+
+
+def test_team_goes_on_when_one_agent_fails(fake_goose, monkeypatch):
+    write_team(fake_goose)
+    make_finder_fail(monkeypatch)
+    with TestClient(app).websocket_connect("/ws/chat") as socket:
+        reply, last_message, _ = run_team_message(socket, "hello")
+    assert last_message["type"] == "done"
+    assert "تعذّر رد هذا الوكيل: goose stopped" in reply
+    merge_part = reply.split("— الرد المجمّع —")[1]
+    assert '<answer agent="finder">' not in merge_part
+    assert '<answer agent="checker">' in merge_part
+
+
+def test_team_sends_error_when_every_agent_fails(fake_goose, monkeypatch):
+    write_team(fake_goose)
+
+    async def always_fail(connection, model, prompt_text, mcp_servers):
+        raise GooseError("goose stopped")
+
+    monkeypatch.setattr(ChatConnection, "ask_fresh", always_fail)
+    with TestClient(app).websocket_connect("/ws/chat") as socket:
+        reply, last_message, _ = run_team_message(socket, "hello")
+    assert last_message == {"type": "error", "text": "no agent in the team could answer"}
+    assert "الرد المجمّع" not in reply
 
 
 def test_next_message_after_team_gets_history(fake_goose):

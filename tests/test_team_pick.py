@@ -1,3 +1,5 @@
+import sys
+
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -17,6 +19,22 @@ def test_read_team_command_takes_size_and_rest():
     assert read_team_command("@Teams Agents = 12 go") == (12, "go")
     assert read_team_command("@team agents=0 go") == (1, "go")
     assert read_team_command("plan a trip") == (0, "plan a trip")
+
+
+def test_read_team_command_reads_arabic_digits_and_spaces():
+    assert read_team_command("@teams   agents  =  ٣   go") == (3, "go")
+    assert read_team_command("@teams agents=2") == (2, "")
+
+
+def test_read_team_command_has_no_upper_limit():
+    assert read_team_command("@teams agents=500 go") == (500, "go")
+    huge_text = "@teams agents=" + "9" * 5000 + " go"
+    assert read_team_command(huge_text) == (sys.maxsize, "go")
+
+
+def test_read_team_command_leaves_bad_sizes_as_plain_text():
+    for user_text in ["@teams agents=-2 go", "@teams agents=abc go", "@teams agents=2.5 go"]:
+        assert read_team_command(user_text) == (0, user_text)
 
 
 def test_read_picked_names_keeps_known_names_in_order():

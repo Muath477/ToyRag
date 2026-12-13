@@ -26,13 +26,25 @@ def add_agent(prompt_text, agent_name):
     return add_agent_to_prompt(agent, prompt_text)
 
 
+def write_message_line(message, text):
+    role_name = ROLE_NAMES.get(message["role"], message["role"])
+    return f"{role_name}: {text}"
+
+
 def write_earlier_messages(earlier_messages):
-    lines = []
-    for message in earlier_messages:
-        role_name = ROLE_NAMES.get(message["role"], message["role"])
-        lines.append(f"{role_name}: {message['text']}")
-    transcript = "\n\n".join(lines)
-    return transcript[-HISTORY_CHARACTER_LIMIT:]
+    kept_lines = []
+    room_left = HISTORY_CHARACTER_LIMIT
+    for message in reversed(earlier_messages):
+        line = write_message_line(message, message["text"])
+        if len(line) > room_left:
+            break
+        kept_lines.insert(0, line)
+        room_left -= len(line) + 2
+    if not kept_lines:
+        newest_message = earlier_messages[-1]
+        text_end = newest_message["text"][-HISTORY_CHARACTER_LIMIT:]
+        kept_lines.append(write_message_line(newest_message, text_end))
+    return "\n\n".join(kept_lines)
 
 
 def build_prompt(user_text, skill_name, agent_name, earlier_messages):

@@ -21,7 +21,7 @@
     {"ask": "ابحث في النت عن أفضل مكتبة FastAPI للمصادقة", "tool": "search_web", "args": {"query": "fastapi"}},
     {"ask": "Find news about Qwen models online.", "tool": "search_web", "args": {"query": "qwen"}},
     {"ask": "What's the weather in Riyadh today?", "tool": "get_weather", "args": {"city": "riyadh"}},
-    {"ask": "كيف الجو في جدة اليوم؟", "tool": "get_weather", "args": {"city": "jeddah"}},
+    {"ask": "كيف الجو في جدة اليوم؟", "tool": "get_weather", "args": {"city": "jedda"}},
     {"ask": "Tell me today's weather for London.", "tool": "get_weather", "args": {"city": "london"}},
     {"ask": "What is 12 times 7?", "tool": null, "args": {}},
     {"ask": "وش معنى كلمة خوارزمية؟", "tool": null, "args": {}},

@@ -1,18 +1,32 @@
 import os
 
-OLLAMA_URL = os.environ.get("OLLAMA_HOST", "http://localhost:11434")
-GOOSE_COMMAND = os.environ.get("TOYRAG_GOOSE_COMMAND", "goose")
-GOOSE_MODE = os.environ.get("TOYRAG_GOOSE_MODE", "approve")
-SKILLS_FOLDER = os.environ.get("TOYRAG_SKILLS_FOLDER", "skills")
-AGENTS_FOLDER = os.environ.get("TOYRAG_AGENTS_FOLDER", "agents")
-DATA_FOLDER = os.environ.get("TOYRAG_DATA_FOLDER", "data")
+
+def read_setting(name, default):
+    value = os.environ.get(name, "").strip()
+    if value == "":
+        return default
+    return value
+
+
+def clean_ollama_url(ollama_url):
+    if "://" not in ollama_url:
+        ollama_url = "http://" + ollama_url
+    return ollama_url.rstrip("/")
+
+
+OLLAMA_URL = clean_ollama_url(read_setting("OLLAMA_HOST", "http://localhost:11434"))
+GOOSE_COMMAND = read_setting("TOYRAG_GOOSE_COMMAND", "goose")
+GOOSE_MODE = read_setting("TOYRAG_GOOSE_MODE", "approve")
+SKILLS_FOLDER = read_setting("TOYRAG_SKILLS_FOLDER", "skills")
+AGENTS_FOLDER = read_setting("TOYRAG_AGENTS_FOLDER", "agents")
+DATA_FOLDER = read_setting("TOYRAG_DATA_FOLDER", "data")
 PLUGINS_FOLDER = os.path.join(DATA_FOLDER, "plugins")
 HISTORY_FILE = os.path.join(DATA_FOLDER, "chats.db")
 MCP_SERVERS_FILE = os.path.join(DATA_FOLDER, "mcp-servers.json")
 MY_AGENTS_FOLDER = os.path.join(DATA_FOLDER, "agents")
-WORKFLOWS_FOLDER = os.environ.get("TOYRAG_WORKFLOWS_FOLDER", "workflows")
+WORKFLOWS_FOLDER = read_setting("TOYRAG_WORKFLOWS_FOLDER", "workflows")
 MY_WORKFLOWS_FOLDER = os.path.join(DATA_FOLDER, "workflows")
-WORK_FOLDER = os.environ.get("TOYRAG_WORK_FOLDER", os.getcwd())
-BROWSER_MCP_URL = os.environ.get("TOYRAG_BROWSER_MCP_URL", "http://localhost:8931/mcp")
-API_MODELS = os.environ.get("TOYRAG_API_MODELS", "")
+WORK_FOLDER = read_setting("TOYRAG_WORK_FOLDER", os.getcwd())
+BROWSER_MCP_URL = read_setting("TOYRAG_BROWSER_MCP_URL", "http://localhost:8931/mcp")
+API_MODELS = read_setting("TOYRAG_API_MODELS", "")
 WEB_FOLDER = os.path.join(os.path.dirname(os.path.dirname(__file__)), "web")

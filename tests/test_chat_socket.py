@@ -29,7 +29,7 @@ def test_unknown_model_gives_error(fake_goose):
     with TestClient(app).websocket_connect("/ws/chat") as socket:
         socket.send_json({"text": "hello", "modelId": "openai/missing"})
         _, message, _ = read_reply(socket)
-    assert message == {"type": "error", "text": "model not found"}
+    assert message == {"type": "error", "text": "النموذج المختار غير موجود."}
 
 
 def test_skill_instructions_reach_goose(fake_goose):
@@ -81,7 +81,8 @@ def test_message_that_is_not_json_gives_error(fake_goose):
     client = TestClient(app)
     with client.websocket_connect("/ws/chat") as websocket:
         websocket.send_text("hello")
-        assert websocket.receive_json() == {"type": "error", "text": "message must be a JSON object"}
+        message = websocket.receive_json()
+    assert message == {"type": "error", "text": "يجب أن تكون الرسالة كائن JSON."}
 
 
 def test_goose_that_quits_early_gives_error(fake_goose, monkeypatch):

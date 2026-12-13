@@ -8,7 +8,16 @@ from app.mcp_servers import make_session_servers
 from app.chat_request import read_request, run_request
 
 
+async def receive_client_text(websocket):
+    try:
+        return await websocket.receive_text()
+    except KeyError:
+        return None
+
+
 def read_client_message(message_text):
+    if message_text is None:
+        return None
     try:
         message = json.loads(message_text)
     except ValueError:
@@ -46,10 +55,10 @@ class ChatConnection:
     async def on_permission(self, permission_request):
         await self.send({"type": "permission", **permission_request})
         while True:
-            answer = read_client_message(await self.websocket.receive_text())
+            answer = read_client_message(await receive_client_text(self.websocket))
             if is_answer_for(answer, permission_request):
                 return answer.get("optionId")
-            await self.send({"type": "error", "text": "answer the open permission request first"})
+            await self.send({"type": "error", "text": "أجب على طلب الإذن المفتوح أولاً."})
 
     async def open_goose(self, model, chat_id):
         mcp_servers = make_session_servers(settings.MCP_SERVERS_FILE)

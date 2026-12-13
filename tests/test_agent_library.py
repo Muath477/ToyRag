@@ -63,3 +63,12 @@ def test_agent_without_tools_line_may_use_any_tool(tmp_path):
     agent = load_agent(str(tmp_path / "agents"), str(tmp_path / "no-plugins"), "helper")
     assert agent["tools"] == ["any"]
     assert "You may use the tools you have" in add_agent_to_prompt(agent, "hi")
+
+
+def test_agent_file_saved_with_byte_order_mark_is_read(tmp_path):
+    folder = tmp_path / "agents" / "coding"
+    folder.mkdir(parents=True)
+    text = "---\nname: marked\ndescription: d\n---\nFind the bug."
+    (folder / "marked.md").write_text(text, encoding="utf-8-sig")
+    agent = load_agent(str(tmp_path / "agents"), str(tmp_path / "no-plugins"), "marked")
+    assert agent["instructions"] == "Find the bug."
