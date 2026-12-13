@@ -1,24 +1,24 @@
 {
   "name": "job-apply",
-  "description": "يقرأ الإعلان، يكتب نقاط السيرة، ثم خطاب التقديم",
+  "description": "تقديم وظيفة: يقرأ الإعلان، يكتب نقاط سيرة تطابقه، ثم خطاب تقديم قصير",
   "steps": [
     {
       "agent": "job-post-reader",
       "model": "",
       "mcp": [],
-      "task": "Read the job post in the request and list what it really asks for."
+      "task": "Read the job post in the request. List the five most important requirements, marked must-have or nice-to-have. Do not ask questions; if something is missing, assume and say so in one line."
     },
     {
       "agent": "cv-bullet-writer",
       "model": "",
       "mcp": [],
-      "task": "Write CV bullets that match those needs."
+      "task": "Use the requirements in the previous step result. Write up to six CV bullets that match them, using only experience written in the request. Put [add your detail] where real experience is missing."
     },
     {
       "agent": "cover-letter-writer",
       "model": "",
       "mcp": [],
-      "task": "Write a short cover letter for this job from the bullets."
+      "task": "Use the CV bullets in the previous step result and the job post in the request. Write a cover letter under 200 words with three short paragraphs. Do not invent experience."
     }
   ]
 }

@@ -1,24 +1,24 @@
 {
   "name": "code-fix",
-  "description": "يقرأ الخطأ، يلقى السبب ويصلحه، ثم يكتب اختبار يمنع رجوعه",
+  "description": "يصلح خطأ بايثون: يشرح رسالة الخطأ، يلقى السبب ويعطي أصغر إصلاح، ثم يكتب اختبار يمنع رجوعه",
   "steps": [
     {
       "agent": "error-reader",
       "model": "",
       "mcp": [],
-      "task": "Explain what the error in the request means and where it comes from."
+      "task": "Read the error in the request. Explain in two sentences what it means, then name the most likely cause and the line to check. Do not ask questions; if something is missing, assume and say so in one line."
     },
     {
       "agent": "python-debugger",
       "model": "",
       "mcp": [],
-      "task": "Find the root cause and write the smallest fix."
+      "task": "Use the explanation in the previous step result. Find the root cause in the user's code and write the smallest fix as one full corrected code block, then one line on why it works. Do not ask questions; if something is missing, assume and say so in one line."
     },
     {
       "agent": "test-writer",
       "model": "",
       "mcp": [],
-      "task": "Write one test that fails before the fix and passes after it."
+      "task": "Copy the fixed code from the previous step result. Then write one short pytest test that fails on the old code and passes on the fixed code. Do not ask questions; if something is missing, assume and say so in one line."
     }
   ]
 }

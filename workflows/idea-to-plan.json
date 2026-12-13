@@ -1,24 +1,30 @@
 {
   "name": "idea-to-plan",
-  "description": "يوضح الفكرة، يقصها لأصغر نسخة، ثم يقسمها مهام",
+  "description": "من فكرة لخطة: يوضح الفكرة، يقصها لأصغر نسخة، يقسمها مهام، ثم يقدّر وقت كل مهمة",
   "steps": [
     {
       "agent": "idea-sharpener",
       "model": "",
       "mcp": [],
-      "task": "Turn the request into one clear idea, its user and its main problem."
+      "task": "Turn the request into one clear idea in three lines: the idea, who it is for, and the main problem it solves. Do not ask questions; if something is missing, assume and say so in one line."
     },
     {
       "agent": "mvp-cutter",
       "model": "",
       "mcp": [],
-      "task": "Cut the idea down to the smallest version worth building first."
+      "task": "Use the idea in the previous step result. List the three to five features the first version must have, and the features to leave for later."
     },
     {
       "agent": "task-breaker",
       "model": "",
       "mcp": [],
-      "task": "Break that smallest version into small ordered tasks."
+      "task": "Use the first-version features in the previous step result. Split them into up to eight ordered tasks, each starting with a verb and small enough for one day."
+    },
+    {
+      "agent": "time-estimator",
+      "model": "",
+      "mcp": [],
+      "task": "Use the task list in the previous step result. Copy each task and add a best and worst time estimate, then give the total with a buffer."
     }
   ]
 }

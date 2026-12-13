@@ -1,24 +1,24 @@
 {
   "name": "study-pack",
-  "description": "يشرح الدرس، يسوي بطاقات مراجعة، ثم اختبار قصير",
+  "description": "حزمة مذاكرة: يشرح الدرس بمثال، يسوي بطاقات مراجعة، ثم اختبار قصير مع الإجابات",
   "steps": [
     {
       "agent": "concept-explainer",
       "model": "",
       "mcp": [],
-      "task": "Explain the topic in simple words with one example."
+      "task": "Explain the topic in the request in simple words: what it is, why it matters, and one everyday example. Keep it under 200 words. Do not ask questions; if something is missing, assume and say so in one line."
     },
     {
       "agent": "flashcard-maker",
       "model": "",
       "mcp": [],
-      "task": "Turn the explanation into review flashcards."
+      "task": "Turn the explanation in the previous step result into eight flashcards. Each card is one short question and one short answer."
     },
     {
       "agent": "quiz-maker",
       "model": "",
       "mcp": [],
-      "task": "Write a short quiz from the explanation and the flashcards, with answers."
+      "task": "Use the flashcards in the previous step result. Write a five-question multiple-choice quiz with four options each, then the answer key at the end."
     }
   ]
 }

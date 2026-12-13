@@ -1,24 +1,24 @@
 {
   "name": "ui-review",
-  "description": "يراجع الواجهة، الوصولية، واتجاه العربي",
+  "description": "مراجعة واجهة: يطلع مشاكل التصميم، ثم الوصولية، ثم اتجاه العربي من اليمين، ويرتبها حسب الأهمية",
   "steps": [
     {
       "agent": "ui-reviewer",
       "model": "",
       "mcp": [],
-      "task": "Review the interface in the request and list the main problems."
+      "task": "Review the interface in the request. List up to six design problems, each with one short fix. Do not ask questions; if something is missing, assume and say so in one line."
     },
     {
       "agent": "accessibility-checker",
       "model": "",
       "mcp": [],
-      "task": "Check the same interface for accessibility problems."
+      "task": "Copy the problems list from the previous step result, then add up to five accessibility problems in the same interface, each with one short fix."
     },
     {
       "agent": "rtl-layout-checker",
       "model": "",
       "mcp": [],
-      "task": "Check the Arabic right-to-left layout and list fixes."
+      "task": "Copy the problems list from the previous step result, then add the Arabic right-to-left layout problems, each with one short fix. End with the full list ordered high, medium, low."
     }
   ]
 }

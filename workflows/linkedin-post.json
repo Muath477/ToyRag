@@ -1,24 +1,30 @@
 {
   "name": "linkedin-post",
-  "description": "يرتب الفكرة، يكتب بوست لينكدإن عربي، ثم يدققه",
+  "description": "بوست لينكدإن عربي: يرتب الفكرة، يكتب البوست، يخليه طبيعي، ثم يدققه إملائياً",
   "steps": [
     {
       "agent": "idea-sharpener",
       "model": "",
       "mcp": [],
-      "task": "Turn the request into one clear idea with its main point."
+      "task": "Turn the request into one clear post idea: the main point in one sentence, who it is for, and one real example or story from the request. Do not ask questions; if something is missing, assume and say so in one line."
     },
     {
       "agent": "linkedin-post-arabic",
       "model": "",
       "mcp": [],
-      "task": "Write an Arabic LinkedIn post from the sharpened idea."
+      "task": "Use the idea in the previous step result. Write one Arabic LinkedIn post under 150 words: a strong first line, short paragraphs, and one question at the end."
+    },
+    {
+      "agent": "arabic-tone-fixer",
+      "model": "",
+      "mcp": [],
+      "task": "Rewrite the post in the previous step result so it sounds human and natural. Keep every fact and the length. Output only the post."
     },
     {
       "agent": "arabic-proofreader",
       "model": "",
       "mcp": [],
-      "task": "Fix spelling and grammar in the post without changing its meaning."
+      "task": "Fix spelling, hamza and grammar in the post in the previous step result without changing its meaning. Output only the final post."
     }
   ]
 }
