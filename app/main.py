@@ -1,3 +1,6 @@
+import asyncio
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
@@ -11,9 +14,19 @@ from app.origin_check import check_same_origin
 from app.page_routes import page_router
 from app.plugin_routes import plugin_router
 from app.settings_routes import settings_router
+from app.whatsapp_loop import keep_checking
+from app.whatsapp_routes import whatsapp_router
 from app.workflow_routes import workflow_router
 
-app = FastAPI(title="Toyrag")
+
+@asynccontextmanager
+async def run_background_work(app):
+    checking = asyncio.create_task(keep_checking())
+    yield
+    checking.cancel()
+
+
+app = FastAPI(title="Toyrag", lifespan=run_background_work)
 app.middleware("http")(check_login)
 app.middleware("http")(check_same_origin)
 app.middleware("http")(ask_browser_to_recheck)
@@ -24,4 +37,5 @@ app.include_router(workflow_router)
 app.include_router(page_router)
 app.include_router(plugin_router)
 app.include_router(settings_router)
+app.include_router(whatsapp_router)
 app.mount("/static", StaticFiles(directory=settings.WEB_FOLDER), name="static")

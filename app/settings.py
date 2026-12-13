@@ -44,3 +44,6 @@ LOGIN_ON = read_setting("TOYRAG_LOGIN", "on").lower() != "off"
 GOOGLE_CLIENT_ID = read_setting("GOOGLE_CLIENT_ID", "")
 GOOGLE_CLIENT_SECRET = read_setting("GOOGLE_CLIENT_SECRET", "")
 GOOGLE_REDIRECT_URI = read_setting("GOOGLE_REDIRECT_URI", "http://localhost:8000/api/auth/google/callback")
+WHATSAPP_FOLDER = os.path.join(DATA_FOLDER, "whatsapp")
+WHATSAPP_SERVER_FOLDER = read_setting("TOYRAG_WHATSAPP_SERVER", "/opt/whatsapp-mcp")
+WHATSAPP_CHECK_SECONDS = int(read_setting("TOYRAG_WHATSAPP_CHECK_SECONDS", "60"))
