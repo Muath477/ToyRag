@@ -16,6 +16,8 @@ A private chat platform that runs on your own laptop. Arabic right-to-left inter
 - Tools: the model can use goose tools and MCP tools, and every tool call shows a card in the chat that waits for your Allow or Reject
 - MCP page: paste an MCP server URL and its tools are ready from the next message
 - Saved chats in the sidebar; reopen one and carry on, even with a different model
+- Browser control: one button on the MCP page connects a browser MCP server
+- Light and dark theme switch in the sidebar, with the fonts bundled in the app
 
 ## Run it
 
@@ -54,6 +56,7 @@ Then run `docker compose up -d` again. API models send your message outside your
 | `TOYRAG_WORKFLOWS_FOLDER` | `workflows` | Folder with built-in workflows |
 | `TOYRAG_DATA_FOLDER` | `data` | Saved chats, uploaded plugins, MCP servers, your agents and workflows |
 | `TOYRAG_WORK_FOLDER` | current folder | Folder the agent works in |
+| `TOYRAG_BROWSER_MCP_URL` | `http://localhost:8931/mcp` | Browser MCP server added by the browser button |
 
 ## Add a skill
 
@@ -132,16 +135,44 @@ An empty `model` means the chat's model. Steps run one at a time, so a 3-step wo
 
 The app runs inside a container, so `localhost` in an MCP URL means the container itself. To reach a server that runs on your Windows machine, use `http://host.docker.internal:PORT/...`.
 
-## Run without Docker
+## Run on Windows without Docker
 
-Needs Python 3.14, Ollama and the goose CLI on your PATH.
+1. Install Python 3.14 from python.org and tick "Add python.exe to PATH".
+2. Install Ollama from ollama.com, then run `ollama pull qwen3.5:4b`.
+3. Install the goose CLI in PowerShell:
+
+```powershell
+Invoke-WebRequest -Uri "https://raw.githubusercontent.com/aaif-goose/goose/main/download_cli.ps1" -OutFile "download_cli.ps1"
+.\download_cli.ps1
+```
+
+4. In the ToyRag folder run:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\start-windows.ps1
+```
+
+The script makes a `.venv`, installs the packages and starts Toyrag on http://localhost:8000. Only your own machine can open it.
+
+## Browser control
+
+Toyrag uses the Playwright MCP server to open pages, click and type. Run it on your machine in a second terminal (needs Node.js) and keep it open:
 
 ```bash
-python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements-dev.txt
-uvicorn app.main:app --reload
+npx @playwright/mcp@latest --port 8931
 ```
+
+Then open **سيرفرات MCP** and press **وصّل المتصفح**. Every browser action shows a permission card first. Set `TOYRAG_BROWSER_MCP_URL` if the server runs on another address. Use it with the Windows run above, so Toyrag and the browser server are on the same machine.
+
+## Check a model before you trust it with tools
+
+Small local models can miss tool calls. This check asks the model 20 questions in Arabic and English, twice, and counts how many times it picks the right tool with the right details, or no tool when none is needed:
+
+```bash
+python -m app.tool_check qwen3.5:4b
+```
+
+It needs Ollama running. A model passes at 26 of 40. Run it for each model you want to use with tools.
 
 ## Tests
 
@@ -170,3 +201,7 @@ docs/     requirements, design, plan and decisions
 - [Design](docs/03-design.md)
 - [Plan](docs/04-plan.md)
 - [Decisions](docs/adr/)
+
+## License
+
+MIT. See [LICENSE](LICENSE). The fonts in `web/fonts` are under the SIL Open Font License; their license files sit next to them.
