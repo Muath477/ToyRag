@@ -32,6 +32,9 @@
 .empty-state {
   margin-block: auto;
   text-align: center;
+  cursor: default;
+  user-select: none;
+  caret-color: transparent;
 }
 
 .empty-state img {
