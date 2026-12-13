@@ -1,11 +1,11 @@
 import asyncio
 import json
-import os
 import shlex
 
 from app import settings
 from app.goose_updates import make_permission_answer, read_permission_request
 from app.goose_updates import read_reply_text, read_tool_update
+from app.goose_environment import make_goose_environment
 
 MESSAGE_SIZE_LIMIT = 10 * 1024 * 1024
 STOP_WAIT_SECONDS = 5
@@ -75,8 +75,12 @@ class GooseChat:
         return prompt_answer.get("stopReason", "")
 
     async def stop(self):
-        if self.process.returncode is not None:
-            return
+        self.process.stdin.close()
+        if self.process.returncode is None:
+            await self.end_process()
+        await self.read_last_output()
+
+    async def end_process(self):
         self.process.terminate()
         try:
             await asyncio.wait_for(self.process.wait(), STOP_WAIT_SECONDS)
@@ -84,14 +88,11 @@ class GooseChat:
             self.process.kill()
             await self.process.wait()
 
-
-def make_goose_environment(model):
-    goose_environment = dict(os.environ)
-    goose_environment["GOOSE_PROVIDER"] = model["provider"]
-    goose_environment["GOOSE_MODEL"] = model["model"]
-    goose_environment["GOOSE_MODE"] = settings.GOOSE_MODE
-    goose_environment["GOOSE_DISABLE_KEYRING"] = "1"
-    return goose_environment
+    async def read_last_output(self):
+        try:
+            await asyncio.wait_for(self.process.stdout.read(), STOP_WAIT_SECONDS)
+        except (RuntimeError, asyncio.TimeoutError):
+            return
 
 
 async def open_session(chat, mcp_servers):
