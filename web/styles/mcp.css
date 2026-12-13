@@ -113,3 +113,7 @@
   background: var(--raised);
   font-family: var(--font-mono);
 }
+
+.browser-box .whatsapp-warning {
+  color: var(--orange);
+}

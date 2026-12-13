@@ -9,7 +9,6 @@ const PAGE_LINKS = [
   { href: "/agents", page: "agents", icon: "agent", label: "الوكلاء" },
   { href: "/plugins", page: "plugins", icon: "plugin", label: "البلوقنات" },
   { href: "/mcp", page: "mcp", icon: "server", label: "سيرفرات MCP" },
-  { href: "/whatsapp", page: "whatsapp", icon: "phone", label: "وكيل الواتساب" },
 ];
 const NARROW_SCREEN = matchMedia("(max-width: 860px)");
 const currentPage = document.body.dataset.page;

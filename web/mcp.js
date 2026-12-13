@@ -76,17 +76,18 @@ async function saveServer(event) {
   await loadServers();
 }
 
-async function addBrowser() {
-  const response = await fetch("/api/mcp-servers/browser", { method: "POST" });
+async function addReadyServer(path, name) {
+  const response = await fetch(`/api/mcp-servers/${path}`, { method: "POST" });
   if (!response.ok) {
-    mcpStatus.textContent = "ما قدرت أضيف المتصفح.";
+    mcpStatus.textContent = `ما قدرت أضيف ${name}.`;
     return;
   }
-  mcpStatus.textContent = "انضاف المتصفح. أدواته تشتغل من رسالتك الجاية.";
+  mcpStatus.textContent = `انضاف ${name}. أدواته تشتغل من رسالتك الجاية.`;
   await loadServers();
 }
 
 mcpForm.addEventListener("submit", saveServer);
 serverKind.addEventListener("change", showKind);
-document.getElementById("browser-button").addEventListener("click", addBrowser);
+document.getElementById("browser-button").addEventListener("click", () => addReadyServer("browser", "المتصفح"));
+document.getElementById("whatsapp-button").addEventListener("click", () => addReadyServer("whatsapp", "الواتساب"));
 loadServers();
