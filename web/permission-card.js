@@ -35,19 +35,26 @@ function makeToolInput(toolInputText) {
   return [toolInput];
 }
 
+function makeHeading(toolTitle) {
+  const heading = document.createElement("p");
+  heading.className = "permission-title";
+  const toolName = document.createElement("code");
+  toolName.dir = "ltr";
+  toolName.textContent = toolTitle;
+  heading.append("الموديل يبي يستخدم ", toolName);
+  return heading;
+}
+
 export function showPermissionCard(permission, onAnswer) {
   const card = document.createElement("div");
   card.className = "permission-card";
   card.role = "group";
   card.dataset.requestId = permission.requestId;
-  const heading = document.createElement("p");
-  heading.className = "permission-title";
-  heading.textContent = `الموديل يبي يستخدم أداة: ${permission.title}`;
   const options = document.createElement("div");
   options.className = "permission-options";
   const result = document.createElement("p");
   result.className = "permission-result";
-  card.append(heading, ...makeToolInput(permission.input), options, result);
+  card.append(makeHeading(permission.title), ...makeToolInput(permission.input), options, result);
   for (const option of permission.options) {
     addOptionButton(card, option, onAnswer);
   }

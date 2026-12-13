@@ -1,25 +1,63 @@
 .tool-line {
-  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-inline-size: 100%;
+  margin: -12px 0 0;
   padding: 4px 12px;
+  border: 1px solid var(--line);
   border-radius: var(--radius-pill);
-  background: var(--raised);
   inline-size: fit-content;
   color: var(--muted);
-  font-family: var(--font-mono);
   font-size: 13px;
 }
 
+.tool-line::before {
+  content: "";
+  flex: none;
+  inline-size: 7px;
+  block-size: 7px;
+  border-radius: 50%;
+  background: var(--orange);
+}
+
+.tool-line[data-status="completed"]::before {
+  background: var(--green);
+}
+
+.tool-line[data-status="failed"]::before {
+  background: var(--danger);
+}
+
+.tool-name {
+  min-inline-size: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.tool-state {
+  flex: none;
+}
+
 .permission-card {
-  padding: 14px 16px;
-  border: var(--border-chunky);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-block);
-  background: var(--raised);
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  font-size: 14px;
 }
 
 .permission-title {
-  margin: 0 0 10px;
-  font-weight: 700;
+  margin: 0 0 8px;
+  font-weight: 600;
+}
+
+.permission-title code {
+  font-family: var(--font-mono);
+  font-size: 13px;
 }
 
 .permission-options {
@@ -29,32 +67,30 @@
 }
 
 .permission-options button {
-  padding: 8px 16px;
+  padding: 6px 14px;
   border: 1px solid var(--line);
   border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text);
   font: inherit;
-  font-weight: 600;
   cursor: pointer;
 }
 
+.permission-options .allow-button:first-child {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--bg);
+}
+
 .permission-options button:focus-visible {
-  outline: 3px solid var(--blue);
+  outline: 2px solid var(--blue);
   outline-offset: 2px;
 }
 
-.allow-button {
-  background: var(--green);
-  color: var(--on-green);
-}
-
-.reject-button {
-  background: var(--surface);
-  color: var(--text);
-}
-
 .permission-result {
-  margin: 8px 0 0;
+  margin: 0;
   color: var(--muted);
+  font-size: 13px;
 }
 
 .permission-result:empty {
@@ -62,16 +98,14 @@
 }
 
 .permission-input {
-  max-block-size: 12rem;
+  max-block-size: 8rem;
   overflow: auto;
-  margin: 0 0 0.75rem;
-  padding: 0.6rem 0.75rem;
-  border: 1px solid var(--line);
+  margin: 0 0 10px;
+  padding: 8px 10px;
   border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--text);
+  background: var(--raised);
   font-family: var(--font-mono);
-  font-size: 0.85rem;
+  font-size: 12px;
   text-align: start;
   white-space: pre-wrap;
   overflow-wrap: anywhere;

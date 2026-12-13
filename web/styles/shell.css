@@ -1,5 +1,6 @@
 * {
   box-sizing: border-box;
+  scrollbar-width: thin;
 }
 
 body {
@@ -16,13 +17,17 @@ body {
   background: var(--selection);
 }
 
+html {
+  scrollbar-color: var(--line) transparent;
+}
+
 ::-webkit-scrollbar {
-  inline-size: 10px;
-  block-size: 10px;
+  inline-size: 8px;
+  block-size: 8px;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--selection);
+  background: var(--line);
   border-radius: var(--radius-pill);
 }
 
