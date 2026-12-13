@@ -1,6 +1,7 @@
 import json
 import os
 import re
+import shutil
 
 MAX_SHOWN_FILE_SIZE = 1024 * 1024
 MAX_PLUGIN_NAME_LENGTH = 64
@@ -84,3 +85,7 @@ def read_plugin_file(plugins_folder, plugin_name, file_path):
         return content.decode("utf-8")
     except UnicodeDecodeError:
         raise PluginError("file is not text")
+
+
+def remove_plugin(plugins_folder, plugin_name):
+    shutil.rmtree(find_plugin_folder(plugins_folder, plugin_name))

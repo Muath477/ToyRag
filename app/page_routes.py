@@ -7,7 +7,7 @@ from app import settings
 from app.agent_library import list_agents
 from app.chat_history import delete_chat, list_chats, load_messages
 from app.chat_socket import run_chat_socket
-from app.model_choices import list_all_models
+from app.model_choices import list_chat_models
 from app.skill_library import list_skills
 
 page_router = APIRouter()
@@ -46,7 +46,7 @@ def remove_chat(chat_id: int):
 
 @page_router.get("/api/models")
 async def get_models():
-    return await list_all_models(settings.OLLAMA_URL, settings.API_MODELS)
+    return await list_chat_models()
 
 
 @page_router.get("/api/skills")

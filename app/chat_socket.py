@@ -4,8 +4,9 @@ from fastapi import WebSocket, WebSocketDisconnect
 
 from app import settings
 from app.chat_connection import ChatConnection, read_client_message, receive_client_text
+from app.error_text import explain_problem
 from app.goose_chat import GooseError
-from app.model_choices import find_model, list_all_models
+from app.model_choices import find_model, list_chat_models
 
 CHAT_PROBLEMS = (
     GooseError, OSError, ValueError, KeyError, TypeError,
@@ -35,7 +36,7 @@ def is_allowed_origin(websocket):
 
 
 async def answer_chat_message(connection, message):
-    models = await list_all_models(settings.OLLAMA_URL, settings.API_MODELS)
+    models = await list_chat_models()
     model = find_model(models, message.get("modelId"))
     if model is None:
         await connection.send({"type": "error", "text": "النموذج المختار غير موجود."})
@@ -44,7 +45,7 @@ async def answer_chat_message(connection, message):
         await connection.answer(message, model)
     except CHAT_PROBLEMS as problem:
         await connection.close()
-        await connection.send({"type": "error", "text": str(problem)})
+        await connection.send({"type": "error", "text": explain_problem(str(problem))})
 
 
 async def route_client_message(connection, message_text):

@@ -1,7 +1,8 @@
 from fastapi import APIRouter, HTTPException, UploadFile
 
 from app import settings
-from app.plugin_library import PluginError, list_plugin_files, list_plugins, read_plugin_file
+from app.plugin_details import describe_plugin
+from app.plugin_library import PluginError, list_plugins, read_plugin_file, remove_plugin
 from app.plugin_upload import install_plugin, read_upload_bytes
 
 plugin_router = APIRouter()
@@ -22,12 +23,21 @@ async def upload_plugin(plugin_file: UploadFile):
     return {"name": plugin_name}
 
 
-@plugin_router.get("/api/plugins/{plugin_name}/files")
-def get_plugin_files(plugin_name: str):
+@plugin_router.get("/api/plugins/{plugin_name}")
+def get_plugin(plugin_name: str):
     try:
-        return list_plugin_files(settings.PLUGINS_FOLDER, plugin_name)
+        return describe_plugin(settings.PLUGINS_FOLDER, plugin_name)
     except PluginError as problem:
         raise HTTPException(status_code=404, detail=str(problem))
+
+
+@plugin_router.delete("/api/plugins/{plugin_name}")
+def delete_plugin(plugin_name: str):
+    try:
+        remove_plugin(settings.PLUGINS_FOLDER, plugin_name)
+    except PluginError as problem:
+        raise HTTPException(status_code=404, detail=str(problem))
+    return {"deleted": plugin_name}
 
 
 @plugin_router.get("/api/plugins/{plugin_name}/file")

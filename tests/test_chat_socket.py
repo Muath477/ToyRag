@@ -67,7 +67,9 @@ def test_uploaded_plugin_skill_shows_in_skills(fake_goose):
     upload = client.post("/api/plugins", files={"plugin_file": ("poster-kit.zip", zip_bytes, "application/zip")})
     assert upload.json() == {"name": "poster-kit"}
     assert client.get("/api/skills").json() == [{"name": "poster-kit:poster", "description": "Make posters"}]
-    assert client.get("/api/plugins/poster-kit/files").json() == ["skills/poster/SKILL.md"]
+    details = client.get("/api/plugins/poster-kit").json()
+    assert details["files"] == ["skills/poster/SKILL.md"]
+    assert details["looseSkills"][0]["name"] == "poster"
 
 
 def test_bad_upload_gives_clear_error(fake_goose):
@@ -94,4 +96,4 @@ def test_goose_that_quits_early_gives_error(fake_goose, monkeypatch):
     with TestClient(app).websocket_connect("/ws/chat") as socket:
         socket.send_json({"text": "hello", "modelId": "openai/model-a"})
         _, message, _ = read_reply(socket)
-    assert message == {"type": "error", "text": "goose could not start a chat session"}
+    assert message == {"type": "error", "text": "goose ما قدر يبدأ المحادثة. افتح الإعدادات وتأكد إن الموديل جاهز."}

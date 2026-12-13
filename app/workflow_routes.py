@@ -6,7 +6,7 @@ from fastapi.responses import FileResponse
 from app import settings
 from app.agent_library import list_agents
 from app.mcp_servers import read_mcp_servers
-from app.model_choices import list_all_models
+from app.model_choices import list_chat_models
 from app.workflow_library import WorkflowError, clean_workflow, delete_my_workflow
 from app.workflow_library import list_workflows, read_folder_workflows, save_my_workflow
 
@@ -15,7 +15,7 @@ workflow_router = APIRouter()
 
 async def find_known_names():
     folders = [settings.AGENTS_FOLDER, settings.PLUGINS_FOLDER, settings.MY_AGENTS_FOLDER]
-    models = await list_all_models(settings.OLLAMA_URL, settings.API_MODELS)
+    models = await list_chat_models()
     return {
         "agents": {agent["name"] for agent in list_agents(*folders)},
         "servers": {server["name"] for server in read_mcp_servers(settings.MCP_SERVERS_FILE)},

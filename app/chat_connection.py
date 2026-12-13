@@ -6,6 +6,7 @@ from app.chat_prompt import build_prompt
 from app.goose_chat import start_goose_chat
 from app.mcp_servers import make_session_servers
 from app.chat_request import read_request, run_request
+from app.error_text import CONTEXT_FULL_TEXT, is_context_full
 
 
 async def receive_client_text(websocket):
@@ -104,7 +105,11 @@ class ChatConnection:
         request["chat_id"] = await self.find_chat(message, request["text"])
         self.reply_parts = []
         await run_request(self, model, request)
-        save_exchange(request["chat_id"], request["shown_text"], "".join(self.reply_parts))
+        reply_text = "".join(self.reply_parts)
+        if is_context_full(reply_text):
+            reply_text = CONTEXT_FULL_TEXT
+            await self.send({"type": "error", "text": reply_text})
+        save_exchange(request["chat_id"], request["shown_text"], reply_text)
         await self.send({"type": "done"})
 
 

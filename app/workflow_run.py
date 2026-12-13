@@ -4,7 +4,7 @@ from app import settings
 from app.chat_history import load_messages
 from app.chat_prompt import build_prompt
 from app.mcp_servers import make_session_servers
-from app.model_choices import find_model, list_all_models
+from app.model_choices import find_model, list_chat_models
 from app.team_run import write_section_title
 from app.workflow_library import NAME_PATTERN, list_workflows
 
@@ -54,7 +54,7 @@ def find_workflow(workflow_name):
 
 
 async def plan_steps(chat_model, steps):
-    models = await list_all_models(settings.OLLAMA_URL, settings.API_MODELS)
+    models = await list_chat_models()
     all_servers = make_session_servers(settings.MCP_SERVERS_FILE)
     planned_steps = []
     for step in steps:

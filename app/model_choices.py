@@ -1,5 +1,9 @@
 import httpx
 
+from app import settings
+from app.api_keys import saved_api_models_text
+from app.laptop_models import fits_laptop
+
 OLLAMA_TIMEOUT_SECONDS = 5
 
 
@@ -31,7 +35,8 @@ async def list_local_models(ollama_url):
             tags = response.json()
     except (httpx.HTTPError, httpx.InvalidURL, ValueError):
         return []
-    return models_from_ollama_tags(tags)
+    local_models = models_from_ollama_tags(tags)
+    return [model for model in local_models if fits_laptop(model["model"])]
 
 
 def list_api_models(api_models_text):
@@ -42,9 +47,9 @@ def list_api_models(api_models_text):
         provider, model = entry.split("/", 1)
         provider = provider.strip()
         model = model.strip()
-        if provider == "" or model == "":
-            continue
         model_id = f"{provider}/{model}"
+        if provider == "" or model == "" or find_model(api_models, model_id):
+            continue
         api_models.append({"id": model_id, "provider": provider, "model": model, "where": "api"})
     return api_models
 
@@ -52,6 +57,11 @@ def list_api_models(api_models_text):
 async def list_all_models(ollama_url, api_models_text):
     local_models = await list_local_models(ollama_url)
     return local_models + list_api_models(api_models_text)
+
+
+async def list_chat_models():
+    saved_models_text = saved_api_models_text(settings.API_KEYS_FILE)
+    return await list_all_models(settings.OLLAMA_URL, f"{settings.API_MODELS},{saved_models_text}")
 
 
 def find_model(models, model_id):

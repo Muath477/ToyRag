@@ -53,6 +53,7 @@ def data_folder(monkeypatch, tmp_path_factory):
     monkeypatch.setattr(settings, "PLUGINS_FOLDER", str(folder / "plugins"))
     monkeypatch.setattr(settings, "HISTORY_FILE", str(folder / "chats.db"))
     monkeypatch.setattr(settings, "MCP_SERVERS_FILE", str(folder / "mcp-servers.json"))
+    monkeypatch.setattr(settings, "API_KEYS_FILE", str(folder / "api-keys.json"))
     monkeypatch.setattr(settings, "MY_AGENTS_FOLDER", str(folder / "agents"))
     monkeypatch.setattr(settings, "MY_WORKFLOWS_FOLDER", str(folder / "workflows"))
     return folder
