@@ -73,7 +73,7 @@ def test_workflow_model_must_be_known(fake_goose):
     workflow = make_flow("flow", ["finder"])
     workflow["steps"][0]["model"] = "openai/ghost"
     response = TestClient(app).post("/api/workflows", json=workflow)
-    assert response.json() == {"detail": "model not found: openai/ghost"}
+    assert response.json() == {"detail": "الموديل غير موجود: openai/ghost"}
 
 
 def test_workflow_name_cannot_leave_the_folder(fake_goose, data_folder):

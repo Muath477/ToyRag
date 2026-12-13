@@ -61,7 +61,7 @@ def find_plugin_folder(plugins_folder, plugin_name):
     for plugin in list_plugins(plugins_folder):
         if plugin["name"] == plugin_name:
             return os.path.join(plugins_folder, plugin_name)
-    raise PluginError("plugin not found")
+    raise PluginError("البلقن غير موجود")
 
 
 def list_plugin_files(plugins_folder, plugin_name):
@@ -77,7 +77,7 @@ def list_plugin_files(plugins_folder, plugin_name):
 
 def read_plugin_file(plugins_folder, plugin_name, file_path):
     if file_path not in list_plugin_files(plugins_folder, plugin_name):
-        raise PluginError("file not found")
+        raise PluginError("الملف غير موجود")
     full_path = os.path.join(plugins_folder, plugin_name, file_path)
     if os.path.getsize(full_path) > MAX_SHOWN_FILE_SIZE:
         raise PluginError("file is too big to show")

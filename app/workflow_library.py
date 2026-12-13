@@ -70,7 +70,7 @@ def read_step_servers(step, known_servers):
     server_names = [name.strip() for name in servers]
     for server_name in server_names:
         if server_name not in known_servers:
-            raise WorkflowError(f"MCP server not found: {server_name}")
+            raise WorkflowError(f"خادم MCP غير موجود: {server_name}")
     return server_names
 
 
@@ -79,11 +79,11 @@ def clean_step(step, known_names):
         raise WorkflowError("each step must be an object")
     agent = read_text_field(step, "agent")
     if agent not in known_names["agents"]:
-        raise WorkflowError(f"agent not found: {agent or '-'}")
+        raise WorkflowError(f"الوكيل غير موجود: {agent or '-'}")
     servers = read_step_servers(step, known_names["servers"])
     model = read_text_field(step, "model")
     if model and model not in known_names["models"]:
-        raise WorkflowError(f"model not found: {model}")
+        raise WorkflowError(f"الموديل غير موجود: {model}")
     return {"agent": agent, "model": model, "mcp": servers, "task": read_text_field(step, "task")}
 
 

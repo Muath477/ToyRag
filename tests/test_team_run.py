@@ -66,7 +66,7 @@ def test_team_sends_error_when_every_agent_fails(fake_goose, monkeypatch):
     monkeypatch.setattr(ChatConnection, "ask_fresh", always_fail)
     with TestClient(app).websocket_connect("/ws/chat") as socket:
         reply, last_message, _ = run_team_message(socket, "hello")
-    assert last_message == {"type": "error", "text": "no agent in the team could answer"}
+    assert last_message == {"type": "error", "text": "ما قدر ولا وكيل في الفريق يرد"}
     assert "الرد المجمّع" not in reply
 
 

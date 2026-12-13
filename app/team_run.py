@@ -44,7 +44,7 @@ async def run_team(connection, model, request):
         if answer_text is not None:
             team_answers.append((agent_name, answer_text))
     if not team_answers:
-        raise GooseError("no agent in the team could answer")
+        raise GooseError("ما قدر ولا وكيل في الفريق يرد")
     await connection.on_text(write_section_title(MERGE_TITLE, False))
     await connection.ask_fresh(model, build_merge_prompt(request["text"], team_answers), [])
     await connection.close()

@@ -23,7 +23,7 @@ def pick_step_servers(all_servers, server_names):
     found_names = {server["name"] for server in step_servers}
     for server_name in server_names:
         if server_name not in found_names:
-            raise ValueError(f"MCP server not found: {server_name}")
+            raise ValueError(f"خادم MCP غير موجود: {server_name}")
     return step_servers
 
 
@@ -32,7 +32,7 @@ def pick_step_model(chat_model, models, model_id):
         return chat_model
     model = find_model(models, model_id)
     if model is None:
-        raise ValueError(f"model not found: {model_id}")
+        raise ValueError(f"الموديل غير موجود: {model_id}")
     return model
 
 
@@ -50,7 +50,7 @@ def find_workflow(workflow_name):
     for workflow in list_workflows(settings.WORKFLOWS_FOLDER, settings.MY_WORKFLOWS_FOLDER):
         if workflow["name"] == workflow_name:
             return workflow
-    raise ValueError(f"workflow not found: {workflow_name}")
+    raise ValueError(f"الورك فلو غير موجود: {workflow_name}")
 
 
 async def plan_steps(chat_model, steps):
@@ -66,7 +66,7 @@ async def plan_steps(chat_model, steps):
 async def run_workflow(connection, chat_model, request):
     workflow = find_workflow(request["workflow"])
     if not request["text"].strip():
-        raise ValueError(f"write your request after #{workflow['name']}")
+        raise ValueError(f"اكتب طلبك بعد #{workflow['name']}")
     planned_steps = await plan_steps(chat_model, workflow["steps"])
     earlier_messages = load_messages(settings.HISTORY_FILE, request["chat_id"])
     previous_result = ""
