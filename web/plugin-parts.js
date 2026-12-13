@@ -1,8 +1,25 @@
-function countItems(details) {
-  const parts = details.parts.length ? details.parts : [{ skills: details.looseSkills, agents: [] }];
-  const skills = parts.reduce((total, part) => total + part.skills.length, 0);
-  const agents = parts.reduce((total, part) => total + part.agents.length, 0);
-  return `${skills} سكل · ${agents} وكيل · ${details.files.length} ملف`;
+import { makeIcon } from "/static/icon.js";
+
+function describeMeta(details, part) {
+  const pieces = [
+    part.author && `من ${part.author}`,
+    part.version && `v${part.version}`,
+    `${part.skills.length} سكل`,
+    `${part.agents.length} وكيل`,
+    `${details.files.length} ملف`,
+  ];
+  return pieces.filter(Boolean);
+}
+
+function makeMeta(details, part) {
+  const meta = document.createElement("p");
+  meta.className = "quiet-text";
+  for (const piece of describeMeta(details, part)) {
+    const text = document.createElement("bdi");
+    text.textContent = piece;
+    meta.append(meta.childElementCount ? " · " : "", text);
+  }
+  return meta;
 }
 
 function makeDeleteButton(details, afterDelete) {
@@ -23,27 +40,33 @@ function makeDeleteButton(details, afterDelete) {
   return button;
 }
 
-export function makePluginHead(details, afterDelete) {
-  const head = document.createElement("div");
-  head.className = "plugin-head";
-  const titles = document.createElement("div");
+function makeTryLink() {
+  const link = document.createElement("a");
+  link.className = "block-button";
+  link.href = "/";
+  link.textContent = "جرّبه في المحادثة";
+  return link;
+}
+
+export function makePluginHead(details, part, afterDelete) {
+  const head = document.createElement("header");
+  head.className = "plugin-hero";
+  const tile = document.createElement("div");
+  tile.className = "plugin-tile";
+  tile.append(makeIcon("plugin"));
   const title = document.createElement("h2");
   title.dir = "ltr";
-  title.textContent = details.name;
-  const counts = document.createElement("p");
-  counts.className = "quiet-text";
-  counts.textContent = countItems(details);
-  titles.append(title, counts);
-  head.append(titles, makeDeleteButton(details, afterDelete));
+  title.textContent = part.name;
+  const actions = document.createElement("div");
+  actions.className = "hero-actions";
+  actions.append(makeTryLink(), makeDeleteButton(details, afterDelete));
+  head.append(tile, title, makeMeta(details, part), actions);
   return head;
 }
 
 export function makeFileList(details, openFile) {
-  const box = document.createElement("details");
-  box.className = "all-files";
-  const summary = document.createElement("summary");
-  summary.textContent = `كل الملفات (${details.files.length})`;
   const list = document.createElement("ul");
+  list.className = "file-list";
   for (const filePath of details.files) {
     const row = document.createElement("li");
     const button = document.createElement("button");
@@ -54,6 +77,5 @@ export function makeFileList(details, openFile) {
     row.append(button);
     list.append(row);
   }
-  box.append(summary, list);
-  return box;
+  return [list];
 }

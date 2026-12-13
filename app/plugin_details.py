@@ -19,6 +19,13 @@ def read_text_field(details, field_name):
     return value if isinstance(value, str) else ""
 
 
+def read_author(manifest):
+    author = manifest.get("author")
+    if isinstance(author, dict):
+        return read_text_field(author, "name")
+    return author if isinstance(author, str) else ""
+
+
 def describe_markdown(plugin_folder, file_path):
     full_path = os.path.join(plugin_folder, file_path)
     try:
@@ -55,6 +62,7 @@ def describe_part(plugin_folder, file_paths, root):
         "name": read_text_field(manifest, "name") or os.path.basename(root) or "plugin",
         "description": read_text_field(manifest, "description"),
         "version": read_text_field(manifest, "version"),
+        "author": read_author(manifest),
         **items,
         "mcp": read_mcp_names(plugin_folder, root),
     }

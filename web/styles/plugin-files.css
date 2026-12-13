@@ -1,41 +1,74 @@
-.item-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+.item-list,
+.file-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.mcp-name {
-  padding: 8px 12px;
-  border: 1px dashed var(--line);
-  border-radius: var(--radius-md);
-  font-family: var(--font-mono);
+.item-list button {
+  inline-size: 100%;
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 2px;
+  padding: 10px 12px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.item-list button:hover,
+.file-list button:hover {
+  background: var(--raised);
+}
+
+.item-list .icon,
+.item-list code {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: end;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.item-list span {
+  grid-column: 2 / 4;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--muted);
+  font-size: 13px;
 }
 
 .not-plugin {
   padding: 12px;
-  border: 2px dashed var(--danger);
+  border: 1px dashed var(--danger);
   border-radius: var(--radius-md);
 }
 
-.all-files summary {
-  color: var(--muted);
-  cursor: pointer;
-}
-
-.all-files ul {
-  margin-block-start: 8px;
-  max-block-size: 300px;
-  overflow-y: auto;
-}
-
-.all-files button {
-  padding: 2px 4px;
+.file-list button {
+  inline-size: 100%;
+  padding: 6px 10px;
   border: none;
+  border-radius: var(--radius-sm);
   background: none;
-  color: var(--blue);
+  color: var(--text);
   font-family: var(--font-mono);
   font-size: 13px;
   text-align: start;
   cursor: pointer;
+}
+
+.item-list button:focus-visible,
+.file-list button:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
 }
 
 .file-dialog {

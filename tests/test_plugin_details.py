@@ -4,7 +4,7 @@ from app.main import app
 from tests.test_plugin_library import make_zip
 
 BUNDLE = {
-    "kit/.claude-plugin/plugin.json": '{"name": "kit", "description": "Poster tools", "version": "1.2.0"}',
+    "kit/.claude-plugin/plugin.json": '{"name": "kit", "description": "Poster tools", "version": "1.2.0", "author": {"name": "Muath"}}',
     "kit/skills/poster/SKILL.md": "---\nname: poster\ndescription: Make posters\n---\nBig",
     "kit/commands/print.md": "---\ndescription: Print a poster\n---\nGo",
     "kit/agents/checker.md": "---\nname: checker\ndescription: Checks posters\n---\nLook",
@@ -24,6 +24,7 @@ def test_plugin_details_list_skills_commands_agents_and_mcp():
     part = client.get("/api/plugins/kit").json()["parts"][0]
     assert part["name"] == "kit"
     assert part["version"] == "1.2.0"
+    assert part["author"] == "Muath"
     assert [skill["name"] for skill in part["skills"]] == ["poster"]
     assert part["commands"][0] == {"name": "print", "description": "Print a poster", "path": "kit/commands/print.md"}
     assert part["agents"][0]["description"] == "Checks posters"
