@@ -3,7 +3,7 @@ from fastapi.testclient import TestClient
 
 from app.main import app
 
-PAGES = ["/", "/plugins", "/mcp", "/agents", "/workflows"]
+PAGES = ["/", "/plugins", "/mcp", "/agents", "/workflows", "/settings"]
 FONTS = [
     "lalezar-arabic",
     "lalezar-latin",
@@ -19,7 +19,7 @@ def test_every_page_loads_fonts_and_theme(page):
     assert "/static/styles/fonts.css" in html
     assert "/static/theme.js" in html
     assert "/static/brand/favicon.svg" in html
-    assert "/static/brand/toyrag-mark.svg" in html
+    assert 'id="sidebar"' in html
 
 
 @pytest.mark.parametrize("font", FONTS)

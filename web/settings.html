@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/static/brand/favicon.svg" type="image/svg+xml">
+  <title>الإعدادات · Toyrag</title>
+  <link rel="stylesheet" href="/static/styles/fonts.css">
+  <link rel="stylesheet" href="/static/styles/tokens.css">
+  <script src="/static/theme.js"></script>
+  <link rel="stylesheet" href="/static/styles/shell.css">
+  <link rel="stylesheet" href="/static/styles/sidebar.css">
+  <link rel="stylesheet" href="/static/styles/page.css">
+  <link rel="stylesheet" href="/static/styles/settings.css">
+  <link rel="stylesheet" href="/static/styles/local-models.css">
+  <script type="module" src="/static/settings.js"></script>
+</head>
+<body data-page="settings">
+  <aside id="sidebar" class="sidebar" aria-label="القائمة"></aside>
+
+  <main class="page">
+    <div class="page-body">
+      <header class="page-header">
+        <div>
+          <h1>الإعدادات</h1>
+          <p>من هنا تختار وين يشتغل الموديل: على جهازك، أو عن طريق API.</p>
+        </div>
+      </header>
+
+      <section id="local-panel" class="panel" aria-labelledby="local-title">
+        <div class="panel-title">
+          <span class="where-badge local">لوكل</span>
+          <h2 id="local-title">الموديلات على جهازك</h2>
+        </div>
+        <p id="ollama-status" class="quiet-text" role="status">أشيك على Ollama...</p>
+        <ul id="local-models" class="local-models"></ul>
+        <h3 class="panel-subtitle">موديلات تمشي على جهازك</h3>
+        <p class="quiet-text">جهازك 16 جيجا رام وكرت شاشة صغير، فالموديل يشتغل على المعالج. اللي أكبر من 4B بطيء جدًا عليه، عشان كذا ما يطلع بالشات.</p>
+        <ul id="suggested-models" class="suggested-models"></ul>
+        <form id="pull-form" class="pull-form">
+          <label for="pull-name">موديل ثاني</label>
+          <input id="pull-name" dir="ltr" required placeholder="qwen2.5:3b" pattern="[a-z0-9][a-z0-9._:/\-]{0,99}">
+          <button class="quiet-button" type="submit">نزّله</button>
+        </form>
+        <progress id="pull-progress" class="pull-progress" max="100" value="0" hidden></progress>
+        <p id="pull-status" class="quiet-text" role="status"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="api-title">
+        <div class="panel-title">
+          <span class="where-badge api">API</span>
+          <h2 id="api-title">مفاتيح API</h2>
+        </div>
+        <p class="quiet-text">المفتاح ينحفظ في ملف داخل مجلد بيانات Toyrag على جهازك. رسالتك تروح للشركة بس لما تختار موديلها في المحادثة.</p>
+        <div id="provider-list" class="provider-list"></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

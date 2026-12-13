@@ -1,3 +1,4 @@
+import "/static/sidebar.js";
 import { loadModelMenu, getChosenModelId } from "/static/model-menu.js";
 import { getChosenSkill, clearChosenSkill } from "/static/slash-menu.js";
 import {
@@ -64,6 +65,10 @@ function reconnectAfterDrop() {
 function sendMessage() {
   const text = messageInput.value.trim();
   if (!text || sendButton.disabled || chatSocket.readyState !== WebSocket.OPEN) {
+    return;
+  }
+  if (!getChosenModelId()) {
+    document.getElementById("model-button").focus();
     return;
   }
   const skillName = getChosenSkill();

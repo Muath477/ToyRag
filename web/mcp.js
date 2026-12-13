@@ -1,3 +1,5 @@
+import "/static/sidebar.js";
+
 const mcpForm = document.getElementById("mcp-form");
 const serverName = document.getElementById("server-name");
 const serverUrl = document.getElementById("server-url");

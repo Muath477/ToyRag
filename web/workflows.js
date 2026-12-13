@@ -1,3 +1,4 @@
+import "/static/sidebar.js";
 import { setStepChoices, addStepRow, readSteps, showSteps } from "./workflow-steps.js";
 
 const workflowForm = document.getElementById("workflow-form");

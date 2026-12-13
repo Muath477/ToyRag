@@ -8,37 +8,25 @@
   <link rel="stylesheet" href="/static/styles/fonts.css">
   <link rel="stylesheet" href="/static/styles/tokens.css">
   <script src="/static/theme.js"></script>
+  <link rel="stylesheet" href="/static/styles/shell.css">
   <link rel="stylesheet" href="/static/styles/sidebar.css">
   <link rel="stylesheet" href="/static/styles/chat.css">
   <link rel="stylesheet" href="/static/styles/composer.css">
+  <link rel="stylesheet" href="/static/styles/model-menu.css">
   <link rel="stylesheet" href="/static/styles/slash-menu.css">
   <link rel="stylesheet" href="/static/styles/chat-list.css">
   <link rel="stylesheet" href="/static/styles/permission-card.css">
   <script type="module" src="/static/chat.js"></script>
 </head>
-<body>
-  <aside class="sidebar">
-    <div class="brand">
-      <img class="brand-mark" src="/static/brand/toyrag-mark.svg" width="34" height="34" alt="">
-      <span class="wordmark" dir="ltr">toyrag<span class="slash">/</span></span>
-    </div>
-    <button id="new-chat-button" class="block-button" type="button">محادثة جديدة</button>
-    <nav class="side-links">
-      <a href="/" aria-current="page">المحادثة</a>
-      <a href="/workflows">الورك فلو</a>
-      <a href="/agents">وكلائي</a>
-      <a href="/plugins">البلوقنات</a>
-      <a href="/mcp">سيرفرات MCP</a>
-    </nav>
-    <h2 class="chat-list-heading">محادثاتك</h2>
-    <ul id="chat-list" class="chat-list"></ul>
-  </aside>
+<body data-page="chat">
+  <aside id="sidebar" class="sidebar" aria-label="القائمة"></aside>
 
   <main class="chat">
     <section id="message-list" class="message-list" aria-live="polite">
       <div id="empty-state" class="empty-state">
+        <img src="/static/brand/toyrag-mark.svg" width="56" height="56" alt="">
         <h1>وش نبني اليوم؟</h1>
-        <p>اكتب رسالتك، أو اكتب <code dir="ltr">/</code> عشان تختار سكل، أو <code dir="ltr">@</code> عشان تختار وكيل، ولو اخترت أكثر من وكيل يشتغلون كفريق. واكتب <code dir="ltr">#</code> عشان تشغّل ورك فلو.</p>
+        <p>اكتب <code dir="ltr">/</code> لسكل، <code dir="ltr">@</code> لوكيل أو أكثر، و<code dir="ltr">#</code> لورك فلو.</p>
       </div>
     </section>
 
@@ -52,12 +40,23 @@
         <label class="visually-hidden" for="message-input">رسالتك</label>
         <textarea id="message-input" rows="1" placeholder="اكتب رسالتك..."></textarea>
         <div class="composer-actions">
-          <label class="visually-hidden" for="model-select">الموديل</label>
-          <select id="model-select" class="model-select"></select>
-          <button id="send-button" class="send-button" type="submit" aria-label="أرسل">&#8593;</button>
+          <div class="model-picker">
+            <button id="model-button" class="model-button" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="model-panel">
+              <span class="where-dot" aria-hidden="true"></span>
+              <span id="model-name" dir="auto">...</span>
+              <svg class="icon" aria-hidden="true"><use href="/static/brand/icons.svg#down"/></svg>
+            </button>
+            <div id="model-panel" class="model-panel" hidden>
+              <ul id="model-options" class="model-options" role="listbox" aria-label="الموديلات"></ul>
+              <a class="model-panel-link" href="/settings">نزّل موديل لوكل أو أضف مفتاح API</a>
+            </div>
+          </div>
+          <button id="send-button" class="send-button" type="submit" aria-label="أرسل">
+            <svg class="icon" aria-hidden="true"><use href="/static/brand/icons.svg#send"/></svg>
+          </button>
         </div>
       </div>
-      <p id="model-note" class="model-note"></p>
+      <p class="model-note"><span id="model-note"></span> <a id="model-setup-link" href="/settings" hidden>افتح الإعدادات وجهّز موديل</a></p>
     </form>
   </main>
 </body>

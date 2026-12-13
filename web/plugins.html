@@ -8,51 +8,49 @@
   <link rel="stylesheet" href="/static/styles/fonts.css">
   <link rel="stylesheet" href="/static/styles/tokens.css">
   <script src="/static/theme.js"></script>
+  <link rel="stylesheet" href="/static/styles/shell.css">
   <link rel="stylesheet" href="/static/styles/sidebar.css">
+  <link rel="stylesheet" href="/static/styles/page.css">
   <link rel="stylesheet" href="/static/styles/plugins.css">
+  <link rel="stylesheet" href="/static/styles/plugin-files.css">
   <script type="module" src="/static/plugins.js"></script>
 </head>
-<body>
-  <aside class="sidebar">
-    <div class="brand">
-      <img class="brand-mark" src="/static/brand/toyrag-mark.svg" width="34" height="34" alt="">
-      <span class="wordmark" dir="ltr">toyrag<span class="slash">/</span></span>
-    </div>
-    <nav class="side-links">
-      <a href="/">المحادثة</a>
-      <a href="/workflows">الورك فلو</a>
-      <a href="/agents">وكلائي</a>
-      <a href="/plugins" aria-current="page">البلوقنات</a>
-      <a href="/mcp">سيرفرات MCP</a>
-    </nav>
-  </aside>
+<body data-page="plugins">
+  <aside id="sidebar" class="sidebar" aria-label="القائمة"></aside>
 
-  <main class="plugins-page">
-    <header class="plugins-header">
-      <div>
-        <h1>البلوقنات</h1>
-        <p>ارفع بلوقن بصيغة zip، وسكلزه تطلع لك في قائمة <code dir="ltr">/</code> بالمحادثة.</p>
+  <main class="page">
+    <div class="page-body wide">
+      <header class="page-header">
+        <div>
+          <h1>البلوقنات</h1>
+          <p>ارفع بلوقن Claude بصيغة zip. سكلزه تطلع في قائمة <code dir="ltr">/</code> ووكلاؤه في قائمة <code dir="ltr">@</code>.</p>
+        </div>
+        <label class="block-button">
+
+          ارفع بلوقن
+          <input id="plugin-file-input" class="visually-hidden" type="file" accept=".zip,application/zip">
+        </label>
+      </header>
+      <p id="upload-status" class="quiet-text" role="status"></p>
+
+      <div class="plugins-layout">
+        <section aria-label="البلوقنات المرفوعة">
+          <ul id="plugin-list" class="plugin-list"></ul>
+          <p id="no-plugins" class="quiet-text" hidden>ما فيه بلوقنات للحين. ارفع أول واحد.</p>
+        </section>
+        <section id="plugin-detail" class="plugin-detail panel" aria-live="polite">
+          <p class="quiet-text">اختر بلوقن عشان تشوف وش فيه.</p>
+        </section>
       </div>
-      <label class="block-button upload-button">
-        ارفع بلوقن
-        <input id="plugin-file-input" class="visually-hidden" type="file" accept=".zip,application/zip">
-      </label>
-    </header>
-    <p id="upload-status" class="upload-status" role="status"></p>
-
-    <div class="plugins-layout">
-      <section aria-label="البلوقنات المرفوعة">
-        <ul id="plugin-list" class="plugin-list"></ul>
-        <p id="no-plugins" class="muted-note" hidden>ما فيه بلوقنات للحين. ارفع أول واحد.</p>
-      </section>
-      <section aria-label="ملفات البلوقن">
-        <ul id="file-list" class="file-list"></ul>
-      </section>
-      <section class="file-viewer" aria-label="محتوى الملف">
-        <h2 id="file-title" class="file-title" dir="ltr">اختر ملف</h2>
-        <pre id="file-content" class="file-content" dir="auto"></pre>
-      </section>
     </div>
   </main>
+
+  <dialog id="file-dialog" class="file-dialog" aria-labelledby="file-title">
+    <div class="file-dialog-head">
+      <h2 id="file-title" dir="ltr"></h2>
+      <button id="close-file" class="quiet-button" type="button">سكّر</button>
+    </div>
+    <pre id="file-content" class="file-content" dir="auto"></pre>
+  </dialog>
 </body>
 </html>

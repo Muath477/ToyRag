@@ -1,9 +1,12 @@
 .tool-line {
   margin: 0;
-  padding: 6px 12px;
-  border-inline-start: 3px solid var(--blue);
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--raised);
+  inline-size: fit-content;
   color: var(--muted);
-  font-size: 14px;
+  font-family: var(--font-mono);
+  font-size: 13px;
 }
 
 .permission-card {
@@ -26,12 +29,11 @@
 }
 
 .permission-options button {
-  padding: 8px 14px;
-  border: var(--border-chunky);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-block-sm);
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
   font: inherit;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -64,7 +66,7 @@
   overflow: auto;
   margin: 0 0 0.75rem;
   padding: 0.6rem 0.75rem;
-  border: 2px solid var(--ink);
+  border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   background: var(--surface);
   color: var(--text);

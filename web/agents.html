@@ -8,28 +8,23 @@
   <link rel="stylesheet" href="/static/styles/fonts.css">
   <link rel="stylesheet" href="/static/styles/tokens.css">
   <script src="/static/theme.js"></script>
+  <link rel="stylesheet" href="/static/styles/shell.css">
   <link rel="stylesheet" href="/static/styles/sidebar.css">
+  <link rel="stylesheet" href="/static/styles/page.css">
   <link rel="stylesheet" href="/static/styles/builder.css">
   <link rel="stylesheet" href="/static/styles/builder-steps.css">
   <script type="module" src="/static/agents.js"></script>
 </head>
-<body>
-  <aside class="sidebar">
-    <div class="brand">
-      <img class="brand-mark" src="/static/brand/toyrag-mark.svg" width="34" height="34" alt="">
-      <span class="wordmark" dir="ltr">toyrag<span class="slash">/</span></span>
-    </div>
-    <nav class="side-links">
-      <a href="/">المحادثة</a>
-      <a href="/workflows">الورك فلو</a>
-      <a href="/agents" aria-current="page">وكلائي</a>
-      <a href="/plugins">البلوقنات</a>
-      <a href="/mcp">سيرفرات MCP</a>
-    </nav>
-  </aside>
-  <main class="builder-page">
-    <h1>وكلائي</h1>
-    <p class="builder-intro">اكتب وكيلك الخاص بوظيفة واحدة واضحة. يطلع لك في قائمة <code dir="ltr">@</code> وفي خطوات الورك فلو.</p>
+<body data-page="agents">
+  <aside id="sidebar" class="sidebar" aria-label="القائمة"></aside>
+  <main class="page">
+    <div class="page-body">
+    <header class="page-header">
+      <div>
+        <h1>وكلائي</h1>
+        <p>اكتب وكيلك الخاص بوظيفة واحدة واضحة. يطلع لك في قائمة <code dir="ltr">@</code> وفي خطوات الورك فلو.</p>
+      </div>
+    </header>
 
     <form id="agent-form" class="builder-form">
       <label for="agent-name">الاسم</label>
@@ -51,6 +46,7 @@
 
     <ul id="agent-list" class="builder-list"></ul>
     <p id="no-agents" class="builder-status" hidden>ما سويت وكيل للحين.</p>
+    </div>
   </main>
 </body>
 </html>

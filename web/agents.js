@@ -1,3 +1,5 @@
+import "/static/sidebar.js";
+
 const agentForm = document.getElementById("agent-form");
 const agentName = document.getElementById("agent-name");
 const agentDescription = document.getElementById("agent-description");

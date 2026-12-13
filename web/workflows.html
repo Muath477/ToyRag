@@ -8,28 +8,23 @@
   <link rel="stylesheet" href="/static/styles/fonts.css">
   <link rel="stylesheet" href="/static/styles/tokens.css">
   <script src="/static/theme.js"></script>
+  <link rel="stylesheet" href="/static/styles/shell.css">
   <link rel="stylesheet" href="/static/styles/sidebar.css">
+  <link rel="stylesheet" href="/static/styles/page.css">
   <link rel="stylesheet" href="/static/styles/builder.css">
   <link rel="stylesheet" href="/static/styles/builder-steps.css">
   <script type="module" src="/static/workflows.js"></script>
 </head>
-<body>
-  <aside class="sidebar">
-    <div class="brand">
-      <img class="brand-mark" src="/static/brand/toyrag-mark.svg" width="34" height="34" alt="">
-      <span class="wordmark" dir="ltr">toyrag<span class="slash">/</span></span>
-    </div>
-    <nav class="side-links">
-      <a href="/">المحادثة</a>
-      <a href="/workflows" aria-current="page">الورك فلو</a>
-      <a href="/agents">وكلائي</a>
-      <a href="/plugins">البلوقنات</a>
-      <a href="/mcp">سيرفرات MCP</a>
-    </nav>
-  </aside>
-  <main class="builder-page">
-    <h1>الورك فلو</h1>
-    <p class="builder-intro">كل ورك فلو خطوات بالترتيب. كل خطوة لها وكيل وموديل وسيرفرات MCP، وناتجها يدخل للخطوة اللي بعدها. شغّله في المحادثة بكتابة <code dir="ltr">#</code> واسمه.</p>
+<body data-page="workflows">
+  <aside id="sidebar" class="sidebar" aria-label="القائمة"></aside>
+  <main class="page">
+    <div class="page-body">
+    <header class="page-header">
+      <div>
+        <h1>الورك فلو</h1>
+        <p>كل ورك فلو خطوات بالترتيب. كل خطوة لها وكيل وموديل وسيرفرات MCP، وناتجها يدخل للخطوة اللي بعدها. شغّله في المحادثة بكتابة <code dir="ltr">#</code> واسمه.</p>
+      </div>
+    </header>
 
     <form id="workflow-form" class="builder-form">
       <label for="workflow-name">الاسم</label>
@@ -46,6 +41,7 @@
     <p id="workflow-status" class="builder-status" role="status"></p>
 
     <ul id="workflow-list" class="builder-list"></ul>
+    </div>
   </main>
 </body>
 </html>

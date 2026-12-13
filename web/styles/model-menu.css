@@ -1,0 +1,119 @@
+.model-picker {
+  position: relative;
+}
+
+.model-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-inline-size: 260px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.model-button:hover {
+  border-color: var(--muted);
+}
+
+.model-button:focus-visible,
+.model-options [role=option]:focus-visible,
+.model-panel-link:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+#model-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.where-dot {
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+[data-where="local"] .where-dot {
+  background: var(--green);
+}
+
+[data-where="api"] .where-dot {
+  background: var(--orange);
+}
+
+.model-panel {
+  position: absolute;
+  inset-block-end: calc(100% + 8px);
+  inset-inline-start: 0;
+  z-index: 10;
+  inline-size: 300px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: var(--shadow-block);
+  background: var(--surface);
+}
+
+.model-options {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-block-size: 320px;
+  overflow-y: auto;
+}
+
+.model-group {
+  padding: 8px 10px 4px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.model-options [role=option] {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.model-options [role=option]:hover {
+  background: var(--raised);
+}
+
+.model-options small {
+  grid-column: 1;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.model-options .icon {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  visibility: hidden;
+  color: var(--blue);
+}
+
+.model-options [aria-selected=true] .icon {
+  visibility: visible;
+}
+
+.model-panel-link {
+  display: block;
+  margin-block-start: 6px;
+  padding: 10px;
+  border-block-start: 1px solid var(--line);
+  color: var(--blue);
+  font-size: 14px;
+  text-decoration: none;
+}

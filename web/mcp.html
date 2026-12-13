@@ -8,28 +8,23 @@
   <link rel="stylesheet" href="/static/styles/fonts.css">
   <link rel="stylesheet" href="/static/styles/tokens.css">
   <script src="/static/theme.js"></script>
+  <link rel="stylesheet" href="/static/styles/shell.css">
   <link rel="stylesheet" href="/static/styles/sidebar.css">
+  <link rel="stylesheet" href="/static/styles/page.css">
   <link rel="stylesheet" href="/static/styles/mcp.css">
   <script type="module" src="/static/mcp.js"></script>
 </head>
-<body>
-  <aside class="sidebar">
-    <div class="brand">
-      <img class="brand-mark" src="/static/brand/toyrag-mark.svg" width="34" height="34" alt="">
-      <span class="wordmark" dir="ltr">toyrag<span class="slash">/</span></span>
-    </div>
-    <nav class="side-links">
-      <a href="/">المحادثة</a>
-      <a href="/workflows">الورك فلو</a>
-      <a href="/agents">وكلائي</a>
-      <a href="/plugins">البلوقنات</a>
-      <a href="/mcp" aria-current="page">سيرفرات MCP</a>
-    </nav>
-  </aside>
+<body data-page="mcp">
+  <aside id="sidebar" class="sidebar" aria-label="القائمة"></aside>
 
-  <main class="mcp-page">
-    <h1>سيرفرات MCP</h1>
-    <p class="mcp-intro">الصق رابط سيرفر MCP، والموديل يقدر يستخدم أدواته من أول رسالة بعدها. كل أداة تطلب إذنك قبل ما تشتغل.</p>
+  <main class="page">
+    <div class="page-body">
+    <header class="page-header">
+      <div>
+        <h1>سيرفرات MCP</h1>
+        <p>الصق رابط سيرفر MCP، والموديل يقدر يستخدم أدواته من أول رسالة بعدها. كل أداة تطلب إذنك قبل ما تشتغل.</p>
+      </div>
+    </header>
 
     <section class="browser-box" aria-labelledby="browser-title">
       <h2 id="browser-title">تحكم المتصفح</h2>
@@ -49,6 +44,7 @@
 
     <ul id="server-list" class="server-list"></ul>
     <p id="no-servers" class="mcp-status" hidden>ما أضفت أي سيرفر للحين.</p>
+    </div>
   </main>
 </body>
 </html>

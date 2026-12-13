@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 
 from app.main import app
 
-PAGES = ["/", "/plugins", "/mcp", "/agents", "/workflows"]
+PAGES = ["/", "/plugins", "/mcp", "/agents", "/workflows", "/settings"]
 FAVICON_LINK = '<link rel="icon" href="/static/brand/favicon.svg"'
 
 
@@ -38,11 +38,21 @@ def test_page_links_the_favicon(page):
 
 
 @pytest.mark.parametrize("page", PAGES)
-def test_page_logo_has_alt_text_attribute(page):
+def test_page_has_the_shared_sidebar(page):
     html = load_page(page)
-    logo = re.search(r"<img[^>]*toyrag-mark\.svg[^>]*>", html)
-    assert logo is not None
-    assert re.search(r"\salt=", logo.group(0))
+    assert '<aside id="sidebar"' in html
+    assert 'src="/static/sidebar.js"' in html or "/static/sidebar.js" in page_script(html)
+
+
+def page_script(html):
+    script_path = re.search(r'<script type="module" src="(/static/[^"]+)"', html).group(1)
+    return TestClient(app).get(script_path).text
+
+
+def test_sidebar_logo_has_alt_text():
+    sidebar_parts = TestClient(app).get("/static/sidebar-parts.js").text
+    assert "toyrag-mark.svg" in sidebar_parts
+    assert 'mark.alt = ""' in sidebar_parts
 
 
 @pytest.mark.parametrize("page", PAGES)

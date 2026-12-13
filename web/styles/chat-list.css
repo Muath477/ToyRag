@@ -1,8 +1,9 @@
 .chat-list-heading {
   margin: 8px 0 0;
   color: var(--muted);
-  font-size: 14px;
-  font-weight: 600;
+  padding-inline: 12px;
+  font-size: 12px;
+  font-weight: 500;
 }
 
 .chat-list {
@@ -42,13 +43,28 @@
   text-align: start;
 }
 
+.chat-title::before {
+  content: "";
+  display: inline-block;
+  inline-size: 6px;
+  block-size: 6px;
+  margin-inline-end: 10px;
+  border-radius: 50%;
+  background: var(--line);
+  vertical-align: middle;
+}
+
+.chat-title[aria-current="page"]::before {
+  background: var(--crimson);
+}
+
 .chat-title:hover,
 .chat-title[aria-current="page"] {
   background: var(--raised);
 }
 
 .chat-title[aria-current="page"] {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .chat-delete {
@@ -71,8 +87,8 @@
   flex-wrap: wrap;
   gap: 0.4rem;
   padding: 0.5rem;
-  border: 2px solid var(--ink);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
   background: var(--raised);
 }
 
@@ -85,9 +101,9 @@
 .chat-delete-yes,
 .chat-delete-no {
   padding: 0.3rem 0.7rem;
-  border: 2px solid var(--ink);
-  border-radius: var(--radius-sm);
-  font-family: var(--font-brand);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  font: inherit;
   cursor: pointer;
 }
 

@@ -1,0 +1,86 @@
+.item-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
+
+.mcp-name {
+  padding: 8px 12px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-md);
+  font-family: var(--font-mono);
+}
+
+.not-plugin {
+  padding: 12px;
+  border: 2px dashed var(--danger);
+  border-radius: var(--radius-md);
+}
+
+.all-files summary {
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.all-files ul {
+  margin-block-start: 8px;
+  max-block-size: 300px;
+  overflow-y: auto;
+}
+
+.all-files button {
+  padding: 2px 4px;
+  border: none;
+  background: none;
+  color: var(--blue);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  text-align: start;
+  cursor: pointer;
+}
+
+.file-dialog {
+  inline-size: min(900px, 92vw);
+  max-block-size: 85vh;
+  padding: 0;
+  border: var(--border-chunky);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-block);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.file-dialog::backdrop {
+  background: var(--scrim);
+}
+
+.file-dialog-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-block-end: 1px solid var(--line);
+}
+
+.file-dialog-head h2 {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.file-content {
+  margin: 0;
+  padding: 16px;
+  max-block-size: 70vh;
+  overflow: auto;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 860px) {
+  .plugins-layout {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,8 +1,20 @@
 .chat {
   flex: 1;
+  min-inline-size: 0;
   display: flex;
   flex-direction: column;
   block-size: 100vh;
+  position: relative;
+  isolation: isolate;
+}
+
+.chat::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse 65% 45% at 50% 0%, var(--glow), transparent 70%);
+  pointer-events: none;
 }
 
 .message-list {
@@ -11,7 +23,7 @@
   padding: 24px 16px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 24px;
   inline-size: 100%;
   max-inline-size: var(--chat-width);
   margin-inline: auto;
@@ -22,41 +34,65 @@
   text-align: center;
 }
 
+.empty-state img {
+  border-radius: 12px;
+}
+
 .empty-state h1 {
+  margin: 16px 0 8px;
   font-family: var(--font-brand);
-  font-size: 36px;
-  margin: 0 0 8px;
+  font-size: clamp(28px, 4vw, 38px);
+  font-weight: 500;
 }
 
 .empty-state p {
+  margin: 0;
   color: var(--muted);
+  font-size: 14px;
 }
 
 .bubble {
-  padding: 12px 16px;
-  border-radius: var(--radius-lg);
-  line-height: 1.8;
+  line-height: 1.85;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
 .bubble.user {
-  align-self: flex-start;
+  align-self: flex-end;
   max-inline-size: 80%;
-  background: var(--raised);
+  padding: 10px 16px;
   border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--raised);
 }
 
 .bubble.assistant:empty::after {
-  content: "...";
+  content: "●●●";
   color: var(--muted);
 }
 
 .bubble.error {
-  border: 2px solid var(--danger);
+  padding: 10px 16px;
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-md);
 }
 
 .bubble.notice {
-  border: 2px dashed var(--blue);
-  font-size: 0.9rem;
+  padding: 10px 16px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-md);
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.chat:has(#empty-state:not([hidden])) {
+  justify-content: center;
+}
+
+.chat:has(#empty-state:not([hidden])) .message-list {
+  flex: 0 0 auto;
+}
+
+.chat:has(#empty-state:not([hidden])) .composer {
+  max-inline-size: 672px;
 }
