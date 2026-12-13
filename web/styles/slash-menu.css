@@ -49,3 +49,10 @@
   color: var(--muted);
   font-size: 14px;
 }
+
+.menu-group {
+  padding: 8px 10px 2px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}

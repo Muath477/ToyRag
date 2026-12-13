@@ -11,15 +11,28 @@ export async function loadSlashMenu() {
   skillChip.addEventListener("click", clearChosenSkill);
 }
 
+function skillGroup(skill) {
+  return skill.name.includes(":") ? skill.name.split(":")[0] : "";
+}
+
+function skillMatches(skill, typedName) {
+  const name = skill.name.toLowerCase();
+  const shortName = name.split(":").pop();
+  return name.startsWith(typedName) || shortName.startsWith(typedName);
+}
+
 function findMatchingSkills() {
   const typedName = messageInput.value.slice(1).toLowerCase();
-  const matches = [];
-  for (const skill of skills) {
-    if (skill.name.toLowerCase().startsWith(typedName)) {
-      matches.push(skill);
-    }
-  }
-  return matches;
+  const matches = skills.filter((skill) => skillMatches(skill, typedName));
+  return matches.sort((first, second) => skillGroup(first).localeCompare(skillGroup(second)));
+}
+
+function addGroupTitle(group) {
+  const title = document.createElement("li");
+  title.className = "menu-group";
+  title.setAttribute("role", "presentation");
+  title.textContent = group || "سكلز Toyrag";
+  slashMenu.append(title);
 }
 
 function addSkillToMenu(skill) {
@@ -47,7 +60,12 @@ export function updateSlashMenu() {
     return;
   }
   const matches = findMatchingSkills();
+  let lastGroup = null;
   for (const skill of matches) {
+    if (skillGroup(skill) !== lastGroup) {
+      lastGroup = skillGroup(skill);
+      addGroupTitle(lastGroup);
+    }
     addSkillToMenu(skill);
   }
   slashMenu.hidden = matches.length === 0;
