@@ -4,7 +4,11 @@ function pluginAddress(pluginName) {
   return `/api/plugins/${encodeURIComponent(pluginName)}`;
 }
 
-function makeDeleteItem(pluginName, afterDelete) {
+function sureText(details) {
+  return details.part ? `يحذف ملف ${details.name} كامل بكل أجزائه. اضغط مرة ثانية` : "متأكد؟ اضغط مرة ثانية";
+}
+
+function makeDeleteItem(details, afterDelete) {
   const button = document.createElement("button");
   button.type = "button";
   button.setAttribute("role", "menuitem");
@@ -13,10 +17,10 @@ function makeDeleteItem(pluginName, afterDelete) {
   button.addEventListener("click", async () => {
     if (button.dataset.sure !== "yes") {
       button.dataset.sure = "yes";
-      button.textContent = "متأكد؟ اضغط مرة ثانية";
+      button.textContent = sureText(details);
       return;
     }
-    await fetch(pluginAddress(pluginName), { method: "DELETE" });
+    await fetch(pluginAddress(details.name), { method: "DELETE" });
     await afterDelete();
   });
   return button;
@@ -40,7 +44,7 @@ function closeWhenOutside(holder, trigger, menu) {
   });
 }
 
-function makeMoreMenu(pluginName, afterDelete) {
+function makeMoreMenu(details, afterDelete) {
   const holder = document.createElement("div");
   holder.className = "more-holder";
   const trigger = makeIconButton("more", "خيارات أكثر", () => {});
@@ -49,7 +53,7 @@ function makeMoreMenu(pluginName, afterDelete) {
   menu.className = "more-menu";
   menu.setAttribute("role", "menu");
   menu.hidden = true;
-  menu.append(makeDeleteItem(pluginName, afterDelete));
+  menu.append(makeDeleteItem(details, afterDelete));
   trigger.addEventListener("click", () => {
     menu.hidden = !menu.hidden;
     trigger.setAttribute("aria-expanded", String(!menu.hidden));
@@ -102,6 +106,6 @@ export function makePluginFooter(details, afterDelete) {
   const switchBox = document.createElement("div");
   switchBox.className = "switch-box";
   switchBox.append(status, makeSwitch(details, status));
-  footer.append(makeMoreMenu(details.name, afterDelete), makeTryLink(), switchBox);
+  footer.append(makeMoreMenu(details, afterDelete), makeTryLink(), switchBox);
   return footer;
 }

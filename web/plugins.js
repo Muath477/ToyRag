@@ -16,10 +16,10 @@ function showList() {
   loadPlugins();
 }
 
-function openPlugin(pluginName) {
+function openPlugin(plugin) {
   listView.hidden = true;
   pluginDetail.hidden = false;
-  showPluginDetail(pluginName, { onBack: showList, afterDelete: showList });
+  showPluginDetail(plugin.name, plugin.part, { onBack: showList, afterDelete: showList });
 }
 
 function makeCardText(plugin) {
@@ -27,7 +27,7 @@ function makeCardText(plugin) {
   text.className = "card-text";
   const name = document.createElement("strong");
   name.dir = "ltr";
-  name.textContent = plugin.name;
+  name.textContent = plugin.title || plugin.name;
   const description = document.createElement("span");
   description.dir = "auto";
   description.textContent = plugin.description || "بدون وصف";
@@ -44,7 +44,7 @@ function makePluginCard(plugin) {
   state.className = plugin.turnedOn ? "card-state on" : "card-state";
   state.textContent = plugin.turnedOn ? "شغّال" : "مطفي";
   button.append(makePluginTile("small"), makeCardText(plugin), state);
-  button.addEventListener("click", () => openPlugin(plugin.name));
+  button.addEventListener("click", () => openPlugin(plugin));
   item.append(button);
   return item;
 }

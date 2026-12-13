@@ -34,8 +34,7 @@
   color: var(--text);
 }
 
-.back-button:focus-visible,
-.part-tabs button:focus-visible {
+.back-button:focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: 2px;
 }
@@ -58,30 +57,6 @@
   margin: 0;
   color: var(--muted);
   font-size: 14px;
-}
-
-.part-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px;
-}
-
-.part-tabs button {
-  padding: 4px 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  font-family: var(--font-mono);
-  font-size: 13px;
-  cursor: pointer;
-}
-
-.part-tabs button[aria-pressed=true] {
-  background: var(--raised);
-  border-color: var(--muted);
 }
 
 .part-view {

@@ -47,50 +47,26 @@ function makePartView(details, part) {
   return view;
 }
 
-function makePartChips(details, viewHolder) {
-  const chips = document.createElement("div");
-  chips.className = "part-tabs";
-  chips.setAttribute("aria-label", "أجزاء البلوقن");
-  for (const part of details.parts) {
-    const chip = document.createElement("button");
-    chip.type = "button";
-    chip.dir = "ltr";
-    chip.textContent = part.name;
-    chip.addEventListener("click", () => {
-      chips.querySelector("[aria-pressed=true]")?.setAttribute("aria-pressed", "false");
-      chip.setAttribute("aria-pressed", "true");
-      viewHolder.replaceChildren(makePartView(details, part));
-    });
-    chips.append(chip);
-  }
-  return chips;
-}
-
 function looseSkillsPart(details) {
   const empty = { description: "", version: "", author: "", keywords: [], commands: [], agents: [], mcp: [] };
   return { ...empty, name: details.name, skills: details.looseSkills };
 }
 
 function makeContent(details) {
-  if (details.parts.length < 2) {
-    const part = details.parts[0] || looseSkillsPart(details);
-    const view = makePartView(details, part);
-    if (details.parts.length === 0 && details.looseSkills.length === 0) {
-      const note = document.createElement("p");
-      note.className = "not-plugin";
-      note.textContent = NOT_A_PLUGIN;
-      return [note, view];
-    }
-    return [view];
+  const part = details.parts[0] || looseSkillsPart(details);
+  const view = makePartView(details, part);
+  if (details.parts.length === 0 && details.looseSkills.length === 0) {
+    const note = document.createElement("p");
+    note.className = "not-plugin";
+    note.textContent = NOT_A_PLUGIN;
+    return [note, view];
   }
-  const viewHolder = document.createElement("div");
-  const chips = makePartChips(details, viewHolder);
-  chips.firstChild.click();
-  return [chips, viewHolder];
+  return [view];
 }
 
-export async function showPluginDetail(pluginName, actions) {
-  const response = await fetch(`/api/plugins/${encodeURIComponent(pluginName)}`);
+export async function showPluginDetail(pluginName, part, actions) {
+  const query = part ? `?part=${encodeURIComponent(part)}` : "";
+  const response = await fetch(`/api/plugins/${encodeURIComponent(pluginName)}${query}`);
   const back = makeBackButton(actions.onBack);
   if (!response.ok) {
     pluginDetail.replaceChildren(back, "ما قدرت أقرأ هذا البلوقن.");

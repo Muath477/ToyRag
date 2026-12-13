@@ -93,12 +93,19 @@ def loose_skills(plugin_folder, file_paths):
     return [describe_markdown(plugin_folder, path) for path in skill_paths]
 
 
-def describe_plugin(plugins_folder, plugin_name):
+def keep_one_part(file_paths, roots, part):
+    if not part or part not in roots:
+        return file_paths, roots
+    return [path for path in file_paths if path.startswith(f"{part}/")], [part]
+
+
+def describe_plugin(plugins_folder, plugin_name, part=""):
     plugin_folder = find_plugin_folder(plugins_folder, plugin_name)
-    file_paths = list_plugin_files(plugins_folder, plugin_name)
-    roots = find_part_roots(file_paths)
+    all_paths = list_plugin_files(plugins_folder, plugin_name)
+    file_paths, roots = keep_one_part(all_paths, find_part_roots(all_paths), part)
     return {
         "name": plugin_name,
+        "part": part if roots == [part] else "",
         "parts": [describe_part(plugin_folder, file_paths, root) for root in roots],
         "looseSkills": [] if roots else loose_skills(plugin_folder, file_paths),
         "files": file_paths,
