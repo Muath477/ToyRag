@@ -23,5 +23,5 @@ goose 1.63.0 ran through Toyrag with a stand-in model server: plain chat, a shel
 
 | Slice | Goal | Main risk |
 |---|---|---|
-| 3b | Run the tool-calling check on `qwen3.5:4b` and `qwen3.5:9b` on the laptop, then set the default model and goose mode from the result | Small local models call tools badly |
+| 3b | Run the tool-calling check on `qwen2.5:3b` and `qwen3.5:4b` on the laptop, then set the default model and goose mode from the result | Small local models call tools badly |
 | 8 | Open every page in a real browser on the laptop and fix what looks wrong | The pages were checked in code, not on a screen |

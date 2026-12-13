@@ -10,5 +10,6 @@
 | [006](006-agents-as-plugin-agent-files.md) | Agents as plugin agent files | accepted |
 | [007](007-team-run-one-agent-at-a-time.md) | Team run, one agent at a time | accepted |
 | [008](008-workflows-as-json-steps.md) | Workflows as JSON steps | accepted |
-| [009](009-sticker-laptop-identity.md) | Sticker laptop visual identity | accepted |
+| [009](009-sticker-laptop-identity.md) | Sticker laptop visual identity | replaced by 011 |
 | [010](010-origin-check.md) | Refuse requests from other websites | accepted |
+| [011](011-local-hero-theme.md) | local-hero theme and laptop-sized models | accepted |

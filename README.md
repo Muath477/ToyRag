@@ -43,7 +43,7 @@ docker compose up -d --build
 docker compose exec ollama ollama pull qwen3.5:4b
 ```
 
-Open http://localhost:8000 and pick the model from the menu under the message box.
+Open http://localhost:8000 and pick the model from the menu under the message box. The settings page lists the local models that run well on a 16 GB laptop without a big graphics card and pulls them with one click: `qwen2.5:3b` for tools, `qwen3.5:4b` for general chat, `qwen2.5-coder:3b` for code and `qwen2.5:1.5b` for quick answers. Models bigger than 4B are hidden from the chat menu, because they are too slow on that kind of laptop.
 
 Compose starts two containers: Toyrag and Ollama. Both ports are bound to `127.0.0.1`, so only your own machine can open them. Your chats, plugins, MCP servers, agents and workflows live in the `toyrag-data` volume, and the agent works inside the `./workspace` folder.
 
@@ -60,14 +60,11 @@ The script checks that Docker is running, starts both containers, waits for Olla
 
 ## API models
 
-API models are optional. Copy `.env.example` to `.env`, list the models as `provider/model` and add the key that goose reads for that provider:
+API models are optional. Open **Settings** from the bottom of the sidebar, paste the key of OpenAI, Anthropic, Google or OpenRouter, write the model names and save. The models show up in the menu under the message box, in their own group. The key is kept in the data volume, only your machine can read it, and the page never shows it again in full.
 
-```bash
-TOYRAG_API_MODELS=openai/gpt-4.1-mini
-OPENAI_API_KEY=your-key
-```
+You can also set them in `.env` with `TOYRAG_API_MODELS=openai/gpt-4.1-mini` and the key that goose reads, such as `OPENAI_API_KEY`.
 
-Then run `docker compose up -d` again. Toyrag passes the provider and model to goose, and goose talks to the provider. API models send your message outside your machine; local models do not.
+API models send your message outside your machine; local models do not.
 
 ## Settings
 
@@ -82,6 +79,8 @@ Then run `docker compose up -d` again. Toyrag passes the provider and model to g
 | `TOYRAG_WORKFLOWS_FOLDER` | `workflows` | Folder with built-in workflows |
 | `TOYRAG_DATA_FOLDER` | `data` | Saved chats, uploaded plugins, MCP servers, your agents and workflows |
 | `TOYRAG_WORK_FOLDER` | current folder | Folder the agent works in |
+| `TOYRAG_OLLAMA_CONTEXT` | `16384` | How many tokens a local model reads at once. goose's own instructions take a big part of it, so a smaller value ends in a "conversation is too long" error |
+| `TOYRAG_LOCAL_MAX_BILLIONS` | `4.5` | Biggest local model size, in billions, that shows in the chat menu and can be pulled |
 | `TOYRAG_BROWSER_MCP_URL` | `http://localhost:8931/mcp` | Browser MCP server added by the browser button |
 
 The Docker image sets the folders to `/skills`, `/agents`, `/workflows`, `/data` and `/workspace`.
@@ -233,7 +232,7 @@ docs/       requirements, design, plan, decisions and brand
 
 ## Brand
 
-The sticker identity, logo files, colors and fonts are in [docs/brand](docs/brand/README.md). The logo files sit in `docs/brand/logo`, and the app uses Rubik, Lalezar and IBM Plex Mono from `web/fonts`.
+The app uses the navy and crimson theme of local-hero, with a dark mode first and a light mode from the sidebar button. See [ADR 011](docs/adr/011-local-hero-theme.md). The earlier sticker identity and its logo files are in [docs/brand](docs/brand/README.md).
 
 ## Docs
 

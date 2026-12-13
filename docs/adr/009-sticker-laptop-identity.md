@@ -1,6 +1,6 @@
 # 009 Sticker laptop visual identity
 
-Status: accepted
+Status: replaced by [011](011-local-hero-theme.md)
 
 ## Context
 
