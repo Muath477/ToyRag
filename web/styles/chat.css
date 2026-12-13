@@ -96,3 +96,9 @@
 .chat:has(#empty-state:not([hidden])) .composer {
   max-inline-size: 672px;
 }
+
+.chat > .top-bar {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+}

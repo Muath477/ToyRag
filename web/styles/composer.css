@@ -93,3 +93,7 @@
   background: var(--blue);
   color: var(--on-blue);
 }
+
+.model-note a {
+  color: var(--blue);
+}

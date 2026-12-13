@@ -16,6 +16,10 @@
   font-size: 14px;
 }
 
+.local-models:empty {
+  display: none;
+}
+
 .local-models .too-big {
   border-style: dashed;
   color: var(--muted);
