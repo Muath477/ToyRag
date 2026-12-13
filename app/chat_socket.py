@@ -57,7 +57,7 @@ async def route_client_message(connection, message_text):
     elif message.get("type", "message") == "message":
         await answer_chat_message(connection, message)
     else:
-        await connection.send({"type": "error", "text": "لا يوجد طلب ينتظر هذه الإجابة."})
+        await connection.send({"type": "notice", "text": "هذا الطلب انتهى، ما يحتاج تجاوب عليه."})
 
 
 async def run_chat_socket(websocket: WebSocket):

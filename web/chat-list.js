@@ -25,23 +25,36 @@ function getOpenChatId() {
   return openButton ? Number(openButton.dataset.chatId) : null;
 }
 
+function makeButton(className, text, onClick) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = className;
+  button.textContent = text;
+  button.addEventListener("click", onClick);
+  return button;
+}
+
+function askBeforeDelete(item, chat, isOpen) {
+  const question = document.createElement("p");
+  question.className = "chat-delete-question";
+  question.textContent = `تحذف محادثة «${chat.title}»؟ ما تقدر ترجعها.`;
+  const yesButton = makeButton("chat-delete-yes", "احذف المحادثة", () => deleteChat(chat.id, isOpen));
+  const noButton = makeButton("chat-delete-no", "خلها", () => loadChatList(isOpen ? chat.id : getOpenChatId()));
+  item.classList.add("chat-delete-confirm");
+  item.replaceChildren(question, yesButton, noButton);
+  noButton.focus();
+}
+
 function addChatRow(chat, openChatId) {
   const item = document.createElement("li");
-  const openButton = document.createElement("button");
-  openButton.type = "button";
-  openButton.className = "chat-title";
+  const isOpen = chat.id === openChatId;
+  const openButton = makeButton("chat-title", chat.title, () => openChat(chat.id));
   openButton.dataset.chatId = chat.id;
-  openButton.textContent = chat.title;
-  if (chat.id === openChatId) {
+  if (isOpen) {
     openButton.setAttribute("aria-current", "page");
   }
-  openButton.addEventListener("click", () => openChat(chat.id));
-  const deleteButton = document.createElement("button");
-  deleteButton.type = "button";
-  deleteButton.className = "chat-delete";
-  deleteButton.textContent = "×";
+  const deleteButton = makeButton("chat-delete", "×", () => askBeforeDelete(item, chat, isOpen));
   deleteButton.setAttribute("aria-label", `احذف محادثة ${chat.title}`);
-  deleteButton.addEventListener("click", () => deleteChat(chat.id, chat.id === openChatId));
   item.append(openButton, deleteButton);
   chatList.append(item);
 }

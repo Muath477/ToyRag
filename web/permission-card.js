@@ -24,10 +24,21 @@ function addOptionButton(card, option, onAnswer) {
   card.querySelector(".permission-options").append(button);
 }
 
+function makeToolInput(toolInputText) {
+  if (!toolInputText) {
+    return [];
+  }
+  const toolInput = document.createElement("pre");
+  toolInput.className = "permission-input";
+  toolInput.dir = "ltr";
+  toolInput.textContent = toolInputText;
+  return [toolInput];
+}
+
 export function showPermissionCard(permission, onAnswer) {
   const card = document.createElement("div");
   card.className = "permission-card";
-  card.setAttribute("role", "group");
+  card.role = "group";
   card.dataset.requestId = permission.requestId;
   const heading = document.createElement("p");
   heading.className = "permission-title";
@@ -36,7 +47,7 @@ export function showPermissionCard(permission, onAnswer) {
   options.className = "permission-options";
   const result = document.createElement("p");
   result.className = "permission-result";
-  card.append(heading, options, result);
+  card.append(heading, ...makeToolInput(permission.input), options, result);
   for (const option of permission.options) {
     addOptionButton(card, option, onAnswer);
   }
@@ -47,7 +58,7 @@ export function showPermissionCard(permission, onAnswer) {
 export function closeOpenPermissionCards() {
   for (const options of getMessageList().querySelectorAll(".permission-options")) {
     const card = options.closest(".permission-card");
-    card.querySelector(".permission-result").textContent = "انتهى الرد";
+    card.querySelector(".permission-result").textContent = "انتهى الرد قبل ما تختار.";
     options.remove();
   }
 }

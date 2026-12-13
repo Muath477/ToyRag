@@ -5,11 +5,11 @@ import {
 } from "/static/composer-menus.js";
 import { getChosenAgents } from "/static/agent-chips.js";
 import {
-  addBubble, showToolUpdate, showSavedMessages, writeShownText,
+  addBubble, showSavedMessages, writeShownText,
 } from "/static/message-view.js";
-import { startReply, addToReply, dropEmptyReply } from "/static/reply-bubble.js";
-import { showReplyError, endReply } from "/static/reply-bubble.js";
-import { showPermissionCard, closeOpenPermissionCards } from "/static/permission-card.js";
+import { startReply, showReplyError, endReply } from "/static/reply-bubble.js";
+import { closeOpenPermissionCards } from "/static/permission-card.js";
+import { makeMessageHandlers } from "/static/server-messages.js";
 import { loadChatList, setChatOpener } from "/static/chat-list.js";
 
 const composer = document.getElementById("composer");
@@ -31,24 +31,18 @@ function answerPermission(requestId, optionId) {
   chatSocket.send(JSON.stringify(answer));
 }
 
+function rememberChat(chatId) {
+  openChatId = chatId;
+  loadChatList(openChatId);
+}
+
+const messageHandlers = makeMessageHandlers({ rememberChat, finishReply, answerPermission });
+
 function showServerMessage(event) {
   const message = JSON.parse(event.data);
-  if (message.type === "text") {
-    addToReply(message.text);
-  } else if (message.type === "chat") {
-    openChatId = message.chatId;
-    loadChatList(openChatId);
-  } else if (message.type === "tool") {
-    dropEmptyReply();
-    showToolUpdate(message);
-  } else if (message.type === "permission") {
-    dropEmptyReply();
-    showPermissionCard(message, answerPermission);
-  } else if (message.type === "error") {
-    showReplyError(message.text);
-    finishReply();
-  } else if (message.type === "done") {
-    finishReply();
+  const handler = messageHandlers[message.type];
+  if (handler) {
+    handler(message);
   }
 }
 
@@ -61,7 +55,7 @@ function openChatSocket() {
 
 function reconnectAfterDrop() {
   if (sendButton.disabled) {
-    showReplyError("انقطع الاتصال بالسيرفر، أعد إرسال رسالتك.");
+    showReplyError("انقطع الاتصال بـ Toyrag. تأكد إنه شغال وأرسل رسالتك مرة ثانية.");
     finishReply();
   }
   setTimeout(openChatSocket, RECONNECT_DELAY);

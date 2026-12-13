@@ -64,7 +64,7 @@ def test_old_permission_answer_does_not_approve_new_tool(fake_goose):
         warning = socket.receive_json()
         socket.send_json({"type": "permission_answer", "requestId": permission["requestId"]})
         reply, _, _ = read_reply(socket)
-    assert warning["type"] == "error"
+    assert warning["type"] == "notice"
     assert reply == "cancelled"
 
 

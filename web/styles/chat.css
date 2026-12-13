@@ -55,3 +55,8 @@
 .bubble.error {
   border: 2px solid var(--danger);
 }
+
+.bubble.notice {
+  border: 2px dashed var(--blue);
+  font-size: 0.9rem;
+}

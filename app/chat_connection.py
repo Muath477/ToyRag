@@ -58,7 +58,7 @@ class ChatConnection:
             answer = read_client_message(await receive_client_text(self.websocket))
             if is_answer_for(answer, permission_request):
                 return answer.get("optionId")
-            await self.send({"type": "error", "text": "أجب على طلب الإذن المفتوح أولاً."})
+            await self.send({"type": "notice", "text": "جاوب على طلب الإذن المفتوح أول."})
 
     async def open_goose(self, model, chat_id):
         mcp_servers = make_session_servers(settings.MCP_SERVERS_FILE)

@@ -24,6 +24,11 @@ export function showReplyError(errorText) {
   replyBubble.textContent = `صار خطأ: ${errorText}`;
 }
 
+export function showNotice(noticeText) {
+  const notice = addBubble("assistant", noticeText);
+  notice.classList.add("notice");
+}
+
 export function endReply() {
   replyBubble = null;
 }

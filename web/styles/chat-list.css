@@ -66,3 +66,37 @@
   outline: 3px solid var(--blue);
   outline-offset: 1px;
 }
+
+.chat-delete-confirm {
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.5rem;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-sm);
+  background: var(--raised);
+}
+
+.chat-delete-question {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.chat-delete-yes,
+.chat-delete-no {
+  padding: 0.3rem 0.7rem;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-brand);
+  cursor: pointer;
+}
+
+.chat-delete-yes {
+  background: var(--danger);
+  color: var(--on-danger);
+}
+
+.chat-delete-no {
+  background: var(--surface);
+  color: var(--text);
+}
