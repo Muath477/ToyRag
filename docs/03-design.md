@@ -91,4 +91,4 @@ docs/       requirements, design, plan, ADRs
 - An agent's tool list is a rule in the prompt, not a hard limit; goose still offers every tool and the permission card still asks.
 - A team run starts a new goose session for each agent and runs them one at a time, so it is slow on a laptop; the merge pass sees each agent's answer, not its tool calls.
 - A workflow step sees the previous step's answer and the message, not the earlier steps or their tool calls.
-- Fonts fall back to system fonts until they are bundled.
+- Fonts are bundled in `web/fonts` (Lalezar, Rubik, IBM Plex Mono), so the UI works offline.

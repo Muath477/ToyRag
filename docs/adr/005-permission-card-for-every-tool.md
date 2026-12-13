@@ -14,3 +14,7 @@ goose runs in `approve` mode by default. Each `session/request_permission` from 
 
 - Nothing runs without a click, which is slower for long tasks.
 - `TOYRAG_GOOSE_MODE=smart_approve` asks only for risky tools, and `chat` turns tools off.
+
+## Update (December 2026)
+
+The card now shows the tool's input (for example the shell command) in a monospace block, cut to 2000 characters, so the user sees what they allow before they press.
