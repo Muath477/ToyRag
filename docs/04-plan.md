@@ -6,12 +6,13 @@
 |---|---|---|
 | 1 | Chat page, model picker, `/` skills, plugin upload and viewer, Docker Compose | REQ-01 to REQ-06 |
 | 2 | goose tools with a permission card per tool call, MCP servers by URL, saved chats, history kept on model switch | REQ-07 to REQ-10 |
+| 2b | 200 built-in agents in 10 categories, `@` agent picker, agents from plugins | - |
 
 ## Next
 
 | Slice | Goal | Main risk |
 |---|---|---|
-| 3 | Run the blind tool-calling test on `qwen3.5:4b` and `qwen3.5:9b`, then set the default model and goose mode from the result | Small local models call tools badly |
+| 3 | Run the blind tool-calling test on `qwen3.5:4b` and `qwen3.5:9b`, with and without an agent, then set the default model and goose mode from the result | Small local models call tools badly |
 | 4 | Browser control through a browser MCP server, with its own permission rules | A browser inside a container cannot see the user's own signed-in browser |
 | 5 | Bundle the three fonts and finish the dark theme | None |
 | 6 | Show and pick skills from plugins inside the chat menu by plugin | Many skills make the menu long |

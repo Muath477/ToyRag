@@ -7,6 +7,7 @@ A private chat platform that runs on your own laptop. Arabic right-to-left inter
 - Chat with streaming replies
 - Model picker: local Ollama models and API models, with a note that says where the message goes
 - Type `/` to pick a skill for the next message
+- Type `@` to pick one of 200 agents; it stays on for your messages until you remove it
 - Plugins page: upload a plugin zip, browse its files and read them; its skills show up in the `/` menu as `plugin:skill`
 - Tools: the model can use goose tools and MCP tools, and every tool call shows a card in the chat that waits for your Allow or Reject
 - MCP page: paste an MCP server URL and its tools are ready from the next message
@@ -45,6 +46,7 @@ Then run `docker compose up -d` again. API models send your message outside your
 | `TOYRAG_GOOSE_COMMAND` | `goose` | Command that starts goose |
 | `TOYRAG_GOOSE_MODE` | `approve` | `approve` asks before every tool, `chat` turns tools off, `smart_approve` asks only for risky tools |
 | `TOYRAG_SKILLS_FOLDER` | `skills` | Folder with built-in skills |
+| `TOYRAG_AGENTS_FOLDER` | `agents` | Folder with built-in agents |
 | `TOYRAG_DATA_FOLDER` | `data` | Saved chats, uploaded plugins and MCP servers |
 | `TOYRAG_WORK_FOLDER` | current folder | Folder the agent works in |
 
@@ -59,6 +61,30 @@ description: One line that says what it does.
 ---
 The instructions the model follows.
 ```
+
+## Agents
+
+An agent is a narrow role for the model: one job, three steps, a few rules and the tools it may use. Small local models do better with a short, focused prompt and few tools, so each agent stays under 1,200 characters and most agents use no tools at all.
+
+Toyrag ships 200 agents in 10 folders, 20 in each: `coding`, `web`, `data`, `devops`, `arabic-writing`, `english-writing`, `research`, `study`, `design`, `productivity`.
+
+Type `@` in the message box to open the list. Type part of a name (`@debug`) or a folder name (`@study`) to narrow it, then pick one. The blue chip shows the chosen agent; click it to remove it. An agent works with a `/` skill in the same message.
+
+An agent file uses the same format as the agents inside plugins, so plugin agents load as they are:
+
+```markdown
+---
+name: python-debugger
+description: One line that says what it does.
+tools: files, shell
+---
+You are a Python debugger.
+...
+```
+
+`tools` is a list of tool kinds the agent may use: `none`, `files`, `shell` or `web`. `web` needs a search or fetch MCP server. Leave `tools` out to let the agent use any tool. The list is part of the prompt, so it guides the model; the permission card still asks before every tool call.
+
+To add an agent, put a `.md` file in a folder inside `agents/`. The folder name is its category. Agents inside an uploaded plugin's `agents/` folder show up as `plugin:agent`.
 
 ## MCP servers inside Docker
 
@@ -90,6 +116,7 @@ The chat tests use a small fake goose, so they run without a model.
 app/      backend: routes, chat, goose connection, models, skills, plugins
 web/      chat page, plugins page, styles
 skills/   built-in skills
+agents/   built-in agents, one folder per category
 tests/    tests
 docs/     requirements, design, plan and decisions
 ```

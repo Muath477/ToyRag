@@ -23,8 +23,8 @@ sequenceDiagram
     participant B as Browser
     participant A as Toyrag app
     participant G as goose acp
-    B->>A: {text, modelId, skill}
-    A->>A: add skill instructions to the prompt
+    B->>A: {text, modelId, skill, agent}
+    A->>A: add skill and agent instructions to the prompt
     A->>G: session/prompt
     G-->>A: session/update (text chunks, tool calls)
     A-->>B: {type: text} / {type: tool}
@@ -51,12 +51,14 @@ sequenceDiagram
 | `app/mcp_servers.py`, `app/mcp_routes.py` | Saves MCP servers and serves the MCP API |
 | `app/model_choices.py` | Lists local models from Ollama and API models from settings |
 | `app/skill_library.py` | Finds `SKILL.md` files in the skills folder and in plugins |
+| `app/agent_library.py` | Finds agent `.md` files in the agents folder and in plugins, and adds the chosen agent to the prompt |
+| `app/front_matter.py` | Reads the `---` header of skill and agent files |
 | `app/plugin_upload.py` | Reads an upload, checks the zip and saves it safely |
 | `app/plugin_library.py` | Lists saved plugins and reads their files |
 | `web/chat.html` + `chat.js` | Chat page |
 | `web/plugins.html` + `plugins.js` | Plugins page |
 | `web/mcp.html` + `mcp.js` | MCP servers page |
-| `web/model-menu.js`, `web/slash-menu.js` | Model picker and `/` menu used by the chat page |
+| `web/model-menu.js`, `web/slash-menu.js`, `web/agent-menu.js` | Model picker, `/` skills menu and `@` agents menu used by the chat page |
 | `web/message-view.js`, `web/permission-card.js`, `web/chat-list.js` | Messages, permission cards and saved chats on the chat page |
 | `web/styles/` | Locked tokens, sidebar shared by both pages, one stylesheet per part |
 
@@ -66,6 +68,7 @@ sequenceDiagram
 app/        backend, one file per topic
 web/        one HTML and one JS file per page
 skills/     skills shipped with Toyrag
+agents/     200 agents shipped with Toyrag, one folder per category
 tests/      pytest tests, with a fake goose for chat tests
 docs/       requirements, design, plan, ADRs
 ```
@@ -75,4 +78,5 @@ docs/       requirements, design, plan, ADRs
 - goose sees a skill's `SKILL.md` text only; files it points to are read only if the model asks for them with a tool.
 - A new goose session gets the last 12,000 characters of the chat, not the whole chat.
 - Computer and browser control is what goose and MCP servers offer from inside the container; there is no control of the Windows desktop yet.
+- An agent's tool list is a rule in the prompt, not a hard limit; goose still offers every tool and the permission card still asks.
 - Fonts fall back to system fonts until they are bundled.
