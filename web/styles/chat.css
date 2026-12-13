@@ -53,5 +53,5 @@
 }
 
 .bubble.error {
-  border: 2px solid var(--red);
+  border: 2px solid var(--danger);
 }

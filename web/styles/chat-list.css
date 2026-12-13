@@ -58,7 +58,7 @@
 }
 
 .chat-delete:hover {
-  color: var(--red);
+  color: var(--danger);
 }
 
 .chat-title:focus-visible,

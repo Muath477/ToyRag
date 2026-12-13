@@ -94,7 +94,7 @@
 }
 
 .remove-button {
-  color: var(--red);
+  color: var(--danger);
 }
 
 .builder-form input:focus-visible,

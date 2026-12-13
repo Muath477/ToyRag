@@ -93,7 +93,7 @@
   border: var(--border-chunky);
   border-radius: var(--radius-sm);
   background: var(--surface);
-  color: var(--red);
+  color: var(--danger);
   font: inherit;
   cursor: pointer;
 }

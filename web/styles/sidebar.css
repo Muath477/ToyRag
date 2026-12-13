@@ -38,7 +38,7 @@ body {
 }
 
 .wordmark .slash {
-  color: var(--red);
+  color: var(--orange);
 }
 
 .block-button {

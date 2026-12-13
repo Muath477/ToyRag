@@ -57,8 +57,8 @@
   border: var(--border-chunky);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-block-sm);
-  background: var(--red);
-  color: var(--on-red);
+  background: var(--orange);
+  color: var(--on-orange);
   font-size: 20px;
   cursor: pointer;
 }
