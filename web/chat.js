@@ -1,13 +1,13 @@
 import "/static/sidebar.js";
 import { loadModelMenu, getChosenModelId } from "/static/model-menu.js";
 import { getChosenSkill, clearChosenSkill } from "/static/slash-menu.js";
-import {
-  loadComposerMenus, updateComposerMenus, pickFromComposerMenus,
-} from "/static/composer-menus.js";
+import { loadComposerMenus, updateComposerMenus } from "/static/composer-menus.js";
+import { sendOnEnter } from "/static/composer-keys.js";
 import { getChosenAgents, clearChosenAgents } from "/static/agent-chips.js";
 import {
   addBubble, showSavedMessages, writeShownText,
 } from "/static/message-view.js";
+import { linkWhatsAppIfAsked } from "/static/whatsapp-code.js";
 import { startReply, showReplyError, endReply } from "/static/reply-bubble.js";
 import { closeOpenPermissionCards } from "/static/permission-card.js";
 import { makeMessageHandlers } from "/static/server-messages.js";
@@ -63,15 +63,7 @@ function reconnectAfterDrop() {
   setTimeout(openChatSocket, RECONNECT_DELAY);
 }
 
-function sendMessage() {
-  const text = messageInput.value.trim();
-  if (!text || sendButton.disabled || chatSocket.readyState !== WebSocket.OPEN) {
-    return;
-  }
-  if (!getChosenModelId()) {
-    document.getElementById("model-button").focus();
-    return;
-  }
+function sendToModel(text) {
   const skillName = getChosenSkill();
   const agentNames = getChosenAgents();
   addBubble("user", writeShownText(text, skillName, agentNames));
@@ -84,6 +76,22 @@ function sendMessage() {
   clearChosenAgents();
 }
 
+function sendMessage() {
+  const text = messageInput.value.trim();
+  if (!text || sendButton.disabled || chatSocket.readyState !== WebSocket.OPEN) {
+    return;
+  }
+  if (linkWhatsAppIfAsked(text)) {
+    messageInput.value = "";
+    return;
+  }
+  if (!getChosenModelId()) {
+    document.getElementById("model-button").focus();
+    return;
+  }
+  sendToModel(text);
+}
+
 function showChat(chatId, savedMessages) {
   if (sendButton.disabled) {
     return;
@@ -94,15 +102,7 @@ function showChat(chatId, savedMessages) {
 }
 
 messageInput.addEventListener("input", updateComposerMenus);
-messageInput.addEventListener("keydown", (event) => {
-  if (event.key !== "Enter" || event.shiftKey || event.isComposing) {
-    return;
-  }
-  event.preventDefault();
-  if (!pickFromComposerMenus()) {
-    sendMessage();
-  }
-});
+sendOnEnter(messageInput, sendMessage);
 composer.addEventListener("submit", (event) => {
   event.preventDefault();
   sendMessage();

@@ -1,7 +1,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from app import settings
+from app import settings, whatsapp_routes
 from app.main import app
 from app.whatsapp_store import add_report_entry, load_mcp_token, load_whatsapp_settings
 
@@ -71,3 +71,18 @@ def test_whatsapp_server_is_added_from_mcp_page(client, monkeypatch):
     saved = client.post("/api/mcp-servers/whatsapp").json()
     assert saved["name"] == "whatsapp"
     assert saved["url"].endswith("/mcp/whatsapp/" + load_mcp_token())
+
+
+def test_chat_link_adds_tools_and_opens_whatsapp(client, monkeypatch):
+    opened = []
+
+    async def fake_open():
+        opened.append(True)
+
+    monkeypatch.setattr(settings, "LOGIN_ON", False)
+    monkeypatch.setattr(whatsapp_routes, "open_whatsapp", fake_open)
+    first = client.post("/api/whatsapp/connect").json()
+    second = client.post("/api/whatsapp/connect").json()
+    assert first["tools_added"] and not second["tools_added"]
+    assert opened == [True, True]
+    assert client.get("/api/mcp-servers").json()[0]["name"] == "whatsapp"
