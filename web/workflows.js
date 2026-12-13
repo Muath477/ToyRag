@@ -1,5 +1,6 @@
 import "/static/sidebar.js";
 import { setStepChoices, addStepRow, readSteps, showSteps } from "./workflow-steps.js";
+import { makeButton, addStepsSummary, openInChat } from "./workflow-row-parts.js";
 
 const workflowForm = document.getElementById("workflow-form");
 const workflowName = document.getElementById("workflow-name");
@@ -35,19 +36,6 @@ async function removeWorkflow(name) {
   await loadWorkflows();
 }
 
-function makeButton(label, className, onClick) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = className;
-  button.textContent = label;
-  button.addEventListener("click", onClick);
-  return button;
-}
-
-function writeStepsSummary(steps) {
-  return steps.map((step) => `@${step.agent}`).join(" ← ");
-}
-
 function addWorkflowRow(workflow) {
   const item = document.createElement("li");
   const details = document.createElement("div");
@@ -56,7 +44,8 @@ function addWorkflowRow(workflow) {
   name.textContent = `#${workflow.name}`;
   const description = document.createElement("span");
   description.className = "row-note";
-  description.textContent = `${workflow.description} · ${writeStepsSummary(workflow.steps)}`;
+  description.textContent = workflow.description;
+  addStepsSummary(description, workflow.steps);
   details.append(name, description);
   item.append(details);
   addWorkflowButtons(item, workflow);
@@ -64,6 +53,7 @@ function addWorkflowRow(workflow) {
 }
 
 function addWorkflowButtons(item, workflow) {
+  item.append(makeButton("شغّله", "small-button", () => openInChat(`#${workflow.name}`)));
   if (workflow.mine) {
     const editWorkflow = () => fillWorkflowForm(workflow, workflow.name);
     item.append(makeButton("عدّله", "small-button", editWorkflow));

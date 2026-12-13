@@ -50,6 +50,7 @@
 
 .builder-list li {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   padding: 12px 14px;
@@ -59,11 +60,19 @@
 }
 
 .builder-list li div {
-  flex: 1;
+  flex: 1 1 240px;
   display: flex;
   flex-direction: column;
   gap: 2px;
   min-inline-size: 0;
+}
+
+.builder-list bdi {
+  white-space: nowrap;
+}
+
+.builder-list strong {
+  align-self: flex-start;
 }
 
 @media (max-width: 640px) {

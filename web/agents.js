@@ -53,9 +53,12 @@ function addAgentRow(agent) {
   description.className = "row-note";
   description.textContent = `${agent.description} · ${agent.tools.join(", ")}`;
   details.append(name, description);
+  const useButton = makeButton("شغّله", "small-button", () => {
+    location.href = `/?use=${encodeURIComponent(`@${agent.name}`)}`;
+  });
   const editButton = makeButton("عدّله", "small-button", () => fillAgentForm(agent));
   const removeButton = makeButton("احذفه", "remove-button", () => removeAgent(agent.name));
-  item.append(details, editButton, removeButton);
+  item.append(details, useButton, editButton, removeButton);
   agentList.append(item);
 }
 

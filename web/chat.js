@@ -4,7 +4,7 @@ import { getChosenSkill, clearChosenSkill } from "/static/slash-menu.js";
 import {
   loadComposerMenus, updateComposerMenus, pickFromComposerMenus,
 } from "/static/composer-menus.js";
-import { getChosenAgents } from "/static/agent-chips.js";
+import { getChosenAgents, clearChosenAgents } from "/static/agent-chips.js";
 import {
   addBubble, showSavedMessages, writeShownText,
 } from "/static/message-view.js";
@@ -12,6 +12,7 @@ import { startReply, showReplyError, endReply } from "/static/reply-bubble.js";
 import { closeOpenPermissionCards } from "/static/permission-card.js";
 import { makeMessageHandlers } from "/static/server-messages.js";
 import { loadChatList, setChatOpener } from "/static/chat-list.js";
+import { useStartCommand } from "/static/chat-start.js";
 
 const composer = document.getElementById("composer");
 const messageInput = document.getElementById("message-input");
@@ -80,6 +81,7 @@ function sendMessage() {
   chatSocket.send(JSON.stringify({ ...message, skill: skillName, chatId: openChatId }));
   messageInput.value = "";
   clearChosenSkill();
+  clearChosenAgents();
 }
 
 function showChat(chatId, savedMessages) {
@@ -112,3 +114,4 @@ openChatSocket();
 loadModelMenu();
 loadComposerMenus();
 loadChatList(null);
+useStartCommand();
