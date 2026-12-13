@@ -13,6 +13,9 @@
   <link rel="stylesheet" href="/static/styles/page.css">
   <link rel="stylesheet" href="/static/styles/settings.css">
   <link rel="stylesheet" href="/static/styles/local-models.css">
+  <link rel="stylesheet" href="/static/styles/api-models.css">
+  <link rel="stylesheet" href="/static/styles/search-picker.css">
+  <link rel="stylesheet" href="/static/styles/add-model-dialog.css">
   <script type="module" src="/static/settings.js"></script>
 </head>
 <body data-page="settings">
@@ -49,12 +52,39 @@
       <section class="panel" aria-labelledby="api-title">
         <div class="panel-title">
           <span class="where-badge api">API</span>
-          <h2 id="api-title">مفاتيح API</h2>
+          <h2 id="api-title">موديلات عن طريق API</h2>
+          <button id="add-model-button" class="block-button add-model-button" type="button">أضف موديل</button>
         </div>
-        <p class="quiet-text">المفتاح ينحفظ في ملف داخل مجلد بيانات Toyrag على جهازك. رسالتك تروح للشركة بس لما تختار موديلها في المحادثة.</p>
-        <div id="provider-list" class="provider-list"></div>
+        <p class="quiet-text">تختار الشركة، تحط مفتاحها، وتختار من كل موديلاتها. المفتاح ينحفظ في ملف داخل مجلد بيانات Toyrag على جهازك، ورسالتك تروح للشركة بس لما تختار موديلها في المحادثة.</p>
+        <div id="api-models" class="api-models"></div>
       </section>
     </div>
   </main>
+
+  <dialog id="add-model-dialog" class="add-model-dialog" aria-labelledby="add-model-title">
+    <form id="add-model-form" class="add-model-form" data-step="provider">
+      <h2 id="add-model-title">أضف موديل</h2>
+      <div class="dialog-step">
+        <h3 class="step-title">1. الشركة</h3>
+        <div id="provider-picker" class="search-picker"></div>
+      </div>
+      <div class="dialog-step key-step">
+        <h3 class="step-title"><label for="add-key">2. المفتاح</label></h3>
+        <div class="key-row">
+          <input id="add-key" type="password" dir="ltr" autocomplete="off">
+          <button id="fetch-models" class="quiet-button" type="button">جيب الموديلات</button>
+        </div>
+      </div>
+      <div class="dialog-step model-step">
+        <h3 class="step-title">3. الموديل</h3>
+        <div id="model-picker" class="search-picker"></div>
+      </div>
+      <p id="add-status" class="quiet-text" role="status"></p>
+      <div class="dialog-actions">
+        <button id="add-cancel" class="quiet-button" type="button">إلغاء</button>
+        <button id="add-confirm" class="block-button" type="submit" disabled>أضف</button>
+      </div>
+    </form>
+  </dialog>
 </body>
 </html>

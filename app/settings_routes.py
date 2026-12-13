@@ -5,15 +5,20 @@ from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel
 
 from app import settings
-from app.api_keys import ApiKeyError, delete_provider, list_providers, save_provider
+from app.api_keys import ApiKeyError, add_model, delete_provider, list_providers, remove_model
+from app.provider_catalog import fetch_catalog
 from app.ollama_models import OllamaError, check_pull_name, read_ollama_state, stream_pull
 
 settings_router = APIRouter()
 
 
-class ProviderForm(BaseModel):
+class KeyForm(BaseModel):
     key: str = ""
-    models: str = ""
+
+
+class ModelForm(BaseModel):
+    key: str = ""
+    model: str
 
 
 class PullForm(BaseModel):
@@ -30,13 +35,30 @@ def get_providers():
     return list_providers(settings.API_KEYS_FILE)
 
 
-@settings_router.put("/api/providers/{provider}")
-def put_provider(provider: str, form: ProviderForm):
+@settings_router.post("/api/providers/{provider}/catalog")
+async def get_catalog(provider: str, form: KeyForm):
     try:
-        save_provider(settings.API_KEYS_FILE, provider, form.key, form.models)
+        return await fetch_catalog(settings.API_KEYS_FILE, provider, form.key)
     except ApiKeyError as problem:
         raise HTTPException(status_code=400, detail=str(problem))
-    return {"saved": provider}
+
+
+@settings_router.post("/api/providers/{provider}/models")
+def post_model(provider: str, form: ModelForm):
+    try:
+        add_model(settings.API_KEYS_FILE, provider, form.key, form.model.strip())
+    except ApiKeyError as problem:
+        raise HTTPException(status_code=400, detail=str(problem))
+    return {"saved": f"{provider}/{form.model.strip()}"}
+
+
+@settings_router.delete("/api/providers/{provider}/models/{model:path}")
+def delete_model(provider: str, model: str):
+    try:
+        remove_model(settings.API_KEYS_FILE, provider, model)
+    except ApiKeyError as problem:
+        raise HTTPException(status_code=400, detail=str(problem))
+    return {"deleted": f"{provider}/{model}"}
 
 
 @settings_router.delete("/api/providers/{provider}")

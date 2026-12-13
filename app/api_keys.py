@@ -2,14 +2,10 @@ import json
 import os
 import re
 
-PROVIDERS = {
-    "openai": {"label": "OpenAI", "key_name": "OPENAI_API_KEY", "example": "gpt-4.1-mini"},
-    "anthropic": {"label": "Anthropic", "key_name": "ANTHROPIC_API_KEY", "example": ""},
-    "google": {"label": "Google Gemini", "key_name": "GOOGLE_API_KEY", "example": "gemini-2.5-flash"},
-    "openrouter": {"label": "OpenRouter", "key_name": "OPENROUTER_API_KEY", "example": "qwen/qwen3-coder"},
-}
+from app.provider_list import PROVIDERS
+
 MODEL_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/@-]{0,99}$")
-MAX_MODELS = 20
+MAX_MODELS = 50
 MAX_KEY_LENGTH = 400
 
 
@@ -35,35 +31,42 @@ def write_saved_keys(keys_file, saved):
         json.dump(saved, saved_file, ensure_ascii=False, indent=2)
 
 
-def read_model_names(models_text):
-    model_names = []
-    for name in re.split(r"[\s,]+", models_text):
-        if name == "" or name in model_names:
-            continue
-        if not MODEL_NAME.match(name):
-            raise ApiKeyError(f"اسم الموديل غلط: {name[:40]}")
-        model_names.append(name)
-    if len(model_names) > MAX_MODELS:
-        raise ApiKeyError("الموديلات كثيرة، الحد 20")
-    return model_names
-
-
 def check_provider(provider):
     if provider not in PROVIDERS:
         raise ApiKeyError("هذي الشركة مو مدعومة")
 
 
-def save_provider(keys_file, provider, key, models_text):
-    check_provider(provider)
-    saved = read_saved_keys(keys_file)
-    key = key.strip() or saved.get(provider, {}).get("key", "")
+def check_model_name(model):
+    if not MODEL_NAME.match(model):
+        raise ApiKeyError(f"اسم الموديل غلط: {model[:40]}")
+
+
+def pick_key(saved_entry, key):
+    key = key.strip() or saved_entry.get("key", "")
     if key == "" or len(key) > MAX_KEY_LENGTH or any(c.isspace() for c in key):
         raise ApiKeyError("المفتاح فاضي أو فيه مسافات")
-    model_names = read_model_names(models_text)
-    if not model_names:
-        raise ApiKeyError("اكتب اسم موديل واحد على الأقل")
-    saved[provider] = {"key": key, "models": model_names}
+    return key
+
+
+def add_model(keys_file, provider, key, model):
+    check_provider(provider)
+    check_model_name(model)
+    saved = read_saved_keys(keys_file)
+    saved_entry = saved.get(provider) if isinstance(saved.get(provider), dict) else {}
+    model_names = [name for name in saved_entry.get("models", []) if name != model]
+    if len(model_names) >= MAX_MODELS:
+        raise ApiKeyError("الموديلات كثيرة، الحد 50")
+    saved[provider] = {"key": pick_key(saved_entry, key), "models": model_names + [model]}
     write_saved_keys(keys_file, saved)
+
+
+def remove_model(keys_file, provider, model):
+    check_provider(provider)
+    saved = read_saved_keys(keys_file)
+    saved_entry = saved.get(provider)
+    if isinstance(saved_entry, dict):
+        saved_entry["models"] = [name for name in saved_entry.get("models", []) if name != model]
+        write_saved_keys(keys_file, saved)
 
 
 def delete_provider(keys_file, provider):
@@ -79,7 +82,7 @@ def describe_provider(provider, saved_entry):
     return {
         "id": provider,
         "label": details["label"],
-        "example": details["example"],
+        "popular": details["popular"],
         "saved": key != "",
         "keyEnd": key[-4:] if len(key) > 8 else "",
         "models": saved_entry.get("models", []),

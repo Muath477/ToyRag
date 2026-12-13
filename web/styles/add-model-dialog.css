@@ -1,0 +1,67 @@
+.add-model-dialog {
+  inline-size: min(560px, calc(100vw - 24px));
+  max-block-size: calc(100dvh - 24px);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.add-model-dialog::backdrop {
+  background: rgb(0 0 0 / 0.45);
+}
+
+.add-model-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+}
+
+.add-model-form h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.step-title {
+  margin: 0 0 6px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.add-model-form[data-step="provider"] .key-step,
+.add-model-form[data-step="provider"] .model-step {
+  display: none;
+}
+
+.key-row {
+  display: flex;
+  gap: 8px;
+}
+
+.key-row input {
+  flex: 1;
+  min-inline-size: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--raised);
+  color: var(--text);
+  font: inherit;
+}
+
+.key-row input:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.add-model-form:not([data-step="provider"]) #provider-picker .picker-list {
+  max-block-size: 132px;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

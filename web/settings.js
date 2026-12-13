@@ -1,6 +1,7 @@
 import "/static/sidebar.js";
 import { loadOllamaPanel } from "/static/ollama-panel.js";
-import { loadProviders } from "/static/provider-cards.js";
+import { loadApiModels } from "/static/api-models.js";
+import "/static/add-model-dialog.js";
 
 loadOllamaPanel();
-loadProviders();
+loadApiModels();
