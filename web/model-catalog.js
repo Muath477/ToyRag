@@ -1,13 +1,12 @@
 import { judgeFit, watchDevice } from "/static/fit-calculator.js";
 import { fitMessage, kindName, makeCatalogRow } from "/static/catalog-row.js";
-import { pullModel } from "/static/model-pull.js";
+import { pullModel, showPullNote } from "/static/model-pull.js";
 
 const catalogList = document.getElementById("model-catalog");
 const catalogCount = document.getElementById("catalog-count");
 const searchInput = document.getElementById("catalog-search");
 const kindFilter = document.getElementById("catalog-kind");
 const fitFilter = document.getElementById("catalog-fit");
-const pullStatus = document.getElementById("pull-status");
 let families = [];
 let installedNames = [];
 let whenPulled = () => {};
@@ -35,9 +34,9 @@ function shownFamilies() {
 }
 
 function pickSize(size, fit, button) {
-  if (fit.level !== "good" && button.dataset.confirm !== "yes") {
+  if (fit.level === "off" && button.dataset.confirm !== "yes") {
     button.dataset.confirm = "yes";
-    pullStatus.textContent = `${fitMessage(size, fit)} اضغط عليه مرة ثانية إذا تبي تنزّله.`;
+    showPullNote(`${fitMessage(size, fit)} اضغط عليه مرة ثانية إذا تبي تنزّله.`);
     return;
   }
   pullModel(size.tag, whenPulled);

@@ -68,6 +68,28 @@
   flex: 1 1 200px;
 }
 
+.pull-box {
+  position: sticky;
+  inset-block-end: 16px;
+  z-index: 2;
+  display: grid;
+  gap: 8px;
+  margin-block: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--raised);
+  box-shadow: var(--shadow-block);
+}
+
+.pull-box[hidden] {
+  display: none;
+}
+
+.pull-box p {
+  margin: 0;
+}
+
 .pull-progress {
   inline-size: 100%;
   accent-color: var(--crimson);

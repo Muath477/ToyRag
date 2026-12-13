@@ -68,10 +68,9 @@
           </select>
         </div>
         <p class="fit-legend"><span data-fit="good">يناسب</span><span data-fit="slow">بطيء</span><span data-fit="off">ما يشتغل</span></p>
-        <progress id="pull-progress" class="pull-progress" max="100" value="0" hidden></progress>
-        <p id="pull-status" class="quiet-text" role="status"></p>
         <p id="catalog-count" class="quiet-text" role="status"></p>
         <ul id="model-catalog" class="model-catalog"></ul>
+        <div id="pull-box" class="pull-box" hidden><p id="pull-status" role="status"></p><progress id="pull-progress" class="pull-progress" max="100" value="0" hidden></progress></div>
         <form id="pull-form" class="pull-form">
           <label for="pull-name">موديل مو بالقائمة؟ اكتب اسمه من مكتبة Ollama</label>
           <input id="pull-name" dir="ltr" required placeholder="qwen2.5:3b" pattern="[a-z0-9][a-z0-9._:/\-]{0,99}">
