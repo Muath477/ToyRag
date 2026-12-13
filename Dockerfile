@@ -8,11 +8,28 @@ ARG GOOSE_VERSION=
 RUN curl -fsSL "https://github.com/aaif-goose/goose/releases/download/stable/download_cli.sh" \
     | CONFIGURE=false GOOSE_BIN_DIR=/usr/local/bin bash
 
+FROM node:24-bookworm AS whatsapp-server
+
+ARG WHATSAPP_MCP_COMMIT=ce9b144a2327d44f4288ee400503e2dc06c7d2d5
+RUN git clone https://github.com/jlucaso1/whatsapp-mcp-ts /opt/whatsapp-mcp \
+    && cd /opt/whatsapp-mcp \
+    && git checkout "$WHATSAPP_MCP_COMMIT" \
+    && npm ci --omit=dev \
+    && rm -rf .git auth_info data \
+    && ln -s /data/whatsapp/auth_info auth_info \
+    && ln -s /data/whatsapp/db data
+
 FROM python:3.14.11-slim-trixie
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends ca-certificates libxcb1 nodejs npm \
+    && apt-get install -y --no-install-recommends ca-certificates libxcb1 \
     && rm -rf /var/lib/apt/lists/*
+
+COPY --from=whatsapp-server /usr/local/bin/node /usr/local/bin/node
+COPY --from=whatsapp-server /usr/local/lib/node_modules /usr/local/lib/node_modules
+RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
+    && ln -s ../lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
+COPY --from=whatsapp-server /opt/whatsapp-mcp /opt/whatsapp-mcp
 
 COPY --from=goose-download /usr/local/bin/goose /usr/local/bin/goose
 
