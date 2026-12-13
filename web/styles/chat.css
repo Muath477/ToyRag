@@ -69,9 +69,15 @@
   white-space: pre-wrap;
 }
 
+.bubble.user .command-word {
+  color: var(--blue);
+  font-weight: 600;
+}
+
 .bubble.assistant:empty::after {
-  content: "●●●";
+  content: attr(data-wait);
   color: var(--muted);
+  font-size: 14px;
 }
 
 .bubble.error {

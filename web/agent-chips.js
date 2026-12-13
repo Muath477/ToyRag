@@ -35,3 +35,8 @@ export function addChosenAgent(agentName) {
 export function getChosenAgents() {
   return [...chosenAgents];
 }
+
+export function clearChosenAgents() {
+  chosenAgents = [];
+  showAgentChips();
+}

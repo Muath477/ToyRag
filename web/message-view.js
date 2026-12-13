@@ -10,6 +10,21 @@ const TOOL_STATUS_NAMES = {
   failed: "فشل",
 };
 
+const COMMAND_WORD = /([@/#][\w:.-]+)/;
+
+function showUserText(bubble, text) {
+  for (const part of text.split(COMMAND_WORD)) {
+    if (COMMAND_WORD.test(part)) {
+      const commandWord = document.createElement("bdi");
+      commandWord.className = "command-word";
+      commandWord.textContent = part;
+      bubble.append(commandWord);
+    } else if (part) {
+      bubble.append(part);
+    }
+  }
+}
+
 function scrollToEnd() {
   messageList.scrollTop = messageList.scrollHeight;
 }
@@ -22,7 +37,7 @@ export function addBubble(role, text) {
     bubble.dataset.markdown = text;
     showMarkdown(bubble, text);
   } else {
-    bubble.textContent = text;
+    showUserText(bubble, text);
   }
   messageList.append(bubble);
   scrollToEnd();
