@@ -7,7 +7,7 @@
 | 1 | Chat page, model picker, `/` skills, plugin upload and viewer, Docker Compose | REQ-01 to REQ-06 |
 | 2 | goose tools with a permission card per tool call, MCP servers by URL, saved chats, history kept on model switch | REQ-07 to REQ-10 |
 | 2b | 200 built-in agents in 10 categories, `@` agent picker, agents from plugins | - |
-| 2c | Team run: up to 5 agents on one message, one after the other, then one merged reply; `@teams agents=n` lets the model pick the team | - |
+| 2c | Team run: any number of agents on one message, one after the other, then one merged reply; `@teams agents=n` lets the model pick the team | - |
 
 ## Next
 

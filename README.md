@@ -8,7 +8,7 @@ A private chat platform that runs on your own laptop. Arabic right-to-left inter
 - Model picker: local Ollama models and API models, with a note that says where the message goes
 - Type `/` to pick a skill for the next message
 - Type `@` to pick one of 200 agents; it stays on for your messages until you remove it
-- Pick up to 5 agents to run them as a team on one message, with one merged reply at the end
+- Pick as many agents as you want to run them as a team on one message, with one merged reply at the end
 - Type `@teams agents=3` before your message and Toyrag picks the 3 agents that fit it
 - Plugins page: upload a plugin zip, browse its files and read them; its skills show up in the `/` menu as `plugin:skill`
 - Tools: the model can use goose tools and MCP tools, and every tool call shows a card in the chat that waits for your Allow or Reject
@@ -72,9 +72,9 @@ Toyrag ships 200 agents in 10 folders, 20 in each: `coding`, `web`, `data`, `dev
 
 Type `@` in the message box to open the list. Type part of a name (`@debug`) or a folder name (`@study`) to narrow it, then pick one. The blue chip shows the chosen agent; click it to remove it. An agent works with a `/` skill in the same message.
 
-Pick more than one agent, up to 5, to run them as a team. Each agent answers the message in its own new goose session, one after the other, and its answer shows under its name. A last pass reads all the answers and writes one merged reply that keeps the useful points and says where the agents disagree. The agents run one at a time so a laptop does not load several models at once, so a team of 3 takes about 4 times as long as one agent.
+Pick more than one agent to run them as a team. There is no limit on the number. Each agent answers the message in its own new goose session, one after the other, and its answer shows under its name. A last pass reads all the answers and writes one merged reply that keeps the useful points and says where the agents disagree. The agents run one at a time so a laptop does not load several models at once, so a team of 3 takes about 4 times as long as one agent. A big team also gives the merge pass a long prompt, and a small local model can lose details or run out of context.
 
-To let Toyrag choose the team, start the message with `@teams agents=` and a number from 1 to 5:
+To let Toyrag choose the team, start the message with `@teams agents=` and any number from 1 up:
 
 ```text
 @teams agents=3 plan a one-week study plan for linear algebra

@@ -14,7 +14,7 @@ CARDS = [
 
 def test_read_team_command_takes_size_and_rest():
     assert read_team_command("@teams agents=3 plan a trip") == (3, "plan a trip")
-    assert read_team_command("@Teams Agents = 9 go") == (5, "go")
+    assert read_team_command("@Teams Agents = 12 go") == (12, "go")
     assert read_team_command("@team agents=0 go") == (1, "go")
     assert read_team_command("plan a trip") == (0, "plan a trip")
 

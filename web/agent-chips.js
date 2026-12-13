@@ -1,5 +1,4 @@
 const agentChips = document.getElementById("agent-chips");
-const MAX_TEAM_SIZE = 5;
 
 let chosenAgents = [];
 
@@ -27,7 +26,7 @@ function removeAgent(agentName) {
 }
 
 export function addChosenAgent(agentName) {
-  if (!chosenAgents.includes(agentName) && chosenAgents.length < MAX_TEAM_SIZE) {
+  if (!chosenAgents.includes(agentName)) {
     chosenAgents.push(agentName);
   }
   showAgentChips();

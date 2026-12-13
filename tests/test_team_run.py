@@ -1,7 +1,7 @@
 from fastapi.testclient import TestClient
 
 from app.main import app
-from app.team_run import MAX_TEAM_SIZE, read_agent_names
+from app.team_run import read_agent_names
 from tests.chat_reader import read_reply
 from tests.test_agent_library import write_agent
 
@@ -43,10 +43,9 @@ def test_next_message_after_team_gets_history(fake_goose):
     assert reply.endswith("next")
 
 
-def test_read_agent_names_drops_repeats_and_caps_size():
+def test_read_agent_names_drops_repeats_and_keeps_all_others():
     names = ["a", "b", "a", "", "c", "d", "e", "f", "g"]
-    assert read_agent_names({"agents": names}) == ["a", "b", "c", "d", "e"]
-    assert len(read_agent_names({"agents": names})) == MAX_TEAM_SIZE
+    assert read_agent_names({"agents": names}) == ["a", "b", "c", "d", "e", "f", "g"]
 
 
 def test_read_agent_names_accepts_one_agent():

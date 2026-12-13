@@ -4,7 +4,6 @@ from app import settings
 from app.agent_library import list_agents
 from app.goose_chat import start_goose_chat
 
-MAX_TEAM_SIZE = 5
 TEAM_COMMAND = re.compile(r"^@teams?\s+agents\s*=\s*(\d+)\s*", re.IGNORECASE)
 
 
@@ -26,7 +25,7 @@ def read_team_command(user_text):
     match = TEAM_COMMAND.match(user_text)
     if not match:
         return 0, user_text
-    team_size = min(max(int(match.group(1)), 1), MAX_TEAM_SIZE)
+    team_size = max(int(match.group(1)), 1)
     return team_size, user_text[match.end():]
 
 
