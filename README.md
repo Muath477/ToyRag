@@ -134,7 +134,7 @@ The app runs inside a container, so `localhost` in an MCP URL means the containe
 
 ## Run without Docker
 
-Needs Python 3.13, Ollama and the goose CLI on your PATH.
+Needs Python 3.14, Ollama and the goose CLI on your PATH.
 
 ```bash
 python -m venv .venv
