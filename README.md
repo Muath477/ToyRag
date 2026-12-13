@@ -9,6 +9,7 @@ A private chat platform that runs on your own laptop. Arabic right-to-left inter
 - Type `/` to pick a skill for the next message
 - Type `@` to pick one of 200 agents; it stays on for your messages until you remove it
 - Pick up to 5 agents to run them as a team on one message, with one merged reply at the end
+- Type `@teams agents=3` before your message and Toyrag picks the 3 agents that fit it
 - Plugins page: upload a plugin zip, browse its files and read them; its skills show up in the `/` menu as `plugin:skill`
 - Tools: the model can use goose tools and MCP tools, and every tool call shows a card in the chat that waits for your Allow or Reject
 - MCP page: paste an MCP server URL and its tools are ready from the next message
@@ -72,6 +73,14 @@ Toyrag ships 200 agents in 10 folders, 20 in each: `coding`, `web`, `data`, `dev
 Type `@` in the message box to open the list. Type part of a name (`@debug`) or a folder name (`@study`) to narrow it, then pick one. The blue chip shows the chosen agent; click it to remove it. An agent works with a `/` skill in the same message.
 
 Pick more than one agent, up to 5, to run them as a team. Each agent answers the message in its own new goose session, one after the other, and its answer shows under its name. A last pass reads all the answers and writes one merged reply that keeps the useful points and says where the agents disagree. The agents run one at a time so a laptop does not load several models at once, so a team of 3 takes about 4 times as long as one agent.
+
+To let Toyrag choose the team, start the message with `@teams agents=` and a number from 1 to 5:
+
+```text
+@teams agents=3 plan a one-week study plan for linear algebra
+```
+
+The model reads the list of agents and picks the ones that fit the message. Agents you picked from the `@` list count toward the number, and Toyrag fills the rest. If the model names fewer agents than asked, Toyrag fills the rest with the agents whose name and description share the most words with the message. The reply starts with a line that names the team.
 
 An agent file uses the same format as the agents inside plugins, so plugin agents load as they are:
 

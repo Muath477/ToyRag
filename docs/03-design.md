@@ -53,13 +53,14 @@ sequenceDiagram
 | `app/skill_library.py` | Finds `SKILL.md` files in the skills folder and in plugins |
 | `app/agent_library.py` | Finds agent `.md` files in the agents folder and in plugins, and adds the chosen agent to the prompt |
 | `app/team_run.py` | Runs several agents one after the other, each in a new goose session, then a last pass that merges their answers |
+| `app/team_pick.py` | Reads `@teams agents=n`, asks the model to pick n agents from the list in a quiet goose session, and fills any gap by shared words |
 | `app/front_matter.py` | Reads the `---` header of skill and agent files |
 | `app/plugin_upload.py` | Reads an upload, checks the zip and saves it safely |
 | `app/plugin_library.py` | Lists saved plugins and reads their files |
 | `web/chat.html` + `chat.js` | Chat page |
 | `web/plugins.html` + `plugins.js` | Plugins page |
 | `web/mcp.html` + `mcp.js` | MCP servers page |
-| `web/model-menu.js`, `web/slash-menu.js`, `web/agent-menu.js` | Model picker, `/` skills menu and `@` agents menu used by the chat page |
+| `web/model-menu.js`, `web/slash-menu.js`, `web/agent-menu.js`, `web/agent-chips.js` | Model picker, `/` skills menu and `@` agents menu used by the chat page |
 | `web/message-view.js`, `web/permission-card.js`, `web/chat-list.js` | Messages, permission cards and saved chats on the chat page |
 | `web/styles/` | Locked tokens, sidebar shared by both pages, one stylesheet per part |
 

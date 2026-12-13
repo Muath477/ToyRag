@@ -5,7 +5,8 @@ from app.chat_history import chat_exists, create_chat, load_messages, save_messa
 from app.chat_prompt import build_prompt
 from app.goose_chat import start_goose_chat
 from app.mcp_servers import make_session_servers
-from app.team_run import read_request, run_team, write_shown_text
+from app.team_pick import pick_team
+from app.team_run import read_request, run_team
 
 
 def read_client_message(message_text):
@@ -94,13 +95,20 @@ class ChatConnection:
         request = read_request(message)
         request["chat_id"] = await self.find_chat(message, request["text"])
         self.reply_parts = []
+        if request["team_size"]:
+            request["agents"] = await pick_team(model, request)
+            await self.on_text(write_team_line(request["agents"]))
         if len(request["agents"]) > 1:
             await run_team(self, model, request)
         else:
             await self.answer_alone(model, request)
-        shown_text = write_shown_text(request["text"], request["skill"], request["agents"])
-        save_exchange(request["chat_id"], shown_text, "".join(self.reply_parts))
+        save_exchange(request["chat_id"], request["shown_text"], "".join(self.reply_parts))
         await self.send({"type": "done"})
+
+
+def write_team_line(agent_names):
+    agent_tags = "، ".join(f"@{name}" for name in agent_names)
+    return f"الفريق: {agent_tags}\n\n"
 
 
 def save_exchange(chat_id, user_text, reply_text):

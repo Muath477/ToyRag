@@ -1,8 +1,8 @@
 from app import settings
 from app.chat_history import load_messages
 from app.chat_prompt import build_prompt
+from app.team_pick import MAX_TEAM_SIZE, read_team_command
 
-MAX_TEAM_SIZE = 5
 MERGE_TITLE = "الرد المجمّع"
 
 
@@ -19,10 +19,16 @@ def read_agent_names(message):
 
 
 def read_request(message):
+    typed_text = str(message.get("text", ""))
+    team_size, user_text = read_team_command(typed_text)
+    skill_name = str(message.get("skill") or "")
+    agent_names = read_agent_names(message)
     return {
-        "text": str(message.get("text", "")),
-        "skill": str(message.get("skill") or ""),
-        "agents": read_agent_names(message),
+        "text": user_text,
+        "shown_text": write_shown_text(typed_text, skill_name, agent_names),
+        "skill": skill_name,
+        "agents": agent_names,
+        "team_size": team_size,
     }
 
 

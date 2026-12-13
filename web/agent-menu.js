@@ -1,10 +1,10 @@
+import { addChosenAgent } from "/static/agent-chips.js";
+
 const messageInput = document.getElementById("message-input");
 const agentMenu = document.getElementById("agent-menu");
-const agentChips = document.getElementById("agent-chips");
-const MAX_TEAM_SIZE = 5;
+const TEAM_COMMAND = "@teams agents=3 ";
 
 let agents = [];
-let chosenAgents = [];
 
 export async function loadAgentMenu() {
   const response = await fetch("/api/agents");
@@ -23,7 +23,7 @@ function findMatchingAgents() {
   return matches;
 }
 
-function addAgentToMenu(agent) {
+function addAgentToMenu(agent, onChoose) {
   const item = document.createElement("li");
   const button = document.createElement("button");
   button.type = "button";
@@ -39,9 +39,27 @@ function addAgentToMenu(agent) {
   descriptionText.className = "skill-description";
   descriptionText.textContent = agent.description;
   button.append(nameText, categoryText, descriptionText);
-  button.addEventListener("click", () => chooseAgent(agent.name));
+  button.addEventListener("click", onChoose);
   item.append(button);
   agentMenu.append(item);
+}
+
+function isTeamCommandStart(text) {
+  return text.length > 3 && "@teams".startsWith(text.toLowerCase());
+}
+
+function useTeamCommand() {
+  messageInput.value = TEAM_COMMAND;
+  agentMenu.hidden = true;
+  messageInput.focus();
+}
+
+function addTeamCommandToMenu() {
+  addAgentToMenu({
+    name: "teams agents=",
+    category: "team",
+    description: "اكتب عدد الوكلاء بعد = والتطبيق يختارهم لموضوعك",
+  }, useTeamCommand);
 }
 
 export function updateAgentMenu() {
@@ -51,41 +69,17 @@ export function updateAgentMenu() {
     agentMenu.hidden = true;
     return;
   }
-  const matches = findMatchingAgents();
-  for (const agent of matches) {
-    addAgentToMenu(agent);
+  if (isTeamCommandStart(text)) {
+    addTeamCommandToMenu();
   }
-  agentMenu.hidden = matches.length === 0;
-}
-
-function addAgentChip(agentName) {
-  const chip = document.createElement("button");
-  chip.type = "button";
-  chip.className = "skill-chip agent-chip";
-  chip.textContent = `@${agentName} ×`;
-  chip.setAttribute("aria-label", `شيل ${agentName}`);
-  chip.addEventListener("click", () => removeAgent(agentName));
-  agentChips.append(chip);
-}
-
-function showAgentChips() {
-  agentChips.innerHTML = "";
-  for (const agentName of chosenAgents) {
-    addAgentChip(agentName);
+  for (const agent of findMatchingAgents()) {
+    addAgentToMenu(agent, () => chooseAgent(agent.name));
   }
-  agentChips.hidden = chosenAgents.length === 0;
-}
-
-function removeAgent(agentName) {
-  chosenAgents = chosenAgents.filter((name) => name !== agentName);
-  showAgentChips();
+  agentMenu.hidden = agentMenu.childElementCount === 0;
 }
 
 function chooseAgent(agentName) {
-  if (!chosenAgents.includes(agentName) && chosenAgents.length < MAX_TEAM_SIZE) {
-    chosenAgents.push(agentName);
-  }
-  showAgentChips();
+  addChosenAgent(agentName);
   messageInput.value = "";
   agentMenu.hidden = true;
   messageInput.focus();
@@ -95,11 +89,11 @@ export function pickFirstAgent() {
   if (agentMenu.hidden) {
     return false;
   }
+  if (isTeamCommandStart(messageInput.value)) {
+    useTeamCommand();
+    return true;
+  }
   const matches = findMatchingAgents();
   chooseAgent(matches[0].name);
   return true;
-}
-
-export function getChosenAgents() {
-  return [...chosenAgents];
 }

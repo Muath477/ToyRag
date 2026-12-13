@@ -1,0 +1,84 @@
+import re
+
+from app import settings
+from app.agent_library import list_agents
+from app.goose_chat import start_goose_chat
+
+MAX_TEAM_SIZE = 5
+TEAM_COMMAND = re.compile(r"^@teams?\s+agents\s*=\s*(\d+)\s*", re.IGNORECASE)
+
+
+class QuietListener:
+    def __init__(self):
+        self.reply_parts = []
+
+    async def on_text(self, text):
+        self.reply_parts.append(text)
+
+    async def on_tool(self, tool_update):
+        return None
+
+    async def on_permission(self, permission_request):
+        return None
+
+
+def read_team_command(user_text):
+    match = TEAM_COMMAND.match(user_text)
+    if not match:
+        return 0, user_text
+    team_size = min(max(int(match.group(1)), 1), MAX_TEAM_SIZE)
+    return team_size, user_text[match.end():]
+
+
+def build_pick_prompt(user_text, agent_cards, team_size):
+    agent_lines = "\n".join(f"{card['name']}: {card['description']}" for card in agent_cards)
+    return (
+        f"Pick the {team_size} agents from the list that fit this request best. "
+        "Reply with their names only, one per line. Do not call any tool.\n\n"
+        f"<request>\n{user_text}\n</request>\n\n<agents>\n{agent_lines}\n</agents>"
+    )
+
+
+def read_picked_names(reply_text, agent_cards, picked_names):
+    known_names = {card["name"] for card in agent_cards}
+    for word in re.findall(r"[\w:.-]+", reply_text):
+        name = word.strip(".")
+        if name in known_names and name not in picked_names:
+            picked_names.append(name)
+    return picked_names
+
+
+def count_shared_words(card, user_text):
+    request_words = set(re.findall(r"\w+", user_text.lower()))
+    card_text = f"{card['name']} {card['category']} {card['description']}".lower()
+    return len(request_words & set(re.findall(r"\w+", card_text)))
+
+
+def fill_by_shared_words(picked_names, agent_cards, user_text, team_size):
+    ranked_cards = sorted(agent_cards, key=lambda card: -count_shared_words(card, user_text))
+    for card in ranked_cards:
+        if len(picked_names) >= team_size:
+            break
+        if card["name"] not in picked_names:
+            picked_names.append(card["name"])
+    return picked_names[:team_size]
+
+
+async def ask_model_to_pick(model, user_text, agent_cards, team_size):
+    chat = await start_goose_chat(model, [])
+    listener = QuietListener()
+    try:
+        await chat.ask(build_pick_prompt(user_text, agent_cards, team_size), listener)
+    finally:
+        await chat.stop()
+    return "".join(listener.reply_parts)
+
+
+async def pick_team(model, request):
+    agent_cards = list_agents(settings.AGENTS_FOLDER, settings.PLUGINS_FOLDER)
+    picked_names = list(request["agents"])
+    team_size = request["team_size"]
+    if len(picked_names) < team_size:
+        reply_text = await ask_model_to_pick(model, request["text"], agent_cards, team_size)
+        picked_names = read_picked_names(reply_text, agent_cards, picked_names)
+    return fill_by_shared_words(picked_names, agent_cards, request["text"], team_size)

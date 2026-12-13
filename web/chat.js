@@ -2,9 +2,8 @@ import { loadModelMenu, getChosenModelId } from "/static/model-menu.js";
 import {
   loadSlashMenu, updateSlashMenu, pickFirstSkill, getChosenSkill, clearChosenSkill,
 } from "/static/slash-menu.js";
-import {
-  loadAgentMenu, updateAgentMenu, pickFirstAgent, getChosenAgents,
-} from "/static/agent-menu.js";
+import { loadAgentMenu, updateAgentMenu, pickFirstAgent } from "/static/agent-menu.js";
+import { getChosenAgents } from "/static/agent-chips.js";
 import {
   addBubble, showToolUpdate, showSavedMessages, writeShownText,
 } from "/static/message-view.js";
