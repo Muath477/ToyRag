@@ -1,13 +1,7 @@
-import { addBubble, getMessageList } from "/static/message-view.js";
+import { getMessageList } from "/static/message-view.js";
 
 const CHECK_EVERY_MS = 3000;
 const CHECK_LIMIT = 60;
-
-const LINK_ASK = /^(?:لو سمحت\s+)?(?:اربط|ربط|وصّل|وصل|اربطني)\s*(?:لي\s+)?(?:مع\s+|ب)?(?:ال)?(?:واتساب|واتس|whatsapp)\s*[.!؟?]*$/i;
-
-function isWhatsAppLinkAsk(text) {
-  return LINK_ASK.test(text.trim()) || /^connect\s+whatsapp$/i.test(text.trim());
-}
 
 export function isWhatsAppConnect(toolTitle) {
   return /connect[ _]?whatsapp/i.test(toolTitle) && !/disconnect/i.test(toolTitle);
@@ -63,7 +57,7 @@ export function showWhatsAppCode(toolLine) {
   checkLogin(card, CHECK_LIMIT);
 }
 
-async function linkWhatsApp() {
+export async function linkWhatsApp() {
   const card = makeCodeCard();
   getMessageList().append(card);
   card.scrollIntoView({ block: "nearest" });
@@ -75,13 +69,4 @@ async function linkWhatsApp() {
   }
   showState(card, answer.login);
   checkLogin(card, CHECK_LIMIT);
-}
-
-export function linkWhatsAppIfAsked(text) {
-  if (!isWhatsAppLinkAsk(text)) {
-    return false;
-  }
-  addBubble("user", text);
-  linkWhatsApp();
-  return true;
 }

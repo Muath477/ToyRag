@@ -81,7 +81,7 @@ API models send your message outside your machine; local models do not.
 | `TOYRAG_WORK_FOLDER` | current folder | Folder the agent works in |
 | `TOYRAG_OLLAMA_CONTEXT` | `16384` | How many tokens a local model reads at once. goose's own instructions take a big part of it, so a smaller value ends in a "conversation is too long" error |
 | `TOYRAG_LOCAL_MAX_BILLIONS` | `4.5` | Biggest local model size, in billions, that shows in the chat menu and can be pulled |
-| `TOYRAG_BROWSER_MCP_URL` | `http://localhost:8931/mcp` | Browser MCP server added by the browser button |
+| `TOYRAG_BROWSER_MCP_URL` | `http://browser:8931/mcp` in Docker | Browser MCP server added by the browser button |
 | `TOYRAG_LOGIN` | `on` | `off` opens the app without a sign-in page |
 | `GOOGLE_CLIENT_ID` | empty | Google OAuth client id for the Google button |
 | `GOOGLE_CLIENT_SECRET` | empty | Google OAuth client secret |
@@ -188,13 +188,25 @@ The Docker app runs inside a container, so `localhost` in an MCP URL means the c
 
 ### Browser control
 
-Toyrag uses the Playwright MCP server to open pages, click and type. Run it on your machine in a second terminal (needs Node.js) and keep it open:
+`docker compose` starts a Playwright MCP browser next to Toyrag. Type "اربط <site>" in the chat (for example "اربط يوتيوب" or "اربط example.com") or press **وصّل المتصفح** on the MCP page, and the browser tools join the chat. Every browser action shows a permission card first. The browser runs hidden inside Docker, so sites that need you to sign in (Gmail, X, Instagram) can't be used through it. Browser tools need a model that calls tools well, such as `qwen3.5:4b` or an API model.
 
-```bash
-npx @playwright/mcp@latest --port 8931
-```
+Outside Docker, run `npx @playwright/mcp@latest --port 8931` and set `TOYRAG_BROWSER_MCP_URL` to its address.
 
-Then open **سيرفرات MCP** and press **وصّل المتصفح**. Every browser action shows a permission card first. Set `TOYRAG_BROWSER_MCP_URL` if the server runs on another address. Use it with the Windows run above, so Toyrag and the browser server are on the same machine.
+### Account memory and chat search
+
+Every new chat gets a short note about your account: whether WhatsApp is linked, your MCP servers, plugins, skills, agents and the things you asked Toyrag to remember. Each message also brings a few matching lines from your older chats, found with SQLite full-text search, so no extra model runs.
+
+These work in the chat even with a small model:
+
+| Type | What happens |
+|---|---|
+| تذكّر أني أحب الردود القصيرة | Saves it to your account memory |
+| وش تتذكر عني | Lists what Toyrag remembers |
+| انسَ رقم 3 | Deletes memory number 3 from that list |
+| اربط الواتساب / اربط الواتس | Shows the WhatsApp QR code |
+| تعلّم أسلوبي من الواتساب | Reads your WhatsApp messages and learns how you write |
+| شغّل الرد الآلي من 22 إلى 7 | Turns on the WhatsApp auto reply for those hours |
+| وقّف الرد الآلي | Turns it off |
 
 ## Check a model before you trust it with tools
 

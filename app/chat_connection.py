@@ -2,7 +2,7 @@ import json
 
 from app import settings
 from app.chat_history import chat_exists, create_chat, load_messages, save_message
-from app.chat_prompt import build_prompt
+from app.account_context import build_chat_prompt
 from app.goose_chat import start_goose_chat
 from app.mcp_servers import make_session_servers
 from app.chat_request import read_request, run_request
@@ -39,6 +39,7 @@ def is_saved_chat_id(chat_id):
 class ChatConnection:
     def __init__(self, websocket):
         self.websocket = websocket
+        self.account = ""
         self.chat = None
         self.goose_setup = None
         self.reply_parts = []
@@ -93,12 +94,9 @@ class ChatConnection:
         return "".join(self.reply_parts[first_part:])
 
     async def answer_alone(self, model, request):
-        earlier_messages = []
-        if await self.open_goose(model, request["chat_id"]):
-            earlier_messages = load_messages(settings.HISTORY_FILE, request["chat_id"])
-        agent_name = request["agents"][0] if request["agents"] else ""
-        prompt_text = build_prompt(request["text"], request["skill"], agent_name, earlier_messages)
-        await self.chat.ask(prompt_text, self)
+        fresh = await self.open_goose(model, request["chat_id"])
+        earlier_messages = load_messages(settings.HISTORY_FILE, request["chat_id"]) if fresh else []
+        await self.chat.ask(build_chat_prompt(request, earlier_messages, fresh), self)
 
     async def answer(self, message, model):
         request = read_request(message)

@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import sys
 
 session_servers = []
@@ -40,8 +41,11 @@ def refuse_unknown(request):
 
 def answer_prompt(request):
     session_id = request["params"]["sessionId"]
-    user_text = request["params"]["prompt"][0]["text"]
-    if user_text.endswith("use a tool"):
+    full_text = request["params"]["prompt"][0]["text"]
+    user_text = re.sub(r"^(?:<(account|older_chats_that_may_help)>.*?</\1>\n\n)+", "", full_text, flags=re.S)
+    if user_text.endswith("show account"):
+        send_chunk(session_id, full_text)
+    elif user_text.endswith("use a tool"):
         ask_permission(session_id)
     elif user_text.endswith("count servers"):
         send_chunk(session_id, f"servers: {len(session_servers)}")

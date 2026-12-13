@@ -7,9 +7,11 @@ from fastapi.staticfiles import StaticFiles
 from app import settings
 from app.agent_routes import agent_router
 from app.auth_routes import auth_router
+from app.connect_routes import connect_router
 from app.fresh_files import ask_browser_to_recheck
 from app.login_gate import check_login
 from app.mcp_routes import mcp_router
+from app.memory_routes import memory_router
 from app.origin_check import check_same_origin
 from app.page_routes import page_router
 from app.plugin_routes import plugin_router
@@ -33,6 +35,8 @@ app.middleware("http")(check_same_origin)
 app.middleware("http")(ask_browser_to_recheck)
 app.include_router(auth_router)
 app.include_router(mcp_router)
+app.include_router(connect_router)
+app.include_router(memory_router)
 app.include_router(agent_router)
 app.include_router(workflow_router)
 app.include_router(page_router)

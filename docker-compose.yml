@@ -9,11 +9,18 @@ services:
         required: false
     environment:
       OLLAMA_HOST: http://ollama:11434
+      TOYRAG_BROWSER_MCP_URL: http://browser:8931/mcp
     volumes:
       - toyrag-data:/data
       - ./workspace:/workspace
     depends_on:
       - ollama
+      - browser
+
+  browser:
+    image: mcr.microsoft.com/playwright/mcp
+    restart: unless-stopped
+    command: ["--port", "8931", "--host", "0.0.0.0", "--allowed-hosts", "browser:8931"]
 
   ollama:
     image: ollama/ollama:0.40.22

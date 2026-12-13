@@ -7,7 +7,7 @@ import { getChosenAgents, clearChosenAgents } from "/static/agent-chips.js";
 import {
   addBubble, showSavedMessages, writeShownText,
 } from "/static/message-view.js";
-import { linkWhatsAppIfAsked } from "/static/whatsapp-code.js";
+import { runLocalAsk } from "/static/local-asks.js";
 import { startReply, showReplyError, endReply } from "/static/reply-bubble.js";
 import { closeOpenPermissionCards } from "/static/permission-card.js";
 import { makeMessageHandlers } from "/static/server-messages.js";
@@ -76,16 +76,17 @@ function sendToModel(text) {
   clearChosenAgents();
 }
 
-function sendMessage() {
+async function sendMessage() {
   const text = messageInput.value.trim();
   if (!text || sendButton.disabled || chatSocket.readyState !== WebSocket.OPEN) {
     return;
   }
-  if (linkWhatsAppIfAsked(text)) {
-    messageInput.value = "";
+  messageInput.value = "";
+  if (await runLocalAsk(text)) {
     return;
   }
   if (!getChosenModelId()) {
+    messageInput.value = text;
     document.getElementById("model-button").focus();
     return;
   }

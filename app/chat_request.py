@@ -34,6 +34,7 @@ def read_request(message):
         "agents": agent_names,
         "team_size": team_size,
         "workflow": workflow_name,
+        "account": str(message.get("account") or ""),
     }
 
 
