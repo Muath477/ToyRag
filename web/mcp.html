@@ -4,7 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>سيرفرات MCP · Toyrag</title>
+  <link rel="stylesheet" href="/static/styles/fonts.css">
   <link rel="stylesheet" href="/static/styles/tokens.css">
+  <script src="/static/theme.js"></script>
   <link rel="stylesheet" href="/static/styles/sidebar.css">
   <link rel="stylesheet" href="/static/styles/mcp.css">
   <script type="module" src="/static/mcp.js"></script>
@@ -27,6 +29,13 @@
   <main class="mcp-page">
     <h1>سيرفرات MCP</h1>
     <p class="mcp-intro">الصق رابط سيرفر MCP، والموديل يقدر يستخدم أدواته من أول رسالة بعدها. كل أداة تطلب إذنك قبل ما تشتغل.</p>
+
+    <section class="browser-box" aria-labelledby="browser-title">
+      <h2 id="browser-title">تحكم المتصفح</h2>
+      <p>شغّل هذا الأمر في جهازك وخله مفتوح، بعدين اضغط الزر. كل حركة في المتصفح تطلب إذنك.</p>
+      <code dir="ltr">npx @playwright/mcp@latest --port 8931</code>
+      <button id="browser-button" class="block-button" type="button">وصّل المتصفح</button>
+    </section>
 
     <form id="mcp-form" class="mcp-form">
       <label for="server-name">الاسم</label>

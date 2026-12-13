@@ -56,5 +56,16 @@ async function saveServer(event) {
   await loadServers();
 }
 
+async function addBrowser() {
+  const response = await fetch("/api/mcp-servers/browser", { method: "POST" });
+  if (!response.ok) {
+    mcpStatus.textContent = "ما قدرت أضيف المتصفح.";
+    return;
+  }
+  mcpStatus.textContent = "أضفت المتصفح. ابدأ رسالة جديدة عشان يشتغل.";
+  await loadServers();
+}
+
 mcpForm.addEventListener("submit", saveServer);
+document.getElementById("browser-button").addEventListener("click", addBrowser);
 loadServers();

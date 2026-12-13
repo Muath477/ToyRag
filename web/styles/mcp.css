@@ -15,8 +15,17 @@
 
 .mcp-intro,
 .mcp-status,
+.browser-box p,
 .server-url {
   color: var(--muted);
+}
+
+.mcp-form,
+.browser-box {
+  padding: 16px;
+  border: var(--border-chunky);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
 }
 
 .mcp-form {
@@ -24,10 +33,6 @@
   grid-template-columns: auto 1fr;
   gap: 10px 12px;
   align-items: center;
-  padding: 16px;
-  border: var(--border-chunky);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
 }
 
 .mcp-form input {
@@ -91,4 +96,23 @@
   color: var(--red);
   font: inherit;
   cursor: pointer;
+}
+
+.browser-box {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 8px;
+}
+
+.browser-box h2,
+.browser-box p {
+  margin: 0;
+}
+
+.browser-box code {
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--raised);
+  font-family: var(--font-mono);
 }
