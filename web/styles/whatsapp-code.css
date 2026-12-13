@@ -1,0 +1,23 @@
+.whatsapp-code {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border: var(--border-chunky);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.whatsapp-code img {
+  inline-size: 220px;
+  block-size: 220px;
+  border-radius: var(--radius-md);
+  background: var(--logo-tile);
+}
+
+.whatsapp-code figcaption {
+  flex: 1 1 200px;
+  color: var(--muted);
+}

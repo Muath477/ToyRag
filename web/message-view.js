@@ -1,4 +1,5 @@
 import { showMarkdown } from "/static/markdown-view.js";
+import { isWhatsAppConnect, showWhatsAppCode } from "/static/whatsapp-code.js";
 
 const messageList = document.getElementById("message-list");
 const emptyState = document.getElementById("empty-state");
@@ -71,6 +72,9 @@ export function showToolUpdate(toolUpdate) {
   if (toolUpdate.title) {
     toolLine.querySelector(".tool-name").textContent = toolUpdate.title;
     toolLine.title = toolUpdate.title;
+  }
+  if (isWhatsAppConnect(toolLine.title)) {
+    showWhatsAppCode(toolLine);
   }
   toolLine.dataset.status = toolUpdate.status;
   toolLine.querySelector(".tool-state").textContent = TOOL_STATUS_NAMES[toolUpdate.status] || toolUpdate.status;
