@@ -6,8 +6,9 @@ from pydantic import BaseModel
 
 from app import settings
 from app.api_keys import ApiKeyError, add_model, delete_provider, list_providers, remove_model
-from app.provider_catalog import fetch_catalog
+from app.local_catalog import read_local_catalog
 from app.ollama_models import OllamaError, check_pull_name, read_ollama_state, stream_pull
+from app.provider_catalog import fetch_catalog
 
 settings_router = APIRouter()
 
@@ -73,6 +74,11 @@ def remove_provider(provider: str):
 @settings_router.get("/api/ollama")
 async def get_ollama_state():
     return await read_ollama_state(settings.OLLAMA_URL)
+
+
+@settings_router.get("/api/ollama/catalog")
+def get_local_catalog():
+    return read_local_catalog()
 
 
 @settings_router.post("/api/ollama/pull")

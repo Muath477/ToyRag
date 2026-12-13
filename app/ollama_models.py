@@ -30,8 +30,6 @@ async def read_ollama_state(ollama_url):
 def check_pull_name(model_name):
     if not PULL_NAME.match(model_name):
         raise OllamaError("اسم الموديل غلط")
-    if not fits_laptop(model_name):
-        raise OllamaError("هذا الموديل أكبر من اللي يتحمله جهازك. اختر واحد من المقترحة.")
     return model_name
 
 

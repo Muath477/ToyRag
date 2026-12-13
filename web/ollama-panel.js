@@ -1,4 +1,5 @@
 import { pullModel } from "/static/model-pull.js";
+import { showCatalog } from "/static/model-catalog.js";
 
 const ollamaStatus = document.getElementById("ollama-status");
 const localModels = document.getElementById("local-models");
@@ -53,6 +54,7 @@ export async function loadOllamaPanel() {
   const installedNames = state.models.map((model) => model.name);
   localModels.replaceChildren(...state.models.map(makeLocalModel));
   suggestedModels.replaceChildren(...state.suggested.map((model) => makeSuggestion(model, installedNames)));
+  await showCatalog(installedNames, loadOllamaPanel);
 }
 
 pullForm.addEventListener("submit", (event) => {

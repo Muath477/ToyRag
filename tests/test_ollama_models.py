@@ -32,8 +32,17 @@ def test_pull_refuses_bad_name_and_reports_missing_ollama(monkeypatch):
     assert json.loads(lines[-1])["error"] == "ما قدرت أوصل لـ Ollama"
 
 
-def test_pull_refuses_model_too_big_for_the_laptop(monkeypatch):
+def test_pull_lets_him_choose_a_big_model(monkeypatch):
     monkeypatch.setattr(settings, "OLLAMA_URL", "http://127.0.0.1:9")
     answer = TestClient(app).post("/api/ollama/pull", json={"name": "qwen3.5:9b"})
-    assert answer.status_code == 400
-    assert "أكبر" in answer.json()["detail"]
+    assert answer.status_code == 200
+    assert json.loads(answer.text.splitlines()[-1])["error"] == "ما قدرت أوصل لـ Ollama"
+
+
+def test_catalog_lists_many_local_models_with_sizes():
+    catalog = TestClient(app).get("/api/ollama/catalog").json()
+    names = [family["name"] for family in catalog]
+    assert len(catalog) > 150
+    assert {"qwen3.5", "llama3.2", "gemma3", "deepseek-r1", "command-r7b-arabic"} <= set(names)
+    qwen = catalog[names.index("qwen3.5")]
+    assert qwen["sizes"][2] == {"tag": "qwen3.5:4b", "size": "4b", "billions": 4.0}

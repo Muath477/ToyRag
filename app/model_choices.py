@@ -23,6 +23,7 @@ def models_from_ollama_tags(tags):
             continue
         model_choice = {"id": f"ollama/{name}", "provider": "ollama", "model": name}
         model_choice["where"] = "local"
+        model_choice["heavy"] = not fits_laptop(name)
         local_models.append(model_choice)
     return local_models
 
@@ -35,8 +36,7 @@ async def list_local_models(ollama_url):
             tags = response.json()
     except (httpx.HTTPError, httpx.InvalidURL, ValueError):
         return []
-    local_models = models_from_ollama_tags(tags)
-    return [model for model in local_models if fits_laptop(model["model"])]
+    return models_from_ollama_tags(tags)
 
 
 def list_api_models(api_models_text):

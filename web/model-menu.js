@@ -51,7 +51,7 @@ function makeOption(model) {
   name.dir = "ltr";
   name.textContent = model.model;
   const provider = document.createElement("small");
-  provider.textContent = providerName(model);
+  provider.textContent = model.heavy ? "ثقيل على جهازك" : providerName(model);
   option.append(name, provider, makeIcon("check"));
   option.addEventListener("click", () => pickModel(model));
   option.addEventListener("keydown", (event) => {
