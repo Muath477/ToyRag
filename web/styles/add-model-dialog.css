@@ -12,22 +12,55 @@
   background: rgb(0 0 0 / 0.45);
 }
 
+.add-model-dialog[open] {
+  overflow: visible;
+}
+
 .add-model-form {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 18px;
+  gap: 20px;
+  padding: 28px 24px 20px;
 }
 
 .add-model-form h2 {
-  margin: 0;
-  font-size: 20px;
+  margin: 8px 0 4px;
+  font-size: 28px;
+  text-align: center;
+}
+
+.dialog-close {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-end: 12px;
 }
 
 .step-title {
-  margin: 0 0 6px;
-  font-size: 14px;
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+
+.picker-help {
+  margin: 8px 0 0;
   color: var(--muted);
+  font-size: 14px;
+}
+
+.link-button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.link-button:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
 }
 
 .add-model-form[data-step="provider"] .key-step,

@@ -1,3 +1,4 @@
+import { makeIcon } from "/static/icon.js";
 import { makeItemName, makeOption } from "/static/picker-option.js";
 
 const SHOWN_LIMIT = 200;
@@ -49,16 +50,16 @@ function drawPicker(picker) {
 }
 
 function showPicked(picker) {
-  picker.trigger.innerHTML = "";
-  if (picker.picked) {
-    picker.trigger.append(makeItemName(picker.picked));
-  } else {
-    picker.trigger.append(picker.settings.label);
-  }
+  const label = document.createElement("span");
+  label.className = "picker-placeholder";
+  label.textContent = picker.settings.label;
+  const shown = picker.picked ? makeItemName(picker.picked) : label;
+  picker.trigger.replaceChildren(shown, makeIcon("updown"));
 }
 
 export function openPicker(picker, isOpen) {
   picker.holder.dataset.open = String(isOpen);
+
   picker.trigger.setAttribute("aria-expanded", String(isOpen));
   if (isOpen) {
     picker.search.focus();
@@ -89,22 +90,31 @@ function makeTrigger(picker) {
   return trigger;
 }
 
-export function makeSearchPicker(holder, settings) {
-  const picker = { holder: holder, groups: [], picked: null, settings: settings };
-  picker.trigger = makeTrigger(picker);
+function makePanel(picker, placeholder) {
   picker.search = document.createElement("input");
   picker.search.type = "search";
   picker.search.className = "picker-search";
-  picker.search.placeholder = settings.placeholder;
+  picker.search.placeholder = placeholder;
   picker.search.autocomplete = "off";
-  picker.search.setAttribute("aria-label", settings.placeholder);
+  picker.search.setAttribute("aria-label", placeholder);
   picker.list = document.createElement("div");
   picker.list.className = "picker-list";
   const panel = document.createElement("div");
   panel.className = "picker-panel";
   panel.append(picker.search, picker.list);
+  return panel;
+}
+
+export function makeSearchPicker(holder, settings) {
+  const picker = { holder: holder, groups: [], picked: null, settings: settings };
+  picker.trigger = makeTrigger(picker);
   holder.innerHTML = "";
-  holder.append(picker.trigger, panel);
+  holder.append(picker.trigger, makePanel(picker, settings.placeholder));
   picker.search.addEventListener("input", () => drawPicker(picker));
+  document.addEventListener("pointerdown", (event) => {
+    if (!holder.contains(event.target)) {
+      openPicker(picker, false);
+    }
+  });
   return picker;
 }

@@ -4,29 +4,47 @@
   justify-content: space-between;
   gap: 8px;
   inline-size: 100%;
-  padding: 10px 12px;
-  border: none;
-  background: transparent;
+  min-block-size: 48px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
   color: var(--text);
   font: inherit;
-  font-weight: 600;
   text-align: start;
   cursor: pointer;
 }
 
-.picker-trigger::after {
-  content: "⌄";
+.picker-trigger:hover {
+  border-color: var(--muted);
+}
+
+.picker-trigger .icon {
+  inline-size: 18px;
+  block-size: 18px;
+  color: var(--muted);
+}
+
+.picker-placeholder {
   color: var(--muted);
 }
 
 .picker-trigger:focus-visible {
   outline: 3px solid var(--blue);
-  outline-offset: -3px;
+  outline-offset: 2px;
 }
 
 .picker-panel {
   display: none;
-  border-block-start: 1px solid var(--line);
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: calc(100% + 6px);
+  z-index: 5;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--raised);
+  box-shadow: var(--shadow-block);
+  overflow: hidden;
 }
 
 .search-picker[data-open="true"] .picker-panel {
@@ -37,6 +55,7 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
+  min-inline-size: 0;
 }
 
 .provider-icon {

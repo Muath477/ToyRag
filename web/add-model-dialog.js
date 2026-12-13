@@ -1,4 +1,6 @@
 import { loadApiModels, sendJson } from "/static/api-models.js";
+import { makeIcon } from "/static/icon.js";
+import { explainCount, providerGroups } from "/static/provider-groups.js";
 import { makeSearchPicker, openPicker, setPickerGroups } from "/static/search-picker.js";
 
 const dialog = document.getElementById("add-model-dialog");
@@ -7,11 +9,11 @@ const keyInput = document.getElementById("add-key");
 const fetchButton = document.getElementById("fetch-models");
 const addButton = document.getElementById("add-confirm");
 const statusLine = document.getElementById("add-status");
-const choice = { provider: null, model: null };
+const choice = { provider: null, model: null, providers: [] };
 
 const providerPicker = makeSearchPicker(document.getElementById("provider-picker"), {
-  label: "اختر الشركة",
-  placeholder: "دوّر على الشركة",
+  label: "اختر المزود",
+  placeholder: "دوّر على المزود",
   onPick: pickProvider,
 });
 
@@ -21,20 +23,6 @@ const modelPicker = makeSearchPicker(document.getElementById("model-picker"), {
   allowCustom: true,
   onPick: pickModel,
 });
-
-function providerGroups(providers) {
-  const asItem = (provider) => ({
-    id: provider.id,
-    name: provider.label,
-    icon: provider.icon,
-    hint: provider.saved ? "المفتاح محفوظ" : "",
-    provider: provider,
-  });
-  return [
-    { title: "الأشهر", items: providers.filter((provider) => provider.popular).map(asItem) },
-    { title: "الباقي", items: providers.filter((provider) => !provider.popular).map(asItem) },
-  ];
-}
 
 function pickProvider(item) {
   choice.provider = item.provider;
@@ -57,20 +45,14 @@ function pickModel(item) {
   statusLine.textContent = `اخترت ${item.id}`;
 }
 
-function explainCount(count) {
-  if (count === 0) {
-    return "الشركة ما أعطت قائمة. اكتب اسم الموديل بنفسك.";
-  }
-  return `لقيت ${count} موديل. اختر واحد.`;
-}
-
 async function fetchModels() {
   statusLine.textContent = `أجيب موديلات ${choice.provider.label}...`;
   fetchButton.disabled = true;
   const body = { key: keyInput.value.trim() };
   const { answer, problem } = await sendJson(`/api/providers/${choice.provider.id}/catalog`, "POST", body);
   fetchButton.disabled = false;
-  const models = (answer || []).map((model) => ({ id: model.id, name: model.name, hint: model.name === model.id ? "" : model.id }));
+  const icon = choice.provider.icon;
+  const models = (answer || []).map((model) => ({ id: model.id, name: model.name, icon: icon, hint: model.name === model.id ? "" : model.id }));
   setPickerGroups(modelPicker, [{ title: "", items: models }], "ما لقيت موديل بهالاسم. اكتب اسمه كامل عشان تستخدمه.");
   statusLine.textContent = problem || explainCount(models.length);
   openPicker(modelPicker, true);
@@ -91,20 +73,30 @@ async function addModel(event) {
   await loadApiModels();
 }
 
+function showAllProviders() {
+  form.dataset.step = "provider";
+  addButton.disabled = true;
+  setPickerGroups(providerPicker, providerGroups(choice.providers, true), "ما لقيت مزود بهالاسم.");
+  openPicker(providerPicker, true);
+}
+
 async function openDialog() {
-  const providers = await loadApiModels();
+  choice.providers = await loadApiModels();
   choice.provider = null;
   choice.model = null;
   form.dataset.step = "provider";
   addButton.disabled = true;
   statusLine.textContent = "";
-  setPickerGroups(providerPicker, providerGroups(providers), "ما لقيت شركة بهالاسم.");
+  setPickerGroups(providerPicker, providerGroups(choice.providers, false), "ما لقيت مزود بهالاسم.");
+  setPickerGroups(modelPicker, [], "");
   dialog.showModal();
-  openPicker(providerPicker, true);
 }
 
 document.getElementById("add-model-button").addEventListener("click", openDialog);
 document.getElementById("add-cancel").addEventListener("click", () => dialog.close());
+document.getElementById("add-close").append(makeIcon("close"));
+document.getElementById("add-close").addEventListener("click", () => dialog.close());
+document.getElementById("show-all-providers").addEventListener("click", showAllProviders);
 fetchButton.addEventListener("click", fetchModels);
 keyInput.addEventListener("change", () => {
   if (choice.provider && keyInput.value.trim() !== "") {
