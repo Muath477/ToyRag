@@ -1,22 +1,57 @@
-$ErrorActionPreference = "Stop"
+﻿$ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
 
-foreach ($tool in "python", "goose", "ollama") {
-    if (-not (Get-Command $tool -ErrorAction SilentlyContinue)) {
-        Write-Host "Install $tool first. See the README, section Run on Windows."
-        exit 1
+$appUrl = "http://localhost:8000"
+$ollamaUrl = "http://localhost:11434"
+$modelName = "qwen3.5:4b"
+
+function Stop-WithMessage($arabicText, $englishText) {
+    Write-Host $arabicText -ForegroundColor Red
+    Write-Host $englishText -ForegroundColor Red
+    exit 1
+}
+
+function Wait-ForUrl($url) {
+    for ($try = 1; $try -le 60; $try++) {
+        try {
+            Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 3 | Out-Null
+            return
+        } catch {
+            Start-Sleep -Seconds 2
+        }
+    }
+    Stop-WithMessage "ما اشتغل $url بعد دقيقتين. شغّل: docker compose logs" "$url did not start after 2 minutes. Run: docker compose logs"
+}
+
+if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
+    Stop-WithMessage "Docker Desktop غير مثبت. ثبّته ثم شغّل السكربت مرة ثانية." "Docker Desktop is not installed. Install it, then run this script again."
+}
+
+cmd /c "docker info >nul 2>&1"
+if ($LASTEXITCODE -ne 0) {
+    Stop-WithMessage "Docker Desktop مثبت لكنه مو شغال. افتحه وانتظر حتى يجهز ثم أعد المحاولة." "Docker Desktop is installed but not running. Open it, wait until it is ready, then try again."
+}
+
+docker compose up -d --build
+if ($LASTEXITCODE -ne 0) {
+    Stop-WithMessage "فشل تشغيل الحاويات." "docker compose up failed."
+}
+
+Wait-ForUrl $ollamaUrl
+Wait-ForUrl $appUrl
+
+$modelList = docker compose exec -T ollama ollama list
+if ($LASTEXITCODE -ne 0) {
+    Stop-WithMessage "ما قدرت أقرأ قائمة النماذج من Ollama." "Could not read the model list from Ollama."
+}
+
+if (-not ($modelList -match [regex]::Escape($modelName))) {
+    Write-Host "Downloading $modelName ..."
+    docker compose exec -T ollama ollama pull $modelName
+    if ($LASTEXITCODE -ne 0) {
+        Stop-WithMessage "فشل تحميل النموذج $modelName." "Downloading $modelName failed."
     }
 }
 
-if (-not (Test-Path ".venv")) {
-    python -m venv .venv
-}
-
-& .\.venv\Scripts\python.exe -m pip install --quiet -r requirements.txt
-
-if (-not $env:OLLAMA_HOST) { $env:OLLAMA_HOST = "http://localhost:11434" }
-if (-not $env:TOYRAG_WORK_FOLDER) { $env:TOYRAG_WORK_FOLDER = Join-Path $PSScriptRoot "workspace" }
-New-Item -ItemType Directory -Force -Path $env:TOYRAG_WORK_FOLDER | Out-Null
-
-Write-Host "Toyrag is on http://localhost:8000"
-& .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+Write-Host "Toyrag is on $appUrl" -ForegroundColor Green
+Start-Process $appUrl

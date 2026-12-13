@@ -1,6 +1,7 @@
 services:
   toyrag:
     build: .
+    restart: unless-stopped
     ports:
       - "127.0.0.1:8000:8000"
     env_file:
@@ -15,7 +16,8 @@ services:
       - ollama
 
   ollama:
-    image: ollama/ollama
+    image: ollama/ollama:0.40.22
+    restart: unless-stopped
     ports:
       - "127.0.0.1:11434:11434"
     volumes:
