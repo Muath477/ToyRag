@@ -1,0 +1,60 @@
+.plugin-footer {
+  margin-block-start: auto;
+  position: sticky;
+  inset-block-end: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 4px;
+  border-block-start: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.more-holder {
+  position: relative;
+}
+
+.more-menu {
+  position: absolute;
+  inset-block-end: calc(100% + 6px);
+  inset-inline-start: 0;
+  min-inline-size: 200px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--raised);
+  box-shadow: var(--shadow-block);
+}
+
+.more-menu button {
+  inline-size: 100%;
+  padding: 8px 10px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.danger-item {
+  color: var(--danger);
+}
+
+.danger-item:hover {
+  background: var(--surface);
+}
+
+.try-button {
+  margin-inline-start: auto;
+  padding: 9px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  color: var(--text);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.try-button:hover {
+  background: var(--raised);
+}

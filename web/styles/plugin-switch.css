@@ -1,0 +1,77 @@
+.view-switch {
+  display: inline-flex;
+  flex: none;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.view-switch button {
+  display: grid;
+  place-items: center;
+  inline-size: 30px;
+  block-size: 28px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.view-switch button[aria-pressed=true] {
+  background: var(--raised);
+  color: var(--text);
+}
+
+.view-switch button:focus-visible,
+.switch:focus-visible,
+.more-menu button:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.switch-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.switch {
+  position: relative;
+  inline-size: 44px;
+  block-size: 26px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--line);
+  cursor: pointer;
+}
+
+.switch::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-start: 3px;
+  inline-size: 20px;
+  block-size: 20px;
+  border-radius: 50%;
+  background: var(--on-primary);
+  transition: transform 160ms ease;
+}
+
+.switch[aria-checked=true] {
+  background: var(--primary);
+}
+
+.switch[aria-checked=true]::after {
+  transform: translateX(-18px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switch::after {
+    transition: none;
+  }
+}

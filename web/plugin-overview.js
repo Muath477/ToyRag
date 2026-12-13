@@ -1,34 +1,41 @@
-function makeFact(label, value) {
-  const row = document.createElement("li");
-  const name = document.createElement("span");
-  name.textContent = label;
-  const number = document.createElement("strong");
-  number.textContent = value;
-  row.append(name, number);
-  return row;
+import { makeIcon } from "/static/icon.js";
+
+function makeHeading(text) {
+  const heading = document.createElement("h3");
+  heading.textContent = text;
+  return heading;
 }
 
-function makeServerName(name) {
-  const server = document.createElement("p");
-  server.className = "mcp-name";
-  server.dir = "ltr";
-  server.textContent = name;
-  return server;
+function makeKeywordChips(keywords) {
+  const chips = document.createElement("ul");
+  chips.className = "keyword-chips";
+  for (const keyword of keywords) {
+    const chip = document.createElement("li");
+    chip.dir = "auto";
+    chip.textContent = keyword;
+    chips.append(chip);
+  }
+  return chips;
+}
+
+function makeServerRow(name) {
+  const row = document.createElement("li");
+  const label = document.createElement("span");
+  label.dir = "ltr";
+  label.textContent = name;
+  row.append(makeIcon("server"), label);
+  return row;
 }
 
 function makeSideBox(part) {
   const box = document.createElement("aside");
   box.className = "overview-side";
-  const title = document.createElement("h3");
-  title.textContent = "وش فيه";
-  const facts = document.createElement("ul");
-  facts.append(
-    makeFact("سكلز", part.skills.length),
-    makeFact("أوامر", part.commands.length),
-    makeFact("وكلاء", part.agents.length),
-    makeFact("سيرفرات MCP", part.mcp.length),
-  );
-  box.append(title, facts, ...part.mcp.map(makeServerName));
+  const list = document.createElement("ul");
+  list.append(...part.mcp.map(makeServerRow));
+  const empty = document.createElement("p");
+  empty.className = "quiet-text";
+  empty.textContent = "هذا البلوقن ما فيه سيرفرات MCP.";
+  box.append(makeHeading("الموصلات والأدوات"), part.mcp.length ? list : empty);
   return box;
 }
 
@@ -36,12 +43,14 @@ export function makeOverview(part) {
   const layout = document.createElement("div");
   layout.className = "overview-layout";
   const main = document.createElement("div");
-  const title = document.createElement("h3");
-  title.textContent = "الوصف";
+  main.className = "overview-main";
   const text = document.createElement("p");
   text.dir = "auto";
   text.textContent = part.description || "البلوقن ما كتب وصف لنفسه.";
-  main.append(title, text);
+  main.append(makeHeading("الوصف"), text);
+  if (part.keywords.length) {
+    main.append(makeHeading("التصنيفات"), makeKeywordChips(part.keywords));
+  }
   layout.append(main, makeSideBox(part));
   return [layout];
 }

@@ -1,30 +1,50 @@
 import "/static/sidebar.js";
+import { makePluginTile } from "/static/plugin-head.js";
 import { showPluginDetail } from "/static/plugin-details.js";
 
 const pluginFileInput = document.getElementById("plugin-file-input");
 const uploadStatus = document.getElementById("upload-status");
+const listView = document.getElementById("plugin-list-view");
 const pluginList = document.getElementById("plugin-list");
 const noPlugins = document.getElementById("no-plugins");
+const pluginDetail = document.getElementById("plugin-detail");
 
-function choosePlugin(button, pluginName) {
-  for (const other of pluginList.querySelectorAll("button")) {
-    other.removeAttribute("aria-current");
-  }
-  button.setAttribute("aria-current", "true");
-  showPluginDetail(pluginName, loadPlugins);
+function showList() {
+  pluginDetail.hidden = true;
+  pluginDetail.replaceChildren();
+  listView.hidden = false;
+  loadPlugins();
 }
 
-function makePluginItem(plugin) {
-  const item = document.createElement("li");
-  const button = document.createElement("button");
-  button.type = "button";
+function openPlugin(pluginName) {
+  listView.hidden = true;
+  pluginDetail.hidden = false;
+  showPluginDetail(pluginName, { onBack: showList, afterDelete: showList });
+}
+
+function makeCardText(plugin) {
+  const text = document.createElement("span");
+  text.className = "card-text";
   const name = document.createElement("strong");
   name.dir = "ltr";
   name.textContent = plugin.name;
   const description = document.createElement("span");
-  description.textContent = plugin.description;
-  button.append(name, description);
-  button.addEventListener("click", () => choosePlugin(button, plugin.name));
+  description.dir = "auto";
+  description.textContent = plugin.description || "بدون وصف";
+  text.append(name, description);
+  return text;
+}
+
+function makePluginCard(plugin) {
+  const item = document.createElement("li");
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "plugin-card";
+  const state = document.createElement("span");
+  state.className = plugin.turnedOn ? "card-state on" : "card-state";
+  state.textContent = plugin.turnedOn ? "شغّال" : "مطفي";
+  button.append(makePluginTile("small"), makeCardText(plugin), state);
+  button.addEventListener("click", () => openPlugin(plugin.name));
   item.append(button);
   return item;
 }
@@ -32,9 +52,8 @@ function makePluginItem(plugin) {
 async function loadPlugins() {
   const response = await fetch("/api/plugins");
   const plugins = response.ok ? await response.json() : [];
-  pluginList.innerHTML = "";
+  pluginList.replaceChildren(...plugins.map(makePluginCard));
   noPlugins.hidden = plugins.length > 0;
-  pluginList.append(...plugins.map(makePluginItem));
 }
 
 async function uploadPlugin() {
@@ -49,7 +68,7 @@ async function uploadPlugin() {
   const answer = await response.json().catch(() => ({ detail: "Toyrag ما رد. تأكد إنه شغال وجرّب مرة ثانية." }));
   if (response.ok) {
     uploadStatus.textContent = `انرفع ${answer.name}.`;
-    await loadPlugins();
+    showList();
   } else {
     uploadStatus.textContent = `ما انرفع: ${answer.detail}`;
   }

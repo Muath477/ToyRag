@@ -1,5 +1,6 @@
 .tab-bar {
   display: flex;
+  justify-content: safe center;
   gap: 4px;
   overflow-x: auto;
   border-block-end: 1px solid var(--line);
@@ -30,88 +31,87 @@
   color: var(--text);
 }
 
+.tab-bar button:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
+}
+
 .tab-count {
-  padding: 0 6px;
-  border-radius: var(--radius-pill);
-  background: var(--raised);
-  font-size: 12px;
+  color: var(--muted);
+  font-size: 13px;
 }
 
 .tab-panel {
-  padding-block-start: 16px;
-}
-
-.part-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.part-tabs button {
-  padding: 4px 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  font-family: var(--font-mono);
-  font-size: 13px;
-  cursor: pointer;
-}
-
-.part-tabs button[aria-pressed=true] {
-  background: var(--raised);
-  border-color: var(--muted);
+  padding-block: 20px;
 }
 
 .overview-layout {
   display: grid;
-  grid-template-columns: 1fr minmax(200px, 260px);
-  gap: 24px;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 280px);
+  gap: 32px;
   align-items: start;
 }
 
 .overview-layout h3 {
-  margin: 0 0 8px;
+  margin: 0 0 10px;
   font-size: 15px;
 }
 
-.overview-layout p {
+.overview-main p {
+  margin: 0 0 24px;
+  line-height: 1.8;
+}
+
+.keyword-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   margin: 0;
-  line-height: 1.7;
+  padding: 0;
+  list-style: none;
+}
+
+.keyword-chips li {
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  font-size: 13px;
 }
 
 .overview-side {
-  padding: 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  padding-inline-start: 24px;
+  border-inline-start: 1px solid var(--line);
 }
 
 .overview-side ul {
-  margin: 0 0 8px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .overview-side li {
   display: flex;
-  justify-content: space-between;
-  padding-block: 4px;
+  align-items: center;
+  gap: 8px;
+  padding-block: 6px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.overview-side .icon {
+  flex: none;
   color: var(--muted);
 }
 
-.overview-side strong {
-  color: var(--text);
-}
-
-.mcp-name {
-  margin: 4px 0 0;
-  font-family: var(--font-mono);
-  font-size: 13px;
-}
-
-@media (max-width: 860px) {
+@media (max-width: 760px) {
   .overview-layout {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .overview-side {
+    padding: 16px 0 0;
+    border-inline-start: none;
+    border-block-start: 1px solid var(--line);
   }
 }

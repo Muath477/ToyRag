@@ -1,0 +1,97 @@
+.plugin-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  inline-size: 100%;
+  max-inline-size: 960px;
+  min-block-size: calc(100dvh - 72px);
+  margin-inline: auto;
+}
+
+.plugin-detail > *,
+.part-view > *,
+.tab-holder {
+  min-inline-size: 0;
+}
+
+.back-button {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.back-button:hover {
+  background: var(--raised);
+  color: var(--text);
+}
+
+.back-button:focus-visible,
+.part-tabs button:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.plugin-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.plugin-hero h2 {
+  margin: 6px 0 0;
+  font-size: 28px;
+  overflow-wrap: anywhere;
+}
+
+.plugin-meta {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.part-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.part-tabs button {
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.part-tabs button[aria-pressed=true] {
+  background: var(--raised);
+  border-color: var(--muted);
+}
+
+.part-view {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+@media (max-width: 760px) {
+  .files-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

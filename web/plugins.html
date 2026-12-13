@@ -10,10 +10,16 @@
   <script src="/static/theme.js"></script>
   <link rel="stylesheet" href="/static/styles/shell.css">
   <link rel="stylesheet" href="/static/styles/sidebar.css">
+  <link rel="stylesheet" href="/static/styles/sidebar-user.css">
   <link rel="stylesheet" href="/static/styles/page.css">
   <link rel="stylesheet" href="/static/styles/plugins.css">
   <link rel="stylesheet" href="/static/styles/plugin-tabs.css">
   <link rel="stylesheet" href="/static/styles/plugin-files.css">
+  <link rel="stylesheet" href="/static/styles/plugin-detail.css">
+  <link rel="stylesheet" href="/static/styles/plugin-items.css">
+  <link rel="stylesheet" href="/static/styles/plugin-footer.css">
+  <link rel="stylesheet" href="/static/styles/plugin-switch.css">
+  <link rel="stylesheet" href="/static/styles/markdown.css">
   <script type="module" src="/static/plugins.js"></script>
 </head>
 <body data-page="plugins">
@@ -27,31 +33,19 @@
           <p>ارفع بلوقن Claude بصيغة zip. سكلزه تطلع في قائمة <code dir="ltr">/</code> ووكلاؤه في قائمة <code dir="ltr">@</code>.</p>
         </div>
         <label class="block-button">
-
           ارفع بلوقن
           <input id="plugin-file-input" class="visually-hidden" type="file" accept=".zip,application/zip">
         </label>
       </header>
       <p id="upload-status" class="quiet-text" role="status"></p>
 
-      <div class="plugins-layout">
-        <section aria-label="البلوقنات المرفوعة">
-          <ul id="plugin-list" class="plugin-list"></ul>
-          <p id="no-plugins" class="quiet-text" hidden>ما فيه بلوقنات للحين. ارفع أول واحد.</p>
-        </section>
-        <section id="plugin-detail" class="plugin-detail panel" aria-live="polite">
-          <p class="quiet-text">اختر بلوقن عشان تشوف وش فيه.</p>
-        </section>
-      </div>
+      <section id="plugin-list-view" aria-label="البلوقنات المرفوعة">
+        <ul id="plugin-list" class="plugin-grid"></ul>
+        <p id="no-plugins" class="quiet-text" hidden>ما فيه بلوقنات للحين. ارفع أول واحد.</p>
+      </section>
+      <section id="plugin-detail" class="plugin-detail" aria-live="polite" hidden></section>
     </div>
   </main>
 
-  <dialog id="file-dialog" class="file-dialog" aria-labelledby="file-title">
-    <div class="file-dialog-head">
-      <h2 id="file-title" dir="ltr"></h2>
-      <button id="close-file" class="quiet-button" type="button">سكّر</button>
-    </div>
-    <pre id="file-content" class="file-content" dir="auto"></pre>
-  </dialog>
 </body>
 </html>
