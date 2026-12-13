@@ -1,13 +1,24 @@
 import { getMessageList } from "/static/message-view.js";
 
+const OPTION_LABELS = {
+  allow_once: "اسمح هالمرة",
+  allow_always: "اسمح دايماً",
+  reject_once: "ارفض",
+  reject_always: "ارفض دايماً",
+};
+
+function optionLabel(option) {
+  return OPTION_LABELS[option.kind] || option.name;
+}
+
 function addOptionButton(card, option, onAnswer) {
   const button = document.createElement("button");
   button.type = "button";
   button.className = option.kind.startsWith("allow") ? "allow-button" : "reject-button";
-  button.textContent = option.name;
+  button.textContent = optionLabel(option);
   button.addEventListener("click", () => {
     card.querySelector(".permission-options").remove();
-    card.querySelector(".permission-result").textContent = `اخترت: ${option.name}`;
+    card.querySelector(".permission-result").textContent = `اخترت: ${optionLabel(option)}`;
     onAnswer(card.dataset.requestId, option.id);
   });
   card.querySelector(".permission-options").append(button);

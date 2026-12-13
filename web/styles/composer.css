@@ -26,8 +26,13 @@
   font: inherit;
 }
 
-.composer-box textarea:focus {
-  outline: none;
+.composer-box:focus-within {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.composer-box textarea:focus-visible {
+  outline: 2px solid transparent;
 }
 
 .composer-actions {
