@@ -1,4 +1,5 @@
 from app import settings
+from app.agent_library import add_agent_to_prompt, load_agent
 from app.skill_library import add_skill_to_prompt, load_skill_instructions
 
 HISTORY_CHARACTER_LIMIT = 12000
@@ -15,6 +16,15 @@ def add_skill(user_text, skill_name):
     return add_skill_to_prompt(skill_name, instructions, user_text)
 
 
+def add_agent(prompt_text, agent_name):
+    if not agent_name:
+        return prompt_text
+    agent = load_agent(settings.AGENTS_FOLDER, settings.PLUGINS_FOLDER, agent_name)
+    if agent is None:
+        return prompt_text
+    return add_agent_to_prompt(agent, prompt_text)
+
+
 def write_earlier_messages(earlier_messages):
     lines = []
     for message in earlier_messages:
@@ -24,8 +34,8 @@ def write_earlier_messages(earlier_messages):
     return transcript[-HISTORY_CHARACTER_LIMIT:]
 
 
-def build_prompt(user_text, skill_name, earlier_messages):
-    prompt_text = add_skill(user_text, skill_name)
+def build_prompt(user_text, skill_name, agent_name, earlier_messages):
+    prompt_text = add_agent(add_skill(user_text, skill_name), agent_name)
     if not earlier_messages:
         return prompt_text
     transcript = write_earlier_messages(earlier_messages)

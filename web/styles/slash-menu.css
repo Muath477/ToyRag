@@ -38,6 +38,12 @@
   font-weight: 700;
 }
 
+.agent-category {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
 .skill-description,
 .model-note {
   color: var(--muted);

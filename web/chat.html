@@ -33,13 +33,15 @@
     <section id="message-list" class="message-list" aria-live="polite">
       <div id="empty-state" class="empty-state">
         <h1>وش نبني اليوم؟</h1>
-        <p>اكتب رسالتك، أو اكتب <code dir="ltr">/</code> عشان تختار سكل.</p>
+        <p>اكتب رسالتك، أو اكتب <code dir="ltr">/</code> عشان تختار سكل، أو <code dir="ltr">@</code> عشان تختار وكيل.</p>
       </div>
     </section>
 
     <form id="composer" class="composer">
       <ul id="slash-menu" class="slash-menu" hidden></ul>
+      <ul id="agent-menu" class="slash-menu" hidden></ul>
       <div class="composer-box">
+        <button id="agent-chip" class="skill-chip agent-chip" type="button" hidden aria-label="شيل الوكيل"></button>
         <button id="skill-chip" class="skill-chip" type="button" hidden aria-label="شيل السكل"></button>
         <label class="visually-hidden" for="message-input">رسالتك</label>
         <textarea id="message-input" rows="1" placeholder="اكتب رسالتك..."></textarea>

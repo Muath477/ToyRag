@@ -77,16 +77,22 @@ class ChatConnection:
     async def answer(self, message, model):
         user_text = str(message.get("text", ""))
         skill_name = str(message.get("skill") or "")
+        agent_name = str(message.get("agent") or "")
         chat_id = await self.find_chat(message, user_text)
         earlier_messages = load_messages(settings.HISTORY_FILE, chat_id)
         if not await self.open_goose(model, chat_id):
             earlier_messages = []
-        prompt_text = build_prompt(user_text, skill_name, earlier_messages)
+        prompt_text = build_prompt(user_text, skill_name, agent_name, earlier_messages)
         self.reply_parts = []
         await self.chat.ask(prompt_text, self)
-        shown_text = f"/{skill_name} {user_text}" if skill_name else user_text
+        shown_text = write_shown_text(user_text, skill_name, agent_name)
         save_exchange(chat_id, shown_text, "".join(self.reply_parts))
         await self.send({"type": "done"})
+
+
+def write_shown_text(user_text, skill_name, agent_name):
+    shown_text = f"/{skill_name} {user_text}" if skill_name else user_text
+    return f"@{agent_name} {shown_text}" if agent_name else shown_text
 
 
 def save_exchange(chat_id, user_text, reply_text):

@@ -2,6 +2,9 @@ import { loadModelMenu, getChosenModelId } from "/static/model-menu.js";
 import {
   loadSlashMenu, updateSlashMenu, pickFirstSkill, getChosenSkill, clearChosenSkill,
 } from "/static/slash-menu.js";
+import {
+  loadAgentMenu, updateAgentMenu, pickFirstAgent, getChosenAgent,
+} from "/static/agent-menu.js";
 import { addBubble, showToolUpdate, showSavedMessages } from "/static/message-view.js";
 import { startReply, addToReply, dropEmptyReply } from "/static/reply-bubble.js";
 import { showReplyError, endReply } from "/static/reply-bubble.js";
@@ -63,16 +66,22 @@ function reconnectAfterDrop() {
   setTimeout(openChatSocket, RECONNECT_DELAY);
 }
 
+function writeShownText(text, skillName, agentName) {
+  const shownText = skillName ? `/${skillName} ${text}` : text;
+  return agentName ? `@${agentName} ${shownText}` : shownText;
+}
+
 function sendMessage() {
   const text = messageInput.value.trim();
   if (!text || sendButton.disabled || chatSocket.readyState !== WebSocket.OPEN) {
     return;
   }
   const skillName = getChosenSkill();
-  addBubble("user", skillName ? `/${skillName} ${text}` : text);
+  const agentName = getChosenAgent();
+  addBubble("user", writeShownText(text, skillName, agentName));
   startReply();
   sendButton.disabled = true;
-  const message = { type: "message", text: text, modelId: getChosenModelId() };
+  const message = { type: "message", text: text, modelId: getChosenModelId(), agent: agentName };
   chatSocket.send(JSON.stringify({ ...message, skill: skillName, chatId: openChatId }));
   messageInput.value = "";
   clearChosenSkill();
@@ -87,13 +96,16 @@ function showChat(chatId, savedMessages) {
   loadChatList(openChatId);
 }
 
-messageInput.addEventListener("input", updateSlashMenu);
+messageInput.addEventListener("input", () => {
+  updateSlashMenu();
+  updateAgentMenu();
+});
 messageInput.addEventListener("keydown", (event) => {
   if (event.key !== "Enter" || event.shiftKey || event.isComposing) {
     return;
   }
   event.preventDefault();
-  if (!pickFirstSkill()) {
+  if (!pickFirstSkill() && !pickFirstAgent()) {
     sendMessage();
   }
 });
@@ -107,4 +119,5 @@ setChatOpener(showChat);
 openChatSocket();
 loadModelMenu();
 loadSlashMenu();
+loadAgentMenu();
 loadChatList(null);

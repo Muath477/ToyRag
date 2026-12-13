@@ -5,6 +5,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from app import settings
+from app.agent_library import list_agents
 from app.chat_history import delete_chat, list_chats, load_messages
 from app.chat_socket import run_chat_socket
 from app.mcp_routes import mcp_router
@@ -56,6 +57,11 @@ async def get_models():
 @app.get("/api/skills")
 def get_skills():
     return list_skills(settings.SKILLS_FOLDER, settings.PLUGINS_FOLDER)
+
+
+@app.get("/api/agents")
+def get_agents():
+    return list_agents(settings.AGENTS_FOLDER, settings.PLUGINS_FOLDER)
 
 
 @app.get("/api/plugins")

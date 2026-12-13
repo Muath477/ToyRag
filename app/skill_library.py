@@ -1,24 +1,18 @@
 import os
 
-import yaml
+from app.front_matter import split_front_matter
 
 
 def read_skill_file(skill_file_path):
     with open(skill_file_path, encoding="utf-8", errors="replace") as skill_file:
-        text = skill_file.read()
-    parts = text.split("---", 2)
-    if not text.startswith("---") or len(parts) < 3:
+        front_matter = split_front_matter(skill_file.read())
+    if front_matter is None:
         return None
-    try:
-        details = yaml.safe_load(parts[1]) or {}
-    except yaml.YAMLError:
-        return None
-    if not isinstance(details, dict):
-        return None
+    details, instructions = front_matter
     return {
         "name": str(details.get("name", "")),
         "description": str(details.get("description", "")),
-        "instructions": parts[2].strip(),
+        "instructions": instructions,
     }
 
 

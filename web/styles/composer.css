@@ -80,3 +80,8 @@
   font-family: var(--font-mono);
   cursor: pointer;
 }
+
+.agent-chip {
+  background: var(--blue);
+  color: var(--on-blue);
+}
