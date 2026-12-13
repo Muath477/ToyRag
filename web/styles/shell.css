@@ -11,6 +11,11 @@ body {
   color: var(--text);
   font-family: var(--font-read);
   line-height: 1.7;
+  caret-color: transparent;
+}
+
+input, textarea {
+  caret-color: var(--text);
 }
 
 ::selection {
