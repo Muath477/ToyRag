@@ -59,7 +59,8 @@ body {
 }
 
 .block-button:focus-visible,
-.side-links a:focus-visible {
+.side-links a:focus-visible,
+.theme-button:focus-visible {
   outline: 3px solid var(--blue);
   outline-offset: 2px;
 }
@@ -70,11 +71,20 @@ body {
   gap: 4px;
 }
 
-.side-links a {
+.side-links a,
+.theme-button {
   padding: 8px 12px;
   border-radius: var(--radius-sm);
   color: var(--text);
   text-decoration: none;
+}
+
+.theme-button {
+  margin-block-start: auto;
+  border: 1px solid var(--line);
+  background: none;
+  font: inherit;
+  cursor: pointer;
 }
 
 .side-links a[aria-current="page"] {
