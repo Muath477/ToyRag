@@ -7,6 +7,7 @@ from app.chat_connection import ChatConnection, read_client_message, receive_cli
 from app.error_text import explain_problem
 from app.goose_chat import GooseError
 from app.model_choices import find_model, list_chat_models
+from app.whatsapp_store import remember_chat_model
 
 CHAT_PROBLEMS = (
     GooseError, OSError, ValueError, KeyError, TypeError,
@@ -41,6 +42,7 @@ async def answer_chat_message(connection, message):
     if model is None:
         await connection.send({"type": "error", "text": "النموذج المختار غير موجود."})
         return
+    remember_chat_model(model["id"])
     try:
         await connection.answer(message, model)
     except CHAT_PROBLEMS as problem:

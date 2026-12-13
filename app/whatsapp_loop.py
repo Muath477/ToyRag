@@ -13,10 +13,11 @@ from app.whatsapp_store import load_whatsapp_settings
 loop_state = {"last_check": "", "problem": ""}
 
 
-async def find_chosen_model(model_id):
+async def find_chosen_model(whatsapp_settings):
+    model_id = whatsapp_settings["model"] or whatsapp_settings["chat_model"]
     model = find_model(await list_chat_models(), model_id)
     if model is None:
-        raise McpClientError("اختر موديل للرد من صفحة الواتساب")
+        raise McpClientError("اختر موديل يرد على الواتساب")
     return model
 
 
@@ -27,7 +28,7 @@ async def check_once():
     await open_whatsapp()
     if not is_reply_time(whatsapp_settings, local_now(int(whatsapp_settings["utc_offset_minutes"]))):
         return
-    model = await find_chosen_model(whatsapp_settings["model"])
+    model = await find_chosen_model(whatsapp_settings)
     await reply_to_new_messages(whatsapp_settings, model)
 
 

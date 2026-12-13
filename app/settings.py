@@ -47,3 +47,4 @@ GOOGLE_REDIRECT_URI = read_setting("GOOGLE_REDIRECT_URI", "http://localhost:8000
 WHATSAPP_FOLDER = os.path.join(DATA_FOLDER, "whatsapp")
 WHATSAPP_SERVER_FOLDER = read_setting("TOYRAG_WHATSAPP_SERVER", "/opt/whatsapp-mcp")
 WHATSAPP_CHECK_SECONDS = int(read_setting("TOYRAG_WHATSAPP_CHECK_SECONDS", "60"))
+TOYRAG_ADDRESS = read_setting("TOYRAG_ADDRESS", "http://127.0.0.1:8000")

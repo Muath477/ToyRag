@@ -3,6 +3,7 @@ from pydantic import BaseModel
 
 from app import settings
 from app.mcp_servers import McpServerError, add_mcp_command, add_mcp_server, read_mcp_servers, remove_mcp_server
+from app.whatsapp_mcp import whatsapp_mcp_address
 
 mcp_router = APIRouter()
 
@@ -40,3 +41,11 @@ def add_browser_server():
 def delete_mcp_server(server_name: str):
     remove_mcp_server(settings.MCP_SERVERS_FILE, server_name)
     return {"deleted": server_name}
+
+
+@mcp_router.post("/api/mcp-servers/whatsapp")
+def add_whatsapp_server():
+    try:
+        return add_mcp_server(settings.MCP_SERVERS_FILE, "whatsapp", whatsapp_mcp_address())
+    except McpServerError as problem:
+        raise HTTPException(status_code=400, detail=str(problem))

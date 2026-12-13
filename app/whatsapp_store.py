@@ -1,5 +1,6 @@
 import json
 import os
+import secrets
 import threading
 
 from app import settings
@@ -9,6 +10,7 @@ store_lock = threading.Lock()
 DEFAULT_SETTINGS = {
     "enabled": False,
     "model": "",
+    "chat_model": "",
     "start_hour": 22,
     "end_hour": 7,
     "utc_offset_minutes": 180,
@@ -80,3 +82,17 @@ def save_answered_time(chat_id, message_time):
         answered = load_answered_times()
         answered[chat_id] = message_time
         write_json_file("answered.json", answered)
+
+
+def remember_chat_model(model_id):
+    if load_whatsapp_settings()["chat_model"] != model_id:
+        save_whatsapp_settings({"chat_model": model_id})
+
+
+def load_mcp_token():
+    with store_lock:
+        token = read_json_file("mcp_token.json", "")
+        if not isinstance(token, str) or len(token) < 20:
+            token = secrets.token_urlsafe(24)
+            write_json_file("mcp_token.json", token)
+    return token
