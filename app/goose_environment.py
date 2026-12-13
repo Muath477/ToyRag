@@ -16,10 +16,15 @@ def make_goose_environment(model):
     goose_environment["GOOSE_MODEL"] = model["model"]
     goose_environment["GOOSE_MODE"] = settings.GOOSE_MODE
     goose_environment["GOOSE_DISABLE_KEYRING"] = "1"
+    goose_environment["GOOSE_DISABLE_SESSION_NAMING"] = "true"
+    goose_environment["GOOSE_TELEMETRY_OFF"] = "true"
+    if os.path.isfile(settings.GOOSE_CONFIG_FILE):
+        goose_environment["GOOSE_ADDITIONAL_CONFIG_FILES"] = settings.GOOSE_CONFIG_FILE
     goose_environment.update(read_provider_key(settings.API_KEYS_FILE, model["provider"]))
     if model["provider"] == "ollama":
         goose_environment["GOOSE_INPUT_LIMIT"] = settings.OLLAMA_CONTEXT
         goose_environment["GOOSE_CONTEXT_LIMIT"] = settings.OLLAMA_CONTEXT
+        goose_environment["GOOSE_THINKING_EFFORT"] = settings.LOCAL_THINKING
     return goose_environment
 
 

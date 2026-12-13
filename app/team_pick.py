@@ -5,6 +5,7 @@ from app import settings
 from app.agent_library import list_agents
 from app.goose_chat import start_goose_chat
 
+SHORTLIST_SIZE = 30
 TEAM_COMMAND = re.compile(r"^@teams?\s+agents\s*=\s*(\d+)(?:\s+|$)", re.IGNORECASE)
 
 
@@ -37,8 +38,16 @@ def read_team_size(digits):
     return max(team_size, 1)
 
 
+def write_agent_line(card, user_text, shortlist_names):
+    if card["name"] in shortlist_names and count_shared_words(card, user_text):
+        return f"{card['name']}: {card['description']}"
+    return card["name"]
+
+
 def build_pick_prompt(user_text, agent_cards, team_size):
-    agent_lines = "\n".join(f"{card['name']}: {card['description']}" for card in agent_cards)
+    ranked_cards = rank_by_shared_words(agent_cards, user_text)
+    shortlist_names = {card["name"] for card in ranked_cards[:max(SHORTLIST_SIZE, team_size * 2)]}
+    agent_lines = "\n".join(write_agent_line(card, user_text, shortlist_names) for card in ranked_cards)
     return (
         f"Pick the {team_size} agents from the list that fit this request best. "
         "Reply with their names only, one per line. Do not call any tool.\n\n"
@@ -61,9 +70,12 @@ def count_shared_words(card, user_text):
     return len(request_words & set(re.findall(r"\w+", card_text)))
 
 
+def rank_by_shared_words(agent_cards, user_text):
+    return sorted(agent_cards, key=lambda card: -count_shared_words(card, user_text))
+
+
 def fill_by_shared_words(picked_names, agent_cards, user_text, team_size):
-    ranked_cards = sorted(agent_cards, key=lambda card: -count_shared_words(card, user_text))
-    for card in ranked_cards:
+    for card in rank_by_shared_words(agent_cards, user_text):
         if len(picked_names) >= team_size:
             break
         if card["name"] not in picked_names:

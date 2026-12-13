@@ -20,6 +20,7 @@ services:
     restart: unless-stopped
     environment:
       OLLAMA_CONTEXT_LENGTH: ${TOYRAG_OLLAMA_CONTEXT:-16384}
+      OLLAMA_KEEP_ALIVE: ${TOYRAG_OLLAMA_KEEP_ALIVE:-1h}
     ports:
       - "127.0.0.1:11434:11434"
     volumes:

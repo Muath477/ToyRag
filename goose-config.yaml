@@ -1,0 +1,32 @@
+extensions:
+  developer:
+    type: builtin
+    name: developer
+    enabled: true
+    bundled: true
+    timeout: 300
+  analyze:
+    type: platform
+    name: analyze
+    enabled: false
+    bundled: true
+  apps:
+    type: platform
+    name: apps
+    enabled: false
+    bundled: true
+  extensionmanager:
+    type: platform
+    name: extensionmanager
+    enabled: false
+    bundled: true
+  summon:
+    type: platform
+    name: summon
+    enabled: false
+    bundled: true
+  skills:
+    type: platform
+    name: skills
+    enabled: false
+    bundled: true
