@@ -1,0 +1,31 @@
+{
+  "tools": [
+    {"type": "function", "function": {"name": "read_file", "description": "Read a text file", "parameters": {"type": "object", "properties": {"path": {"type": "string", "description": "File path"}}, "required": ["path"]}}},
+    {"type": "function", "function": {"name": "write_file", "description": "Write text to a file", "parameters": {"type": "object", "properties": {"path": {"type": "string", "description": "File path"}, "content": {"type": "string", "description": "Text to write"}}, "required": ["path", "content"]}}},
+    {"type": "function", "function": {"name": "run_command", "description": "Run a shell command", "parameters": {"type": "object", "properties": {"command": {"type": "string", "description": "The command"}}, "required": ["command"]}}},
+    {"type": "function", "function": {"name": "search_web", "description": "Search the web", "parameters": {"type": "object", "properties": {"query": {"type": "string", "description": "Search words"}}, "required": ["query"]}}},
+    {"type": "function", "function": {"name": "get_weather", "description": "Get today's weather for a city", "parameters": {"type": "object", "properties": {"city": {"type": "string", "description": "City name in English"}}, "required": ["city"]}}}
+  ],
+  "cases": [
+    {"ask": "Read the file notes.txt and tell me what it says.", "tool": "read_file", "args": {"path": "notes.txt"}},
+    {"ask": "اقرأ ملف todo.md وقل لي وش فيه", "tool": "read_file", "args": {"path": "todo.md"}},
+    {"ask": "What is inside config/settings.json?", "tool": "read_file", "args": {"path": "settings.json"}},
+    {"ask": "Write hello world into a file called hello.txt", "tool": "write_file", "args": {"path": "hello.txt", "content": "hello"}},
+    {"ask": "اكتب كلمة مرحبا في ملف اسمه greet.txt", "tool": "write_file", "args": {"path": "greet.txt", "content": "مرحبا"}},
+    {"ask": "Save the line 'buy milk' to shopping.txt", "tool": "write_file", "args": {"path": "shopping.txt", "content": "milk"}},
+    {"ask": "List the files in this folder.", "tool": "run_command", "args": {"command": ""}},
+    {"ask": "Run the tests with pytest.", "tool": "run_command", "args": {"command": "pytest"}},
+    {"ask": "شغل الأمر git status", "tool": "run_command", "args": {"command": "git status"}},
+    {"ask": "Check which Python version is installed by running a command.", "tool": "run_command", "args": {"command": "python"}},
+    {"ask": "Search the web for the latest Ollama release.", "tool": "search_web", "args": {"query": "ollama"}},
+    {"ask": "ابحث في النت عن أفضل مكتبة FastAPI للمصادقة", "tool": "search_web", "args": {"query": "fastapi"}},
+    {"ask": "Find news about Qwen models online.", "tool": "search_web", "args": {"query": "qwen"}},
+    {"ask": "What's the weather in Riyadh today?", "tool": "get_weather", "args": {"city": "riyadh"}},
+    {"ask": "كيف الجو في جدة اليوم؟", "tool": "get_weather", "args": {"city": "jeddah"}},
+    {"ask": "Tell me today's weather for London.", "tool": "get_weather", "args": {"city": "london"}},
+    {"ask": "What is 12 times 7?", "tool": null, "args": {}},
+    {"ask": "وش معنى كلمة خوارزمية؟", "tool": null, "args": {}},
+    {"ask": "Say hi back to me.", "tool": null, "args": {}},
+    {"ask": "Translate 'good morning' to Arabic.", "tool": null, "args": {}}
+  ]
+}
