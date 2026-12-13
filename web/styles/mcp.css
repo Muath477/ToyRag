@@ -19,7 +19,8 @@
   align-items: center;
 }
 
-.mcp-form input {
+.mcp-form input,
+.mcp-form select {
   padding: 8px 10px;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
@@ -28,12 +29,24 @@
   font: inherit;
 }
 
+.command-hint {
+  grid-column: 2;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.mcp-form [hidden] {
+  display: none;
+}
+
 .mcp-form button {
   grid-column: 2;
   justify-self: start;
 }
 
 .mcp-form input:focus-visible,
+.mcp-form select:focus-visible,
 .remove-button:focus-visible {
   outline: 3px solid var(--blue);
   outline-offset: 2px;

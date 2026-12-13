@@ -11,7 +11,7 @@ RUN curl -fsSL "https://github.com/aaif-goose/goose/releases/download/stable/dow
 FROM python:3.14.11-slim-trixie
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends ca-certificates libxcb1 \
+    && apt-get install -y --no-install-recommends ca-certificates libxcb1 nodejs npm \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=goose-download /usr/local/bin/goose /usr/local/bin/goose

@@ -23,7 +23,7 @@
     <header class="page-header">
       <div>
         <h1>سيرفرات MCP</h1>
-        <p>الصق رابط سيرفر MCP، والموديل يقدر يستخدم أدواته من أول رسالة بعدها. كل أداة تطلب إذنك قبل ما تشتغل.</p>
+        <p>الصق رابط سيرفر MCP أو اكتب أمر يشغّله، والموديل يقدر يستخدم أدواته من أول رسالة بعدها. كل أداة تطلب إذنك قبل ما تشتغل.</p>
       </div>
     </header>
 
@@ -37,8 +37,16 @@
     <form id="mcp-form" class="mcp-form">
       <label for="server-name">الاسم</label>
       <input id="server-name" dir="ltr" required pattern="[A-Za-z0-9_-]{1,40}" placeholder="github">
-      <label for="server-url">الرابط</label>
-      <input id="server-url" dir="ltr" type="url" required placeholder="https://example.com/mcp">
+      <label for="server-kind">نوعه</label>
+      <select id="server-kind">
+        <option value="url">رابط سيرفر</option>
+        <option value="command">أمر يشغّله Toyrag</option>
+      </select>
+      <label for="server-url" data-kind="url">الرابط</label>
+      <input id="server-url" data-kind="url" dir="ltr" type="url" required placeholder="https://example.com/mcp">
+      <label for="server-command" data-kind="command" hidden>الأمر</label>
+      <input id="server-command" data-kind="command" dir="ltr" hidden placeholder="npx -y package-name">
+      <p class="command-hint" data-kind="command" hidden>Toyrag يشغّل الأمر عنده، وفي Docker فيه Python و Node، فأوامر python و npx تشتغل.</p>
       <button class="block-button" type="submit">أضف السيرفر</button>
     </form>
     <p id="mcp-status" class="mcp-status" role="status"></p>

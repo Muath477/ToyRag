@@ -2,7 +2,14 @@ import os
 
 import pytest
 
-from app.mcp_servers import McpServerError, add_mcp_server, read_mcp_servers, remove_mcp_server
+from app.mcp_servers import (
+    McpServerError,
+    add_mcp_command,
+    add_mcp_server,
+    make_session_servers,
+    read_mcp_servers,
+    remove_mcp_server,
+)
 
 
 def test_saving_trims_name_and_url(tmp_path):
@@ -40,3 +47,17 @@ def test_broken_file_reads_as_empty(tmp_path):
     servers_file = tmp_path / "servers.json"
     servers_file.write_bytes(b"\xff\xfe broken")
     assert read_mcp_servers(str(servers_file)) == []
+
+
+def test_command_server_is_saved_and_sent_to_goose(tmp_path):
+    servers_file = str(tmp_path / "servers.json")
+    saved = add_mcp_command(servers_file, "whatsapp", 'npx -y "some server" --flag')
+    assert saved == {"name": "whatsapp", "command": "npx", "args": ["-y", "some server", "--flag"]}
+    sent = make_session_servers(servers_file)
+    assert sent == [{"name": "whatsapp", "command": "npx", "args": ["-y", "some server", "--flag"], "env": []}]
+
+
+@pytest.mark.parametrize("command", ["", "   ", 'npx "open'])
+def test_bad_commands_are_refused(tmp_path, command):
+    with pytest.raises(McpServerError):
+        add_mcp_command(str(tmp_path / "servers.json"), "whatsapp", command)
