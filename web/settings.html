@@ -10,6 +10,7 @@
   <script src="/static/theme.js"></script>
   <link rel="stylesheet" href="/static/styles/shell.css">
   <link rel="stylesheet" href="/static/styles/sidebar.css">
+  <link rel="stylesheet" href="/static/styles/sidebar-user.css">
   <link rel="stylesheet" href="/static/styles/page.css">
   <link rel="stylesheet" href="/static/styles/settings.css">
   <link rel="stylesheet" href="/static/styles/local-models.css">
@@ -32,7 +33,6 @@
           <p>من هنا تختار وين يشتغل الموديل: على جهازك، أو عن طريق API.</p>
         </div>
       </header>
-
       <section id="local-panel" class="panel" aria-labelledby="local-title">
         <div class="panel-title">
           <span class="where-badge local">لوكل</span>
@@ -78,7 +78,6 @@
           <button class="quiet-button" type="submit">نزّله</button>
         </form>
       </section>
-
       <section class="panel" aria-labelledby="api-title">
         <div class="panel-title">
           <span class="where-badge api">API</span>
@@ -90,23 +89,24 @@
       </section>
     </div>
   </main>
-
   <dialog id="add-model-dialog" class="add-model-dialog" aria-labelledby="add-model-title">
     <form id="add-model-form" class="add-model-form" data-step="provider">
-      <h2 id="add-model-title">أضف موديل</h2>
+      <button id="add-close" class="icon-button dialog-close" type="button" aria-label="سكّر"></button>
+      <h2 id="add-model-title">أضف موديل محادثة</h2>
       <div class="dialog-step">
-        <h3 class="step-title">1. الشركة</h3>
+        <h3 class="step-title">المزود</h3>
         <div id="provider-picker" class="search-picker"></div>
+        <p class="picker-help">ما لقيت مزودك؟ <button id="show-all-providers" class="link-button" type="button">اعرض كل المزودين</button> عشان تشوف القائمة كاملة</p>
       </div>
       <div class="dialog-step key-step">
-        <h3 class="step-title"><label for="add-key">2. المفتاح</label></h3>
+        <h3 class="step-title"><label for="add-key">المفتاح</label></h3>
         <div class="key-row">
           <input id="add-key" type="password" dir="ltr" autocomplete="off">
           <button id="fetch-models" class="quiet-button" type="button">جيب الموديلات</button>
         </div>
       </div>
       <div class="dialog-step model-step">
-        <h3 class="step-title">3. الموديل</h3>
+        <h3 class="step-title">الموديل</h3>
         <div id="model-picker" class="search-picker"></div>
       </div>
       <p id="add-status" class="quiet-text" role="status"></p>

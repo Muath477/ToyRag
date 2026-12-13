@@ -1,0 +1,77 @@
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.login-form input {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  text-align: start;
+}
+
+.login-form input::placeholder {
+  color: var(--muted);
+}
+
+.login-form input:focus-visible,
+.google-button:focus-visible,
+.login-submit:focus-visible,
+.login-switch button:focus-visible,
+.art-links a:focus-visible {
+  outline: 2px solid var(--crimson);
+  outline-offset: 2px;
+}
+
+.login-error:empty {
+  display: none;
+}
+
+.login-error {
+  margin: 0;
+  padding-inline: 4px;
+  color: var(--danger);
+  font-size: 14px;
+}
+
+.login-submit {
+  margin-block-start: 4px;
+  border: none;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.login-submit:hover {
+  background: var(--primary-hover);
+}
+
+.login-submit:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.login-switch {
+  margin: 24px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.login-switch button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.login-form input[dir="ltr"]:placeholder-shown {
+  direction: rtl;
+}

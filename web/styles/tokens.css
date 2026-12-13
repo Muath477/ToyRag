@@ -38,6 +38,12 @@
   --border-chunky: 1px solid var(--line);
   --shadow-block: 0 18px 48px var(--shadow);
   --shadow-block-sm: none;
+  --art-start: #171E2E;
+  --art-middle: #1F273B;
+  --art-end: #2A1620;
+  --art-line: #3A4256;
+  --art-text: #EEF1F7;
+  --art-muted: #9AA3B8;
   --chat-width: 768px;
   --sidebar-width: 288px;
 }

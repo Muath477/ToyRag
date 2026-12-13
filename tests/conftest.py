@@ -56,6 +56,8 @@ def data_folder(monkeypatch, tmp_path_factory):
     monkeypatch.setattr(settings, "API_KEYS_FILE", str(folder / "api-keys.json"))
     monkeypatch.setattr(settings, "MY_AGENTS_FOLDER", str(folder / "agents"))
     monkeypatch.setattr(settings, "MY_WORKFLOWS_FOLDER", str(folder / "workflows"))
+    monkeypatch.setattr(settings, "USERS_FILE", str(folder / "users.db"))
+    monkeypatch.setattr(settings, "LOGIN_ON", False)
     return folder
 
 

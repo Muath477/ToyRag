@@ -82,8 +82,16 @@ API models send your message outside your machine; local models do not.
 | `TOYRAG_OLLAMA_CONTEXT` | `16384` | How many tokens a local model reads at once. goose's own instructions take a big part of it, so a smaller value ends in a "conversation is too long" error |
 | `TOYRAG_LOCAL_MAX_BILLIONS` | `4.5` | Biggest local model size, in billions, that shows in the chat menu and can be pulled |
 | `TOYRAG_BROWSER_MCP_URL` | `http://localhost:8931/mcp` | Browser MCP server added by the browser button |
+| `TOYRAG_LOGIN` | `on` | `off` opens the app without a sign-in page |
+| `GOOGLE_CLIENT_ID` | empty | Google OAuth client id for the Google button |
+| `GOOGLE_CLIENT_SECRET` | empty | Google OAuth client secret |
+| `GOOGLE_REDIRECT_URI` | `http://localhost:8000/api/auth/google/callback` | Must match the redirect set in Google Cloud |
 
 The Docker image sets the folders to `/skills`, `/agents`, `/workflows`, `/data` and `/workspace`.
+
+## Sign in
+
+The first time you open Toyrag it shows a sign-in page. Create an account with an email and a password; it is kept in `users.db` in the data folder and never leaves your machine. To use the Google button, make an OAuth client in Google Cloud and put its id, secret and redirect in `.env`. Chats are shared by every account on the same machine.
 
 ## Add a skill
 

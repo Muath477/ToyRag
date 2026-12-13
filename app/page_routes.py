@@ -7,10 +7,12 @@ from app import settings
 from app.agent_library import list_agents
 from app.chat_history import delete_chat, list_chats, load_messages
 from app.chat_socket import run_chat_socket
+from app.login_gate import signed_in_user
 from app.model_choices import list_chat_models
 from app.skill_library import list_skills
 
 page_router = APIRouter()
+LOGIN_NEEDED_CODE = 4401
 
 
 @page_router.get("/")
@@ -61,4 +63,7 @@ def get_agents():
 
 @page_router.websocket("/ws/chat")
 async def chat_socket(websocket: WebSocket):
+    if settings.LOGIN_ON and not signed_in_user(websocket.cookies):
+        await websocket.close(code=LOGIN_NEEDED_CODE)
+        return
     await run_chat_socket(websocket)

@@ -1,5 +1,6 @@
 import { makeIcon, makeIconButton } from "/static/icon.js";
 import { makeThemeButton } from "/static/theme-button.js";
+import { addUserRow } from "/static/sidebar-user.js";
 import { makeBrand, makeNewChat, makeChatHistory } from "/static/sidebar-parts.js";
 
 const PAGE_LINKS = [
@@ -48,6 +49,7 @@ function fillSidebar(sidebar) {
   const settingsLink = { href: "/settings", page: "settings", icon: "settings", label: "الإعدادات" };
   bottom.append(makeLink(settingsLink, "side-link"), makeThemeButton());
   sidebar.append(bottom);
+  addUserRow(sidebar);
 }
 
 function addTopBar() {

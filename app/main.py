@@ -3,7 +3,9 @@ from fastapi.staticfiles import StaticFiles
 
 from app import settings
 from app.agent_routes import agent_router
+from app.auth_routes import auth_router
 from app.fresh_files import ask_browser_to_recheck
+from app.login_gate import check_login
 from app.mcp_routes import mcp_router
 from app.origin_check import check_same_origin
 from app.page_routes import page_router
@@ -12,8 +14,10 @@ from app.settings_routes import settings_router
 from app.workflow_routes import workflow_router
 
 app = FastAPI(title="Toyrag")
+app.middleware("http")(check_login)
 app.middleware("http")(check_same_origin)
 app.middleware("http")(ask_browser_to_recheck)
+app.include_router(auth_router)
 app.include_router(mcp_router)
 app.include_router(agent_router)
 app.include_router(workflow_router)
