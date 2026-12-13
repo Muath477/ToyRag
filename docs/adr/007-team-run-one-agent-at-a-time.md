@@ -1,0 +1,19 @@
+# 007 Team run with one agent at a time and a merge pass
+
+Status: accepted
+
+## Context
+
+The owner wants to give one message to several agents and get their work together. The laptop has 16 GB of RAM and a 2 GB GPU, so a local model can serve one request at a time without slowing to a crawl. Each agent's prompt is its own role, so the agents should not share one goose session.
+
+## Decision
+
+The `@` menu lets the user pick up to 5 agents. With two or more, the app runs each agent in a new goose session, one after the other, with the same chat history and message. Each answer streams under a title with the agent's name. A last goose session gets the request and every answer and writes one merged reply. The chat saves the message as `@a @b text` and the whole reply. The next message opens a new session that gets the history.
+
+## Consequences
+
+- No parallel runs, so memory stays as it is for one agent, and a team of n agents takes about n + 1 replies of time.
+- Each agent starts clean, so one agent's role does not leak into the next.
+- The cap of 5 keeps the wait and the merge prompt short enough for a small model.
+- Tool calls still show a permission card in every agent's session.
+- Untested on a real local model until slice 3.

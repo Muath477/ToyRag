@@ -5,6 +5,7 @@ from app.chat_history import chat_exists, create_chat, load_messages, save_messa
 from app.chat_prompt import build_prompt
 from app.goose_chat import start_goose_chat
 from app.mcp_servers import make_session_servers
+from app.team_run import read_request, run_team, write_shown_text
 
 
 def read_client_message(message_text):
@@ -74,25 +75,32 @@ class ChatConnection:
         await self.send({"type": "chat", "chatId": new_chat["id"], "title": new_chat["title"]})
         return new_chat["id"]
 
-    async def answer(self, message, model):
-        user_text = str(message.get("text", ""))
-        skill_name = str(message.get("skill") or "")
-        agent_name = str(message.get("agent") or "")
-        chat_id = await self.find_chat(message, user_text)
-        earlier_messages = load_messages(settings.HISTORY_FILE, chat_id)
-        if not await self.open_goose(model, chat_id):
-            earlier_messages = []
-        prompt_text = build_prompt(user_text, skill_name, agent_name, earlier_messages)
-        self.reply_parts = []
+    async def ask_fresh(self, model, prompt_text):
+        await self.close()
+        self.chat = await start_goose_chat(model, make_session_servers(settings.MCP_SERVERS_FILE))
+        first_part = len(self.reply_parts)
         await self.chat.ask(prompt_text, self)
-        shown_text = write_shown_text(user_text, skill_name, agent_name)
-        save_exchange(chat_id, shown_text, "".join(self.reply_parts))
+        return "".join(self.reply_parts[first_part:])
+
+    async def answer_alone(self, model, request):
+        earlier_messages = []
+        if await self.open_goose(model, request["chat_id"]):
+            earlier_messages = load_messages(settings.HISTORY_FILE, request["chat_id"])
+        agent_name = request["agents"][0] if request["agents"] else ""
+        prompt_text = build_prompt(request["text"], request["skill"], agent_name, earlier_messages)
+        await self.chat.ask(prompt_text, self)
+
+    async def answer(self, message, model):
+        request = read_request(message)
+        request["chat_id"] = await self.find_chat(message, request["text"])
+        self.reply_parts = []
+        if len(request["agents"]) > 1:
+            await run_team(self, model, request)
+        else:
+            await self.answer_alone(model, request)
+        shown_text = write_shown_text(request["text"], request["skill"], request["agents"])
+        save_exchange(request["chat_id"], shown_text, "".join(self.reply_parts))
         await self.send({"type": "done"})
-
-
-def write_shown_text(user_text, skill_name, agent_name):
-    shown_text = f"/{skill_name} {user_text}" if skill_name else user_text
-    return f"@{agent_name} {shown_text}" if agent_name else shown_text
 
 
 def save_exchange(chat_id, user_text, reply_text):

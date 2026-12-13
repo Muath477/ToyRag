@@ -3,9 +3,11 @@ import {
   loadSlashMenu, updateSlashMenu, pickFirstSkill, getChosenSkill, clearChosenSkill,
 } from "/static/slash-menu.js";
 import {
-  loadAgentMenu, updateAgentMenu, pickFirstAgent, getChosenAgent,
+  loadAgentMenu, updateAgentMenu, pickFirstAgent, getChosenAgents,
 } from "/static/agent-menu.js";
-import { addBubble, showToolUpdate, showSavedMessages } from "/static/message-view.js";
+import {
+  addBubble, showToolUpdate, showSavedMessages, writeShownText,
+} from "/static/message-view.js";
 import { startReply, addToReply, dropEmptyReply } from "/static/reply-bubble.js";
 import { showReplyError, endReply } from "/static/reply-bubble.js";
 import { showPermissionCard, closeOpenPermissionCards } from "/static/permission-card.js";
@@ -66,22 +68,17 @@ function reconnectAfterDrop() {
   setTimeout(openChatSocket, RECONNECT_DELAY);
 }
 
-function writeShownText(text, skillName, agentName) {
-  const shownText = skillName ? `/${skillName} ${text}` : text;
-  return agentName ? `@${agentName} ${shownText}` : shownText;
-}
-
 function sendMessage() {
   const text = messageInput.value.trim();
   if (!text || sendButton.disabled || chatSocket.readyState !== WebSocket.OPEN) {
     return;
   }
   const skillName = getChosenSkill();
-  const agentName = getChosenAgent();
-  addBubble("user", writeShownText(text, skillName, agentName));
+  const agentNames = getChosenAgents();
+  addBubble("user", writeShownText(text, skillName, agentNames));
   startReply();
   sendButton.disabled = true;
-  const message = { type: "message", text: text, modelId: getChosenModelId(), agent: agentName };
+  const message = { type: "message", text: text, modelId: getChosenModelId(), agents: agentNames };
   chatSocket.send(JSON.stringify({ ...message, skill: skillName, chatId: openChatId }));
   messageInput.value = "";
   clearChosenSkill();

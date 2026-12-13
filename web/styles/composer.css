@@ -81,6 +81,16 @@
   cursor: pointer;
 }
 
+.agent-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.agent-chips[hidden] {
+  display: none;
+}
+
 .agent-chip {
   background: var(--blue);
   color: var(--on-blue);

@@ -23,7 +23,7 @@ sequenceDiagram
     participant B as Browser
     participant A as Toyrag app
     participant G as goose acp
-    B->>A: {text, modelId, skill, agent}
+    B->>A: {text, modelId, skill, agents}
     A->>A: add skill and agent instructions to the prompt
     A->>G: session/prompt
     G-->>A: session/update (text chunks, tool calls)
@@ -52,6 +52,7 @@ sequenceDiagram
 | `app/model_choices.py` | Lists local models from Ollama and API models from settings |
 | `app/skill_library.py` | Finds `SKILL.md` files in the skills folder and in plugins |
 | `app/agent_library.py` | Finds agent `.md` files in the agents folder and in plugins, and adds the chosen agent to the prompt |
+| `app/team_run.py` | Runs several agents one after the other, each in a new goose session, then a last pass that merges their answers |
 | `app/front_matter.py` | Reads the `---` header of skill and agent files |
 | `app/plugin_upload.py` | Reads an upload, checks the zip and saves it safely |
 | `app/plugin_library.py` | Lists saved plugins and reads their files |
@@ -79,4 +80,5 @@ docs/       requirements, design, plan, ADRs
 - A new goose session gets the last 12,000 characters of the chat, not the whole chat.
 - Computer and browser control is what goose and MCP servers offer from inside the container; there is no control of the Windows desktop yet.
 - An agent's tool list is a rule in the prompt, not a hard limit; goose still offers every tool and the permission card still asks.
+- A team run starts a new goose session for each agent and runs them one at a time, so it is slow on a laptop; the merge pass sees each agent's answer, not its tool calls.
 - Fonts fall back to system fonts until they are bundled.

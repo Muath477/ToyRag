@@ -58,3 +58,9 @@ export function showSavedMessages(savedMessages) {
 export function getMessageList() {
   return messageList;
 }
+
+export function writeShownText(text, skillName, agentNames) {
+  const shownText = skillName ? `/${skillName} ${text}` : text;
+  const agentTags = agentNames.map((name) => `@${name}`).join(" ");
+  return agentTags ? `${agentTags} ${shownText}` : shownText;
+}
