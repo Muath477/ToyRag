@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/static/brand/favicon.svg" type="image/svg+xml">
+  <title>وكيل الواتساب · Toyrag</title>
+  <link rel="stylesheet" href="/static/styles/fonts.css">
+  <link rel="stylesheet" href="/static/styles/tokens.css">
+  <script src="/static/theme.js"></script>
+  <link rel="stylesheet" href="/static/styles/shell.css">
+  <link rel="stylesheet" href="/static/styles/sidebar.css">
+  <link rel="stylesheet" href="/static/styles/sidebar-user.css">
+  <link rel="stylesheet" href="/static/styles/page.css">
+  <link rel="stylesheet" href="/static/styles/builder.css">
+  <link rel="stylesheet" href="/static/styles/whatsapp.css">
+  <script type="module" src="/static/whatsapp.js"></script>
+</head>
+<body data-page="whatsapp">
+  <aside id="sidebar" class="sidebar" aria-label="القائمة"></aside>
+
+  <main class="page">
+    <div class="page-body">
+    <header class="page-header">
+      <div>
+        <h1>وكيل الواتساب</h1>
+        <p>يرد على رسائلك بأسلوبك في الساعات اللي تحددها بس. المحادثات تبقى في جهازك، ويطلع لك تقرير بكل رد أرسله.</p>
+      </div>
+    </header>
+
+    <section class="whatsapp-step" aria-labelledby="link-title">
+      <h2 id="link-title">١. اربط رقمك</h2>
+      <p id="link-status" class="builder-status" role="status">الواتساب مو مربوط.</p>
+      <p class="whatsapp-warning">جرّبه على رقم ثاني أول. الربط هذا مو من واتساب الرسمي، وممكن يوقف الرقم.</p>
+      <div class="form-actions">
+        <button id="link-button" class="block-button" type="button">اربط الواتساب</button>
+        <button id="unlink-button" class="quiet-button" type="button" hidden>افصل</button>
+      </div>
+      <figure id="login-code" class="login-code" hidden>
+        <img id="login-code-image" alt="رمز ربط الواتساب" width="240" height="240">
+        <figcaption>افتح واتساب في جوالك، ثم الأجهزة المرتبطة، ثم ربط جهاز، وامسح الرمز.</figcaption>
+      </figure>
+    </section>
+
+    <section class="whatsapp-step" aria-labelledby="style-title">
+      <h2 id="style-title">٢. خله يتعلم أسلوبك</h2>
+      <p class="builder-status">يقرأ رسائلك أنت في آخر 30 محادثة، ويكتب وصف لطريقتك. تقدر تعدّل الوصف بيدك.</p>
+      <div class="form-actions">
+        <button id="learn-button" class="block-button" type="button">تعلّم أسلوبي</button>
+        <span id="learn-status" class="builder-status" role="status"></span>
+      </div>
+    </section>
+
+    <section class="whatsapp-step" aria-labelledby="rules-title">
+      <h2 id="rules-title">٣. متى يرد وكيف</h2>
+      <form id="whatsapp-form" class="builder-form">
+        <span class="field-label">الرد الآلي</span>
+        <label class="switch-row"><input id="enabled" type="checkbox"> شغّال</label>
+        <label for="start-hour">من الساعة</label>
+        <select id="start-hour"></select>
+        <label for="end-hour">إلى الساعة</label>
+        <select id="end-hour"></select>
+        <label for="reply-model">الموديل</label>
+        <select id="reply-model"></select>
+        <span class="field-label">قل إنه رد آلي</span>
+        <div class="choice-row">
+          <label><input id="say-automatic" type="checkbox"> أضف هالجملة فوق كل رد</label>
+          <input id="automatic-note" aria-label="جملة الرد الآلي" maxlength="80">
+        </div>
+        <label for="instructions">مواضيع وتعليمات</label>
+        <textarea id="instructions" rows="5" maxlength="3000" placeholder="لو أحد سأل عن الاجتماع قل إني مشغول لين الساعة 5"></textarea>
+        <label for="style-notes">وصف أسلوبك</label>
+        <textarea id="style-notes" rows="7" maxlength="3000"></textarea>
+        <button class="block-button" type="submit">احفظ</button>
+      </form>
+      <p id="save-status" class="builder-status" role="status"></p>
+    </section>
+
+    <section class="whatsapp-step" aria-labelledby="report-title">
+      <h2 id="report-title">التقرير</h2>
+      <p id="check-status" class="builder-status"></p>
+      <ul id="report-list" class="builder-list report-list"></ul>
+      <p id="no-report" class="builder-status" hidden>ما رد على أحد للحين.</p>
+    </section>
+    </div>
+  </main>
+</body>
+</html>
