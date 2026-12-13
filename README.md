@@ -207,6 +207,12 @@ These work in the chat even with a small model:
 | تعلّم أسلوبي من الواتساب | Reads your WhatsApp messages and learns how you write |
 | شغّل الرد الآلي من 22 إلى 7 | Turns on the WhatsApp auto reply for those hours |
 | وقّف الرد الآلي | Turns it off |
+| ارسل لـ سارة: بجي بعد شوي | Finds the contact and shows a card. Nothing is sent until you press **أرسل** |
+| وش آخر رسائل سارة | Shows the last 10 messages with that contact |
+
+The empty chat shows buttons for these commands. Every reply has **نسخ** and **اسأل مرة ثانية** under it. The theme button at the bottom of the side menu picks dark, light or your device's mode, and one of five interface colors.
+
+Through MCP the model also gets `send_whatsapp_message` and `read_whatsapp_chat`, and goose asks you before each call. WhatsApp status posts are not supported by the WhatsApp server yet.
 
 ## Check a model before you trust it with tools
 

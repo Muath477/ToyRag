@@ -13,6 +13,7 @@ import { closeOpenPermissionCards } from "/static/permission-card.js";
 import { makeMessageHandlers } from "/static/server-messages.js";
 import { loadChatList, setChatOpener } from "/static/chat-list.js";
 import { useStartCommand } from "/static/chat-start.js";
+import { showQuickActions } from "/static/quick-actions.js";
 
 const composer = document.getElementById("composer");
 const messageInput = document.getElementById("message-input");
@@ -116,3 +117,4 @@ loadModelMenu();
 loadComposerMenus();
 loadChatList(null);
 useStartCommand();
+showQuickActions();

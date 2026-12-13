@@ -1,5 +1,6 @@
 import { showMarkdown } from "/static/markdown-view.js";
 import { isWhatsAppConnect, showWhatsAppCode } from "/static/whatsapp-code.js";
+import { addReplyTools } from "/static/reply-tools.js";
 
 const messageList = document.getElementById("message-list");
 const emptyState = document.getElementById("empty-state");
@@ -89,7 +90,10 @@ export function clearMessages() {
 export function showSavedMessages(savedMessages) {
   clearMessages();
   for (const savedMessage of savedMessages) {
-    addBubble(savedMessage.role, savedMessage.text);
+    const bubble = addBubble(savedMessage.role, savedMessage.text);
+    if (savedMessage.role === "assistant") {
+      addReplyTools(bubble);
+    }
   }
 }
 

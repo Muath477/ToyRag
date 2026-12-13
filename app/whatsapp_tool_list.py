@@ -1,7 +1,21 @@
-from app import whatsapp_tools
+from app import whatsapp_chat_tools, whatsapp_tools
 
 NO_INPUT = {"type": "object", "properties": {}}
 REPORT_INPUT = {"type": "object", "properties": {"limit": {"type": "integer", "minimum": 1, "maximum": 50}}}
+SEND_INPUT = {
+    "type": "object",
+    "properties": {
+        "to": {"type": "string", "description": "Contact name or phone number"},
+        "text": {"type": "string", "description": "Message text, written as the user asked"},
+    },
+    "required": ["to", "text"],
+}
+READ_INPUT = {
+    "type": "object",
+    "properties": {"to": {"type": "string"}, "limit": {"type": "integer", "minimum": 1, "maximum": 30}},
+    "required": ["to"],
+}
+STATUS_INPUT = {"type": "object", "properties": {"text": {"type": "string"}}}
 SETTINGS_INPUT = {
     "type": "object",
     "properties": {
@@ -20,6 +34,9 @@ WHATSAPP_TOOLS = [
     ("disconnect_whatsapp", "Unlink WhatsApp and stop automatic replies.", NO_INPUT, whatsapp_tools.disconnect_whatsapp),
     ("learn_whatsapp_style", "Read the user's own WhatsApp messages and learn how they reply.", NO_INPUT, whatsapp_tools.learn_whatsapp_style),
     ("set_whatsapp_auto_reply", "Show or change the automatic reply settings. Call with no input to show them.", SETTINGS_INPUT, whatsapp_tools.set_whatsapp_auto_reply),
+    ("send_whatsapp_message", "Send a WhatsApp message the user asked for to one contact or group.", SEND_INPUT, whatsapp_chat_tools.send_whatsapp_text),
+    ("read_whatsapp_chat", "Read the latest WhatsApp messages with one contact or group.", READ_INPUT, whatsapp_chat_tools.read_whatsapp_chat),
+    ("post_whatsapp_status", "Post a WhatsApp status update.", STATUS_INPUT, whatsapp_chat_tools.post_whatsapp_status),
     ("show_whatsapp_report", "Show the latest automatic replies that were sent.", REPORT_INPUT, whatsapp_tools.show_whatsapp_report),
 ]
 

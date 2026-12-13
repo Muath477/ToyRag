@@ -1,4 +1,5 @@
 import { addBubble, addReplyText } from "/static/message-view.js";
+import { addReplyTools } from "/static/reply-tools.js";
 
 const WAIT_STEP_MS = 1000;
 const SLOW_SECONDS = 15;
@@ -54,5 +55,6 @@ export function showNotice(noticeText) {
 
 export function endReply() {
   stopWaitTimer();
+  addReplyTools(replyBubble);
   replyBubble = null;
 }

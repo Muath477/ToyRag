@@ -28,11 +28,14 @@ def test_wrong_token_is_refused(client):
     assert send(client, "tools/list", token="x" * 32).status_code == 404
 
 
-def test_server_lists_five_tools(client):
+def test_server_lists_whatsapp_tools(client):
     started = send(client, "initialize", {"protocolVersion": "2025-03-26"}).json()["result"]
     assert started["capabilities"] == {"tools": {}}
     names = [tool["name"] for tool in send(client, "tools/list").json()["result"]["tools"]]
-    assert names == ["connect_whatsapp", "disconnect_whatsapp", "learn_whatsapp_style", "set_whatsapp_auto_reply", "show_whatsapp_report"]
+    assert names == [
+        "connect_whatsapp", "disconnect_whatsapp", "learn_whatsapp_style", "set_whatsapp_auto_reply",
+        "send_whatsapp_message", "read_whatsapp_chat", "post_whatsapp_status", "show_whatsapp_report",
+    ]
 
 
 def test_notification_gets_no_answer(client):
