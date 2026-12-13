@@ -77,7 +77,7 @@ async function saveAgent(event) {
   const headers = { "Content-Type": "application/json" };
   const request = { method: "POST", headers: headers, body: JSON.stringify(form) };
   const response = await fetch("/api/agents", request);
-  const answer = await response.json().catch(() => ({ detail: "خطأ في السيرفر" }));
+  const answer = await response.json().catch(() => ({ detail: "Toyrag ما رد. تأكد إنه شغال وجرّب مرة ثانية." }));
   if (!response.ok) {
     agentStatus.textContent = `ما انحفظ: ${answer.detail}`;
     return;

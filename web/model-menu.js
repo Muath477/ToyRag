@@ -3,7 +3,7 @@ const modelNote = document.getElementById("model-note");
 
 function describeModel(model) {
   if (model.where === "local") {
-    return `${model.model} · على جهازك`;
+    return `${model.model} · لوكل`;
   }
   return `${model.model} · API`;
 }
@@ -17,9 +17,9 @@ function showModelPlace() {
   const where = chosenOption.dataset.where;
   modelSelect.dataset.where = where;
   if (where === "local") {
-    modelNote.textContent = "الرد يشتغل على جهازك، وما يطلع شي برا.";
+    modelNote.textContent = "الموديل لوكل، والمحادثة ما تطلع من جهازك إلا للأدوات اللي تربطها (MCP).";
   } else {
-    modelNote.textContent = "رسالتك تروح لخدمة API برا جهازك.";
+    modelNote.textContent = "رسالتك وسجل هذي المحادثة يروحون لخدمة API برا جهازك.";
   }
 }
 

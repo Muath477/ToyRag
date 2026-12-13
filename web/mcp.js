@@ -46,12 +46,12 @@ async function saveServer(event) {
   const headers = { "Content-Type": "application/json" };
   const request = { method: "POST", headers: headers, body: body };
   const response = await fetch("/api/mcp-servers", request);
-  const answer = await response.json().catch(() => ({ detail: "خطأ في السيرفر" }));
+  const answer = await response.json().catch(() => ({ detail: "Toyrag ما رد. تأكد إنه شغال وجرّب مرة ثانية." }));
   if (!response.ok) {
     mcpStatus.textContent = `ما انضاف: ${answer.detail}`;
     return;
   }
-  mcpStatus.textContent = `أضفت ${answer.name}. ابدأ رسالة جديدة عشان يشتغل.`;
+  mcpStatus.textContent = `انضاف ${answer.name}. أدواته تشتغل من رسالتك الجاية.`;
   mcpForm.reset();
   await loadServers();
 }
@@ -62,7 +62,7 @@ async function addBrowser() {
     mcpStatus.textContent = "ما قدرت أضيف المتصفح.";
     return;
   }
-  mcpStatus.textContent = "أضفت المتصفح. ابدأ رسالة جديدة عشان يشتغل.";
+  mcpStatus.textContent = "انضاف المتصفح. أدواته تشتغل من رسالتك الجاية.";
   await loadServers();
 }
 

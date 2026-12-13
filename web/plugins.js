@@ -73,9 +73,9 @@ async function uploadPlugin() {
   const formData = new FormData();
   formData.append("plugin_file", chosenFile);
   const response = await fetch("/api/plugins", { method: "POST", body: formData });
-  const answer = await response.json().catch(() => ({ detail: "خطأ في السيرفر" }));
+  const answer = await response.json().catch(() => ({ detail: "Toyrag ما رد. تأكد إنه شغال وجرّب مرة ثانية." }));
   if (response.ok) {
-    uploadStatus.textContent = `تم رفع ${answer.name}.`;
+    uploadStatus.textContent = `انرفع ${answer.name}. سكلزه الحين في قائمة /.`;
     await loadPlugins();
   } else {
     uploadStatus.textContent = `ما انرفع: ${answer.detail}`;

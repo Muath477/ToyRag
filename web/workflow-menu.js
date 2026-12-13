@@ -3,6 +3,19 @@ const workflowMenu = document.getElementById("workflow-menu");
 
 let workflows = [];
 
+function describeStepCount(count) {
+  if (count === 1) {
+    return "خطوة وحدة";
+  }
+  if (count === 2) {
+    return "خطوتين";
+  }
+  if (count >= 3 && count <= 10) {
+    return `${count} خطوات`;
+  }
+  return `${count} خطوة`;
+}
+
 export async function loadWorkflowMenu() {
   const response = await fetch("/api/workflows");
   workflows = response.ok ? await response.json() : [];
@@ -23,7 +36,7 @@ function addWorkflowToMenu(workflow) {
   nameText.textContent = `#${workflow.name}`;
   const stepsText = document.createElement("span");
   stepsText.className = "agent-category";
-  stepsText.textContent = `${workflow.steps.length} خطوات`;
+  stepsText.textContent = describeStepCount(workflow.steps.length);
   const descriptionText = document.createElement("span");
   descriptionText.className = "skill-description";
   descriptionText.textContent = workflow.description;
