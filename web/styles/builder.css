@@ -55,57 +55,6 @@
   align-items: center;
 }
 
-.step-list {
-  margin: 0;
-  padding-inline-start: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.step-row {
-  display: grid;
-  gap: 8px;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--raised);
-}
-
-.step-row label {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.step-row .remove-button {
-  justify-self: start;
-}
-
-.small-button,
-.remove-button {
-  padding: 6px 12px;
-  border: var(--border-chunky);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  cursor: pointer;
-}
-
-.remove-button {
-  color: var(--danger);
-}
-
-.builder-form input:focus-visible,
-.builder-form select:focus-visible,
-.builder-form textarea:focus-visible,
-.small-button:focus-visible,
-.remove-button:focus-visible {
-  outline: 3px solid var(--blue);
-  outline-offset: 2px;
-}
-
 .builder-list {
   margin: 0;
   padding: 0;
