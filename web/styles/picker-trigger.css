@@ -1,0 +1,49 @@
+.picker-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  inline-size: 100%;
+  padding: 10px 12px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+}
+
+.picker-trigger::after {
+  content: "⌄";
+  color: var(--muted);
+}
+
+.picker-trigger:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: -3px;
+}
+
+.picker-panel {
+  display: none;
+  border-block-start: 1px solid var(--line);
+}
+
+.search-picker[data-open="true"] .picker-panel {
+  display: block;
+}
+
+.picker-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.provider-icon {
+  inline-size: 24px;
+  block-size: 24px;
+  padding: 3px;
+  border-radius: 6px;
+  background: var(--logo-tile);
+  box-sizing: border-box;
+}

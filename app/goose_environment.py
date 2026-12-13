@@ -4,6 +4,7 @@ import shlex
 
 from app import settings
 from app.api_keys import read_provider_key
+from app.custom_providers import write_custom_provider
 
 MESSAGE_SIZE_LIMIT = 10 * 1024 * 1024
 STOP_WAIT_SECONDS = 5
@@ -23,6 +24,7 @@ def make_goose_environment(model):
 
 
 async def start_goose_process(model):
+    write_custom_provider(model["provider"], model["model"])
     goose_command = shlex.split(settings.GOOSE_COMMAND) + ["acp"]
     return await asyncio.create_subprocess_exec(
         *goose_command,

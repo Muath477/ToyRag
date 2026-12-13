@@ -12,6 +12,10 @@ const MODEL_GROUPS = [
 ];
 let chosenModel = null;
 
+function providerName(model) {
+  return model.provider.replace(/^(toyrag|custom)_/, "");
+}
+
 function showModelNote() {
   setupLink.hidden = chosenModel !== null;
   if (!chosenModel) {
@@ -21,7 +25,7 @@ function showModelNote() {
   if (chosenModel.where === "local") {
     modelNote.textContent = "لوكل: رسالتك ما تطلع من جهازك إلا للأدوات اللي تربطها.";
   } else {
-    modelNote.textContent = `API: رسالتك وسجل المحادثة يروحون لـ ${chosenModel.provider}.`;
+    modelNote.textContent = `API: رسالتك وسجل المحادثة يروحون لـ ${providerName(chosenModel)}.`;
   }
 }
 
@@ -47,7 +51,7 @@ function makeOption(model) {
   name.dir = "ltr";
   name.textContent = model.model;
   const provider = document.createElement("small");
-  provider.textContent = model.provider;
+  provider.textContent = providerName(model);
   option.append(name, provider, makeIcon("check"));
   option.addEventListener("click", () => pickModel(model));
   option.addEventListener("keydown", (event) => {

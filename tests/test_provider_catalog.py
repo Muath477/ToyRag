@@ -1,9 +1,13 @@
+import json
+from pathlib import Path
+
 import httpx
 from fastapi.testclient import TestClient
 
-from app import provider_catalog
+from app import custom_providers, provider_catalog, settings
 from app.main import app
 from app.provider_catalog import key_headers, read_catalog
+from app.provider_list import PROVIDERS
 
 
 def test_openai_style_list_drops_non_chat_models_and_puts_newest_first():
@@ -62,3 +66,20 @@ def test_catalog_route_returns_models_and_explains_a_bad_key(monkeypatch):
 def test_catalog_needs_a_key_except_for_openrouter():
     client = TestClient(app)
     assert client.post("/api/providers/anthropic/catalog", json={"key": ""}).status_code == 400
+
+
+def test_every_provider_has_a_logo_and_a_key_name():
+    for provider, details in PROVIDERS.items():
+        assert Path(f"web/brand/providers/{provider}.svg").exists(), provider
+        assert details["key_name"].isupper()
+
+
+def test_new_provider_gets_a_goose_provider_file(tmp_path, monkeypatch):
+    monkeypatch.setattr(settings, "GOOSE_PROVIDERS_FOLDER", str(tmp_path))
+    custom_providers.write_custom_provider("toyrag_moonshot", "kimi-k2")
+    custom_providers.write_custom_provider("openai", "gpt-a")
+    saved = json.loads((tmp_path / "toyrag_moonshot.json").read_text())
+    assert saved["base_url"] == "https://api.moonshot.ai/v1/chat/completions"
+    assert saved["api_key_env"] == "MOONSHOT_API_KEY"
+    assert saved["models"][0]["name"] == "kimi-k2"
+    assert not (tmp_path / "openai.json").exists()

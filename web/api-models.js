@@ -47,13 +47,22 @@ function makeDeleteKeyButton(provider) {
   return button;
 }
 
+function makeProviderTitle(provider) {
+  const title = document.createElement("h3");
+  const icon = document.createElement("img");
+  icon.className = "provider-icon";
+  icon.src = provider.icon;
+  icon.alt = "";
+  title.append(icon, provider.label);
+  return title;
+}
+
 function makeProviderRow(provider) {
   const row = document.createElement("article");
   row.className = "api-provider";
   const head = document.createElement("div");
   head.className = "api-provider-head";
-  const title = document.createElement("h3");
-  title.textContent = provider.label;
+  const title = makeProviderTitle(provider);
   const keyState = document.createElement("span");
   keyState.className = "key-state";
   const keyEnd = document.createElement("span");

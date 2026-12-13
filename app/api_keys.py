@@ -83,6 +83,7 @@ def describe_provider(provider, saved_entry):
         "id": provider,
         "label": details["label"],
         "popular": details["popular"],
+        "icon": f"/static/brand/providers/{provider}.svg",
         "saved": key != "",
         "keyEnd": key[-4:] if len(key) > 8 else "",
         "models": saved_entry.get("models", []),

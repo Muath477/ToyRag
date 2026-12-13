@@ -68,6 +68,8 @@ async def fetch_catalog(keys_file, provider, key):
     check_provider(provider)
     details = PROVIDERS[provider]
     headers = catalog_headers(keys_file, provider, key)
+    if not details["models_url"]:
+        return []
     try:
         async with httpx.AsyncClient(timeout=CATALOG_TIMEOUT_SECONDS) as client:
             response = await client.get(details["models_url"], headers=headers)

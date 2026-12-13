@@ -1,32 +1,13 @@
+import { makeItemName, makeOption } from "/static/picker-option.js";
+
 const SHOWN_LIMIT = 200;
-
-function makeOption(picker, item) {
-  const option = document.createElement("button");
-  option.type = "button";
-  option.className = "picker-option";
-  option.setAttribute("aria-pressed", String(picker.picked?.id === item.id));
-  const name = document.createElement("span");
-  name.textContent = item.name;
-  option.append(name);
-  if (item.hint) {
-    const hint = document.createElement("span");
-    hint.className = "picker-hint";
-    hint.dir = "auto";
-    hint.textContent = item.hint;
-    option.append(hint);
-  }
-  option.addEventListener("click", () => pickItem(picker, item));
-  return option;
-}
-
-function pickItem(picker, item) {
-  picker.picked = item;
-  drawPicker(picker);
-  picker.settings.onPick(item);
-}
 
 function isMatch(item, words) {
   return `${item.name} ${item.id}`.toLowerCase().includes(words);
+}
+
+function addOption(picker, item) {
+  picker.list.append(makeOption(item, picker.picked?.id === item.id, (picked) => pickItem(picker, picked)));
 }
 
 function drawGroup(picker, group, items) {
@@ -36,15 +17,13 @@ function drawGroup(picker, group, items) {
     title.textContent = group.title;
     picker.list.append(title);
   }
-  for (const item of items) {
-    picker.list.append(makeOption(picker, item));
-  }
+  items.forEach((item) => addOption(picker, item));
 }
 
 function drawCustomOption(picker, typed, shown) {
   const known = picker.groups.some((group) => group.items.some((item) => item.id === typed));
   if (picker.settings.allowCustom && typed !== "" && !known) {
-    picker.list.append(makeOption(picker, { id: typed, name: `استخدم «${typed}»` }));
+    addOption(picker, { id: typed, name: typed, custom: true });
     return;
   }
   if (shown === 0) {
@@ -55,13 +34,12 @@ function drawCustomOption(picker, typed, shown) {
   }
 }
 
-export function drawPicker(picker) {
+function drawPicker(picker) {
   const typed = picker.search.value.trim();
-  const words = typed.toLowerCase();
   picker.list.innerHTML = "";
   let shown = 0;
   for (const group of picker.groups) {
-    const items = group.items.filter((item) => isMatch(item, words)).slice(0, SHOWN_LIMIT - shown);
+    const items = group.items.filter((item) => isMatch(item, typed.toLowerCase())).slice(0, SHOWN_LIMIT - shown);
     if (items.length > 0) {
       drawGroup(picker, group, items);
       shown += items.length;
@@ -70,25 +48,63 @@ export function drawPicker(picker) {
   drawCustomOption(picker, typed, shown);
 }
 
+function showPicked(picker) {
+  picker.trigger.innerHTML = "";
+  if (picker.picked) {
+    picker.trigger.append(makeItemName(picker.picked));
+  } else {
+    picker.trigger.append(picker.settings.label);
+  }
+}
+
+export function openPicker(picker, isOpen) {
+  picker.holder.dataset.open = String(isOpen);
+  picker.trigger.setAttribute("aria-expanded", String(isOpen));
+  if (isOpen) {
+    picker.search.focus();
+  }
+}
+
+function pickItem(picker, item) {
+  picker.picked = item;
+  showPicked(picker);
+  openPicker(picker, false);
+  picker.settings.onPick(item);
+}
+
 export function setPickerGroups(picker, groups, emptyText) {
   picker.groups = groups;
   picker.picked = null;
+  picker.search.value = "";
   picker.settings.emptyText = emptyText;
+  showPicked(picker);
   drawPicker(picker);
 }
 
+function makeTrigger(picker) {
+  const trigger = document.createElement("button");
+  trigger.type = "button";
+  trigger.className = "picker-trigger";
+  trigger.addEventListener("click", () => openPicker(picker, picker.holder.dataset.open !== "true"));
+  return trigger;
+}
+
 export function makeSearchPicker(holder, settings) {
-  const search = document.createElement("input");
-  search.type = "search";
-  search.className = "picker-search";
-  search.placeholder = settings.placeholder;
-  search.autocomplete = "off";
-  search.setAttribute("aria-label", settings.label);
-  const list = document.createElement("div");
-  list.className = "picker-list";
+  const picker = { holder: holder, groups: [], picked: null, settings: settings };
+  picker.trigger = makeTrigger(picker);
+  picker.search = document.createElement("input");
+  picker.search.type = "search";
+  picker.search.className = "picker-search";
+  picker.search.placeholder = settings.placeholder;
+  picker.search.autocomplete = "off";
+  picker.search.setAttribute("aria-label", settings.placeholder);
+  picker.list = document.createElement("div");
+  picker.list.className = "picker-list";
+  const panel = document.createElement("div");
+  panel.className = "picker-panel";
+  panel.append(picker.search, picker.list);
   holder.innerHTML = "";
-  holder.append(search, list);
-  const picker = { groups: [], picked: null, search: search, list: list, settings: settings };
-  search.addEventListener("input", () => drawPicker(picker));
+  holder.append(picker.trigger, panel);
+  picker.search.addEventListener("input", () => drawPicker(picker));
   return picker;
 }

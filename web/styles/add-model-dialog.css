@@ -56,10 +56,6 @@
   outline-offset: 2px;
 }
 
-.add-model-form:not([data-step="provider"]) #provider-picker .picker-list {
-  max-block-size: 132px;
-}
-
 .dialog-actions {
   display: flex;
   justify-content: flex-end;

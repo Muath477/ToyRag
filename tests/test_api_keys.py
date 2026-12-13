@@ -17,6 +17,7 @@ def test_saved_key_is_never_sent_back_in_full():
     assert add(client, "openai", "sk-secret-1234", "gpt-a").status_code == 200
     add(client, "openai", "", "gpt-b")
     openai = client.get("/api/providers").json()[0]
+    openai.pop("icon")
     assert openai == {"id": "openai", "label": "OpenAI", "popular": True, "saved": True,
                       "keyEnd": "1234", "models": ["gpt-a", "gpt-b"]}
     assert "sk-secret" not in client.get("/api/providers").text

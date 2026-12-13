@@ -25,10 +25,12 @@
 .picker-list {
   display: flex;
   flex-direction: column;
-  max-block-size: 220px;
+  max-block-size: 260px;
   padding: 4px;
   overflow-y: auto;
   overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
 }
 
 .picker-group {

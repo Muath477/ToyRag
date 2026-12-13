@@ -17,6 +17,9 @@ def clean_ollama_url(ollama_url):
 OLLAMA_URL = clean_ollama_url(read_setting("OLLAMA_HOST", "http://localhost:11434"))
 GOOSE_COMMAND = read_setting("TOYRAG_GOOSE_COMMAND", "goose")
 GOOSE_MODE = read_setting("TOYRAG_GOOSE_MODE", "approve")
+GOOSE_PROVIDERS_FOLDER = read_setting(
+    "TOYRAG_GOOSE_PROVIDERS_FOLDER", os.path.expanduser("~/.config/goose/custom_providers")
+)
 SKILLS_FOLDER = read_setting("TOYRAG_SKILLS_FOLDER", "skills")
 AGENTS_FOLDER = read_setting("TOYRAG_AGENTS_FOLDER", "agents")
 DATA_FOLDER = read_setting("TOYRAG_DATA_FOLDER", "data")
