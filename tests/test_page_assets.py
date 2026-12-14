@@ -5,10 +5,8 @@ from app.main import app
 
 PAGES = ["/", "/plugins", "/mcp", "/agents", "/workflows", "/settings"]
 FONTS = [
-    "lalezar-arabic",
-    "lalezar-latin",
-    "rubik-arabic",
-    "rubik-latin",
+    "alexandria-arabic",
+    "alexandria-latin",
     "plex-mono-500",
 ]
 
