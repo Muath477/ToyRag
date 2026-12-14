@@ -4,11 +4,13 @@
 
 <p align="center" dir="rtl">لابتوبك، ملصقاتك، ومساعدك على جهازك.</p>
 
+<p align="center"><img src="docs/media/tour.gif" alt="A tour of Toyrag: the slash menu, the agents page, a workflow, the local model catalogue, API providers and a plugin" width="760"></p>
+
 ## Why Toyrag
 
 - **Private by default.** The app listens on `127.0.0.1` only, and local models run through Ollama on your machine. Nothing leaves your laptop unless you pick an API model.
 - **Local first, API when you choose.** Pick the model per chat, or per step inside a workflow: a local model for the first steps and an API model for the last one, for example. The model menu says where each message goes.
-- **Arabic first.** The interface is right-to-left Arabic, with the fonts bundled in the app.
+- **Arabic first.** The interface is right-to-left Arabic, and its typeface ships inside the app, so it reads the same offline and on any machine.
 - **Yours to extend.** Write your own skills, agents and workflows, upload plugin zips, and add any MCP server by URL.
 - **You stay in charge of tools.** Every tool call shows a card in the chat that waits for your Allow or Reject.
 
@@ -35,6 +37,8 @@
 ## Quick start with Docker
 
 You need Docker Desktop.
+
+<p><img src="docs/media/quickstart.gif" alt="Four commands: clone the repo, enter the folder, start the containers, pull a local model" width="760"></p>
 
 ```bash
 git clone https://github.com/Muath477/toyrag.git
@@ -253,19 +257,22 @@ skills/     built-in skills
 agents/     200 built-in agents, one folder per category
 workflows/  8 built-in workflows
 tests/      tests with a fake goose
-docs/       requirements, design, plan, decisions and brand
+docs/       requirements, design, plan, decisions, brand and the project story
 ```
 
 ## Brand
 
-The app uses the navy and crimson theme of local-hero, with a dark mode first and a light mode from the sidebar button. See [ADR 011](docs/adr/011-local-hero-theme.md). The earlier sticker identity and its logo files are in [docs/brand](docs/brand/README.md).
+The app uses the navy and crimson theme of local-hero, dark mode first, with a light mode on the sidebar button. See [ADR 011](docs/adr/011-local-hero-theme.md). Headings and body text both run on Alexandria, which covers Arabic and Latin in one family, so an Arabic sentence with an English word in it keeps one rhythm. The earlier sticker identity and its logo files are in [docs/brand](docs/brand/README.md).
 
 ## Docs
+
+Start at [docs/README.md](docs/README.md) for the map, or jump straight in:
 
 - [Requirements](docs/01-requirements.md)
 - [Design](docs/03-design.md)
 - [Plan](docs/04-plan.md)
 - [Decisions](docs/adr/)
+- [How the project was built](docs/story/index.html), day by day
 
 ## License
 
