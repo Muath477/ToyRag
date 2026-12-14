@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>قصة Toyrag كاملة</title>
+<style>
+@font-face{font-family:"Alexandria";src:url("../../web/fonts/alexandria-arabic.woff2") format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:"Alexandria";src:url("../../web/fonts/alexandria-latin.woff2") format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:"IBM Plex Mono";src:url("../../web/fonts/plex-mono-500.woff2") format("woff2");font-weight:400 500;font-display:swap}
+:root{
+  color-scheme:dark;
+  --paper:#101319;
+  --panel:#161a21;
+  --raised:#1e232c;
+  --sunken:#0b0d12;
+  --line:#2a303b;
+  --line-soft:#21262f;
+  --ink:#eceff4;
+  --muted:#a3abb9;
+  --brand:#ff7a80;
+  --brand-fill:#c32330;
+  --on-brand:#ffffff;
+  --local:#5fcb8a;
+  --api:#e0a458;
+  --focus:#ff7a80;
+  --radius-s:8px;
+  --radius-m:12px;
+  --rail:290px;
+  --thread:700px;
+}
+[data-theme=light]{
+  color-scheme:light;
+  --paper:#f4f5f8;
+  --panel:#ffffff;
+  --raised:#eceef3;
+  --sunken:#141821;
+  --line:#dfe3ea;
+  --line-soft:#e8ebf1;
+  --ink:#141821;
+  --muted:#4a5160;
+  --brand:#c32330;
+  --brand-fill:#c32330;
+  --local:#15803d;
+  --api:#b45309;
+  --focus:#c32330;
+}
+
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scrollbar-color:var(--line) transparent}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font:16.5px/1.85 Alexandria,"Segoe UI",Tahoma,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  caret-color:var(--brand);
+  accent-color:var(--brand-fill);
+}
+::selection{background:var(--brand-fill);color:#fff}
+:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:4px}
+a{color:var(--brand);text-underline-offset:4px}
+h1,h2,h3{font-family:Alexandria,sans-serif;font-weight:600;margin:0;text-wrap:balance}
+h1{font-size:clamp(33px,4.8vw,50px);line-height:1.35}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.4}
+h3{font-size:18.5px;line-height:1.5;font-weight:600}
+p{margin:0;text-wrap:pretty}
+code,.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.mono{direction:ltr;unicode-bidi:isolate}
+table,.figures{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition-duration:.01ms!important}}
+
+.skip{position:absolute;inset-inline-start:-999px;top:8px;z-index:20;background:var(--brand-fill);color:var(--on-brand);padding:10px 16px;border-radius:var(--radius-s);text-decoration:none}
+.skip:focus{inset-inline-start:8px}
+
+.app{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);min-height:100vh}
+
+/* ---------- rail ---------- */
+.rail{
+  grid-column:1;
+  background:var(--panel);
+  border-inline-end:1px solid var(--line);
+  position:sticky;top:0;align-self:start;height:100vh;
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+}
+.brand{display:flex;align-items:center;gap:10px;padding:20px 20px 14px}
+.brand-mark{
+  width:34px;height:34px;border-radius:9px;background:var(--brand-fill);
+  display:grid;place-items:center;flex:none;
+}
+.brand-mark svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2}
+.brand-mark svg rect+rect{fill:#fff;stroke:none}
+.brand-name{font-family:Alexandria,sans-serif;font-size:20px;line-height:1.2}
+.brand-sub{display:block;font-size:12.5px;color:var(--muted);line-height:1.5}
+.rail-open{
+  margin:0 20px 16px;display:flex;align-items:center;justify-content:center;gap:8px;
+  background:var(--brand-fill);color:var(--on-brand);text-decoration:none;
+  min-height:44px;border-radius:var(--radius-s);font-weight:500;font-size:15px;
+  transition:filter .18s ease-out;
+}
+.rail-open:hover{filter:brightness(1.12)}
+.rail-nav{overflow-y:auto;padding:4px 12px 12px}
+.rail-nav h2{font-size:12.5px;font-weight:500;color:var(--muted);padding:0 8px 8px}
+.rail-nav ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.rail-nav a{
+  display:grid;grid-template-columns:52px minmax(0,1fr);align-items:center;gap:8px;
+  min-height:40px;padding:0 8px;border-radius:var(--radius-s);position:relative;
+  text-decoration:none;color:var(--ink);font-size:15px;
+  transition:background-color .15s ease-out;
+}
+.rail-nav a:hover{background:var(--raised)}
+.rail-nav a[aria-current=true]{background:var(--raised);color:var(--brand)}
+.rail-nav a[aria-current=true]::before{content:"";position:absolute;inset-inline-start:0;top:9px;bottom:9px;width:2px;border-radius:2px;background:var(--brand)}
+.rail-nav a[aria-current=true] .key{border-color:var(--brand);color:var(--brand)}
+.key{
+  font-family:"IBM Plex Mono",monospace;font-size:12.5px;direction:ltr;
+  border:1px solid var(--line);border-radius:5px;color:var(--muted);
+  padding:2px 0;text-align:center;transition:color .15s ease-out,border-color .15s ease-out;
+}
+.rail-foot{border-top:1px solid var(--line);padding:14px 20px 18px;display:grid;gap:10px}
+.runner{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--muted)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--local);flex:none}
+.rail-foot small{display:block;font-size:12.5px;color:var(--muted);line-height:1.6}
+
+/* ---------- top bar ---------- */
+.topbar{
+  position:sticky;top:0;z-index:8;
+  background:var(--paper);
+  border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:12px;
+  padding:10px clamp(16px,3vw,32px);min-height:56px;
+}
+.topbar strong{font-weight:500;font-size:15px}
+.topbar .sep{color:var(--muted)}
+.topbar time{font-size:13px;color:var(--muted)}
+.theme-toggle{
+  margin-inline-start:auto;font:inherit;font-size:14px;
+  min-height:38px;padding:0 14px;border-radius:var(--radius-s);
+  border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;
+  transition:border-color .15s ease-out;
+}
+.theme-toggle:hover{border-color:var(--brand)}
+
+/* ---------- thread ---------- */
+.thread{grid-column:2;padding:0 0 64px}
+.thread section[id]{scroll-margin-top:76px}
+.turn{padding:clamp(40px,5vw,74px) clamp(16px,3vw,32px) 0}
+.turn>.hold{max-width:var(--thread);margin-inline:auto}
+.turn.wide>.hold{max-width:1060px}
+.turn+.turn>.hold{border-top:1px solid var(--line-soft);padding-top:clamp(34px,4.4vw,56px)}
+.lead{color:var(--muted);max-width:58ch;margin-top:14px}
+h2+.lead{margin-top:10px}
+
+/* opening */
+.opening{padding-top:clamp(28px,4vw,48px)}
+.opening .span{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:14px;margin-bottom:18px}
+.opening h1 em{font-style:normal;color:var(--brand)}
+.opening .lead{font-size:17.5px;max-width:58ch;margin-top:18px}
+.window{
+  margin:30px 0 0;border:1px solid var(--line);border-radius:var(--radius-m);
+  background:var(--panel);overflow:hidden;
+}
+.window-bar{
+  display:flex;align-items:center;gap:10px;padding:9px 14px;
+  border-bottom:1px solid var(--line);background:var(--raised);
+  font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted);direction:ltr;
+}
+.window img{display:block;width:100%;height:auto}
+.window figcaption{padding:12px 16px;font-size:14.5px;color:var(--muted);border-top:1px solid var(--line-soft)}
+
+.figures{
+  margin-top:26px;border:1px solid var(--line);border-radius:var(--radius-m);background:var(--panel);
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+}
+.figures div{padding:14px 16px;border-inline-start:1px solid var(--line-soft)}
+.figures div:first-child{border-inline-start:0}
+.figures b{display:block;font-family:"IBM Plex Mono",monospace;font-size:26px;font-weight:500;line-height:1.2;color:var(--brand)}
+.figures span{display:block;font-size:13px;color:var(--muted);line-height:1.5;margin-top:4px}
+
+/* status list */
+.states{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:0;border-block:1px solid var(--line-soft)}
+.states li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;padding:18px 0;border-top:1px solid var(--line-soft)}
+.states li:first-child{border-top:0}
+.states h3{display:flex;align-items:center;gap:9px}
+.states .pin{width:9px;height:9px;border-radius:2px;flex:none}
+.states p{color:var(--muted)}
+
+/* transcript */
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:22px 0 8px;border:1px solid var(--line);border-radius:var(--radius-s);padding:4px;width:fit-content}
+.filters button{
+  font:inherit;font-size:14.5px;min-height:38px;padding:0 14px;cursor:pointer;
+  border:0;border-radius:5px;background:transparent;color:var(--muted);
+  transition:background-color .15s ease-out,color .15s ease-out;
+}
+.filters button:hover{color:var(--ink)}
+.filters button[aria-pressed=true]{background:var(--raised);color:var(--brand)}
+.dayline{display:flex;align-items:center;gap:12px;margin:30px 0 4px}
+.dayline span{font-size:20px;font-weight:600}
+.dayline i{flex:1;height:1px;background:var(--line)}
+.transcript{list-style:none;margin:0;padding:0}
+.transcript li{
+  display:grid;grid-template-columns:62px 14px minmax(0,1fr);gap:14px;
+  padding:14px 0;
+}
+.transcript .when{color:var(--muted);font-size:13px;padding-top:4px;text-align:end;font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
+.transcript .node{position:relative;justify-self:center;width:1px;background:var(--line)}
+.transcript .node::before{
+  content:"";position:absolute;top:6px;inset-inline-start:-4px;
+  width:9px;height:9px;border-radius:2px;background:var(--tone);
+  outline:3px solid var(--paper);
+}
+.transcript .kind{display:block;font-size:13px;color:var(--muted);margin-bottom:1px}
+.transcript h3{margin-bottom:2px}
+.transcript p{color:var(--muted);max-width:68ch}
+.transcript p b{color:var(--ink);font-weight:500}
+
+/* features */
+.features{display:grid;gap:0;border-block:1px solid var(--line-soft);margin-top:22px}
+.features details{border-top:1px solid var(--line-soft)}
+.features details:first-child{border-top:0}
+.features summary{
+  list-style:none;cursor:pointer;display:grid;
+  grid-template-columns:58px minmax(0,1fr) 28px;gap:14px;align-items:center;
+  padding:16px 4px;min-height:44px;
+}
+.features summary::-webkit-details-marker{display:none}
+.features summary:hover{background:var(--panel)}
+.features summary:hover h3{color:var(--brand)}
+.features details[open]{background:var(--panel)}
+.features .token{
+  font-family:"IBM Plex Mono",monospace;font-size:13px;direction:ltr;text-align:center;
+  border:1px solid var(--line);border-radius:6px;padding:7px 0;color:var(--brand);background:var(--panel);
+}
+.features small{display:block;color:var(--muted);font-size:14.5px;line-height:1.6}
+.features .sign{justify-self:center;color:var(--muted);font-family:"IBM Plex Mono",monospace;font-size:18px}
+.features details[open] .sign{color:var(--brand)}
+.features ul{margin:0;padding:0 72px 20px 4px;padding-inline:72px 4px;display:grid;gap:7px}
+.features li{color:var(--muted)}
+
+/* architecture stack */
+.stack{display:grid;gap:8px;margin-top:24px}
+.layer{border:1px solid var(--line);border-radius:var(--radius-m);background:var(--panel);padding:16px 18px}
+.layer h3{margin-bottom:4px}
+.layer p{color:var(--muted);font-size:15px}
+.layer.engine{background:var(--raised);border-color:var(--brand)}
+.layer.engine h3{color:var(--brand)}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.flow{display:grid;grid-template-columns:26px minmax(0,1fr);align-items:center;gap:12px;color:var(--muted);font-size:14px}
+.flow::before{content:"";justify-self:center;width:1px;height:30px;background:var(--line)}
+.group{border:1px dashed var(--line);border-radius:var(--radius-m);padding:10px;display:grid;gap:8px;align-content:start}
+.group>span{font-size:13px;color:var(--muted);padding-inline-start:6px}
+.group .layer{border-radius:var(--radius-s)}
+.compose{margin-top:14px;font-size:14.5px;color:var(--muted)}
+
+/* screens */
+.screens-ctl{display:flex;align-items:center;gap:8px;margin:20px 0 12px}
+.screens-count{margin-inline-start:4px;font-family:"IBM Plex Mono",monospace;font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+.screens-ctl button{
+  font:inherit;font-size:14.5px;min-height:44px;padding:0 14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;
+  border:1px solid var(--line);border-radius:var(--radius-s);background:var(--panel);color:var(--ink);
+  transition:border-color .15s ease-out;
+}
+.screens-ctl button:hover:not(:disabled){border-color:var(--brand)}
+.screens-ctl button:disabled{color:var(--muted);opacity:.5;cursor:default}
+.screens-ctl svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2}
+.screens{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px}
+.screens figure{flex:0 0 min(88%,780px);scroll-snap-align:center;margin:0}
+.screens img{aspect-ratio:1200/750;object-fit:cover}
+
+/* commands */
+.commands{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:24px}
+.command{border:1px solid var(--line);border-radius:var(--radius-m);background:var(--panel);padding:18px 20px}
+.command h3{margin-bottom:12px}
+.shell{border:1px solid var(--line);border-radius:var(--radius-s);background:var(--sunken);overflow:hidden}
+[data-theme=light] .shell{border-color:var(--sunken)}
+.shell-bar{display:flex;align-items:center;gap:10px;padding:7px 10px;border-bottom:1px solid rgba(255,255,255,.08)}
+.shell-bar span{font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:#9fa8b8;direction:ltr}
+.shell-bar button{
+  margin-inline-start:auto;font:inherit;font-size:12.5px;min-height:28px;padding:0 10px;cursor:pointer;
+  border:1px solid #39414f;border-radius:5px;background:transparent;color:#d9dee7;
+  transition:border-color .15s ease-out;
+}
+.shell-bar button:hover{border-color:#8f98a8}
+.shell pre{margin:0;padding:12px 14px;direction:ltr;text-align:start;white-space:pre-wrap;overflow-wrap:anywhere;color:#dfe4ec;font:13.5px/1.75 "IBM Plex Mono",monospace}
+.command .note{font-size:14px;color:var(--muted);margin-top:10px}
+
+/* audit */
+.audit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:24px}
+.audit h3{padding-bottom:10px;border-bottom:1px solid var(--line)}
+.audit ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:2px}
+.audit li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;padding:7px 0;align-items:start;color:var(--muted)}
+.audit svg{width:14px;height:14px;margin-top:6px;fill:none;stroke-width:2.4;stroke-linecap:round}
+.audit .done svg{stroke:var(--local)}
+.audit .open svg{stroke:var(--api)}
+
+/* fixes */
+.fixes{margin-top:24px;border-block:1px solid var(--line-soft)}
+.fixes .row{display:grid;grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr);gap:14px;align-items:center;padding:15px 0;border-top:1px solid var(--line-soft)}
+.fixes .row:first-child{border-top:0}
+.fixes dt,.fixes dd{margin:0}
+.fixes dt{color:var(--muted)}
+.fixes dd{color:var(--ink)}
+.fixes .to{justify-self:center;color:var(--brand);font-family:"IBM Plex Mono",monospace}
+
+/* tasks */
+.tasks{list-style:none;margin:24px 0 0;padding:0;counter-reset:task;display:grid;gap:0;border-block:1px solid var(--line-soft)}
+.tasks li{counter-increment:task;display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:14px;padding:16px 0;border-top:1px solid var(--line-soft);align-items:start}
+.tasks li:first-child{border-top:0}
+.tasks li::before{content:counter(task);font-family:"IBM Plex Mono",monospace;font-size:14px;color:var(--muted);padding-top:3px}
+.tasks p{color:var(--muted);margin-top:2px;max-width:62ch}
+.chip{font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:3px 11px;color:var(--muted);white-space:nowrap}
+.tasks li.now .chip{border-color:var(--brand);color:var(--brand)}
+
+/* pages */
+.pages{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pages a{
+  display:block;padding:15px 17px;border:1px solid var(--line);border-radius:var(--radius-m);
+  background:var(--panel);text-decoration:none;color:var(--ink);
+  transition:border-color .15s ease-out;
+}
+.pages a:hover{border-color:var(--brand)}
+.pages strong{display:block;font-weight:500}
+.pages span{display:block;font-size:14px;color:var(--muted);line-height:1.6;margin-top:3px}
+
+footer{padding:34px clamp(16px,3vw,32px) 0;color:var(--muted);font-size:14px}
+footer>div{max-width:var(--thread);margin-inline:auto;border-top:1px solid var(--line-soft);padding-top:20px}
+
+@media (max-width:1020px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .rail{grid-row:1;position:static;height:auto;border-inline-end:0;border-bottom:1px solid var(--line);grid-template-rows:auto}
+  .rail-nav{overflow-x:auto;padding:0 12px 12px}
+  .rail-nav h2{display:none}
+  .rail-nav ol{grid-auto-flow:column;grid-auto-columns:max-content;gap:6px}
+  .rail-nav a{grid-template-columns:auto;padding:0 14px;border:1px solid var(--line)}
+  .rail-nav .key{display:none}
+  .rail-foot{display:none}
+  .thread{grid-column:1;grid-row:2}
+  .figures{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .figures div:nth-child(3){border-inline-start:0}
+}
+@media (max-width:760px){
+  .commands,.audit,.pages,.pair,.states li{grid-template-columns:minmax(0,1fr)}
+  .states li{gap:4px}
+  .audit{gap:22px}
+  .fixes .row{grid-template-columns:minmax(0,1fr);gap:4px}
+  .fixes .to{justify-self:start;transform:rotate(90deg)}
+  .transcript li{grid-template-columns:minmax(0,1fr);gap:2px}
+  .transcript .when{padding-top:0}
+  .topbar time,.topbar .sep{display:none}
+  .topbar strong{font-size:14.5px}
+  .features summary{grid-template-columns:50px minmax(0,1fr) 24px;gap:10px}
+  .features ul{padding-inline:60px 4px}
+  .figures{grid-template-columns:minmax(0,1fr)}
+  .figures div{border-inline-start:0;border-top:1px solid var(--line-soft)}
+  .figures div:first-child{border-top:0}
+}
+</style>
+</head>
+<body>
+
+<a class="skip" href="#thread">تخطَّ إلى المحتوى</a>
+
+<div class="app">
+
+  <aside class="rail">
+    <div>
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><rect x="9.5" y="9.5" width="5" height="5" rx="1.6"/></svg></span>
+        <span class="brand-name">Toyrag<small class="brand-sub">سجل المشروع · ديسمبر 2026</small></span>
+      </div>
+      <a class="rail-open" href="https://github.com/Muath477/ToyRag">افتح الريبو على GitHub</a>
+    </div>
+
+    <nav class="rail-nav" aria-label="أقسام الصفحة">
+      <h2>الأقسام</h2>
+      <ol>
+        <li><a href="#now"><span class="key">status</span><span>وين وصلنا</span></a></li>
+        <li><a href="#timeline"><span class="key">log</span><span>الخط الزمني</span></a></li>
+        <li><a href="#features"><span class="key">/ @ #</span><span>المميزات</span></a></li>
+        <li><a href="#arch"><span class="key">arch</span><span>المعمارية</span></a></li>
+        <li><a href="#screens"><span class="key">ui</span><span>الشاشات</span></a></li>
+        <li><a href="#run"><span class="key">run</span><span>التشغيل والتحديث</span></a></li>
+        <li><a href="#tested"><span class="key">tests</span><span>انفحص وما انفحص</span></a></li>
+        <li><a href="#fixes"><span class="key">fix</span><span>مشاكل وحلول</span></a></li>
+        <li><a href="#next"><span class="key">next</span><span>الخطوة الجاية</span></a></li>
+      </ol>
+    </nav>
+
+    <div class="rail-foot">
+      <p class="runner"><span class="dot" aria-hidden="true"></span><bdi class="mono">qwen3.5:4b</bdi> · محلي على لابتوبك</p>
+      <small>الخادم مربوط على <bdi class="mono">127.0.0.1</bdi> فقط، وما ينفتح من برّا جهازك.</small>
+    </div>
+  </aside>
+
+  <main class="thread" id="thread">
+
+    <div class="topbar">
+      <strong>قصة Toyrag كاملة</strong>
+      <span class="sep" aria-hidden="true">·</span>
+      <time datetime="2026-12-14">آخر تحديث 14 ديسمبر</time>
+      <button type="button" class="theme-toggle" id="theme">الوضع الفاتح</button>
+    </div>
+
+    <section class="turn opening">
+      <div class="hold">
+        <p class="span">ثلاثة أيام · من 12 إلى 14 ديسمبر 2026</p>
+        <h1>من فكرة إلى منصة شغّالة <em>على لابتوبك</em></h1>
+        <p class="lead">هذي الصفحة تحكي كل اللي صار في Toyrag: الفكرة، البحث، الهوية، البناء، أول تشغيل على جهازك، والمشاكل اللي حلّيناها. وفي آخرها اللي انفحص فعلاً واللي باقي.</p>
+
+        <figure class="window">
+          <div class="window-bar"><bdi>localhost:8000 / login</bdi></div>
+          <img src="img/login-dark.webp" alt="صفحة الدخول في Toyrag بالوضع الداكن: دخول بقوقل أو بالبريد وكلمة المرور" width="1200" height="750">
+          <figcaption>صفحة الدخول كما تظهر على جهازك.</figcaption>
+        </figure>
+
+        <div class="figures">
+          <div><b>70</b><span>كوميت باسمك</span></div>
+          <div><b>200</b><span>وكيل في 10 تخصصات</span></div>
+          <div><b>25</b><span>مزوّد API</span></div>
+          <div><b>222</b><span>عائلة موديل محلي</span></div>
+          <div><b>297</b><span>اختبار آلي ناجح</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="turn" id="now">
+      <div class="hold">
+        <h2>وين وصلنا الحين</h2>
+        <p class="lead">Toyrag منصة محادثة عربية تشتغل على لابتوبك داخل Docker. تختار لكل محادثة موديل محلي من Ollama أو موديل API، وتستدعي سكلزك ووكلاءك من داخل الشات.</p>
+        <ul class="states">
+          <li>
+            <h3><span class="pin" style="background:var(--local)" aria-hidden="true"></span>اللي يشتغل</h3>
+            <p>الدخول بقوقل شغّال على لابتوبك، وDocker يقوم، و<bdi class="mono">qwen3.5:4b</bdi> منزّل. الشات والبلوقنات والوكلاء والورك فلو وMCP كلها موجودة في الريبو.</p>
+          </li>
+          <li>
+            <h3><span class="pin" style="background:var(--api)" aria-hidden="true"></span>ما تجرّب للحين</h3>
+            <p>واتساب على جوال حقيقي، ومفاتيح API حقيقية، وجودة Qwen في استدعاء الأدوات على جهازك. هذي كلها مكتوبة ومختبرة على سيرفرات وهمية بس.</p>
+          </li>
+          <li>
+            <h3><span class="pin" style="background:var(--brand)" aria-hidden="true"></span>الخطوة الجاية</h3>
+            <p>اختبار Qwen على 20 طلب بالأدوات. هذا يحسم هل المحلي يكفي للشغل اليومي، أو تعتمد على API للمهام الثقيلة.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="turn" id="timeline">
+      <div class="hold">
+        <h2>الخط الزمني</h2>
+        <p class="lead">كل مرحلة بوقت الرياض. فلتر حسب النوع عشان تشوف مسار الفكرة أو التصميم أو البناء لحاله.</p>
+        <div class="filters" role="group" aria-label="فلتر الخط الزمني">
+          <button type="button" data-kind="all" aria-pressed="true">الكل</button>
+          <button type="button" data-kind="idea" aria-pressed="false">الفكرة والبحث</button>
+          <button type="button" data-kind="design" aria-pressed="false">الهوية والتصميم</button>
+          <button type="button" data-kind="build" aria-pressed="false">البناء</button>
+          <button type="button" data-kind="fix" aria-pressed="false">تشغيل وإصلاح</button>
+        </div>
+        <div id="timeline-body"></div>
+      </div>
+    </section>
+
+    <section class="turn" id="features">
+      <div class="hold">
+        <h2>المميزات</h2>
+        <p class="lead">افتح أي سطر عشان تشوف تفاصيله. كل اللي هنا موجود في الريبو على فرع main.</p>
+        <div class="features" id="features-body"></div>
+      </div>
+    </section>
+
+    <section class="turn wide" id="arch">
+      <div class="hold">
+        <h2>المعمارية ببساطة</h2>
+        <p class="lead">ما بنينا محرك وكيل من الصفر. Toyrag واجهة وخادم فوق goose، وgoose هو اللي يكلّم الموديل والأدوات. كذا أخذت قوة محرك جاهز وأضفت اللي ناقصه: العربي، و<bdi class="mono">/</bdi> و<bdi class="mono">@</bdi> و<bdi class="mono">#</bdi>، والصلاحيات.</p>
+        <div class="stack">
+          <div class="layer">
+            <h3>أنت في المتصفح</h3>
+            <p>واجهة عربية RTL على <bdi class="mono">localhost:8000</bdi>. فيها <bdi class="mono">/</bdi> للسكلز و<bdi class="mono">@</bdi> للوكلاء و<bdi class="mono">#</bdi> للورك فلو.</p>
+          </div>
+          <p class="flow">الرسائل تمشي عبر WebSocket</p>
+          <div class="pair">
+            <div class="layer">
+              <h3>خادم Toyrag</h3>
+              <p>FastAPI. يدير الدخول، والبلوقنات، والوكلاء، والصلاحيات، والذاكرة، ويبني سياق الحساب لكل محادثة.</p>
+            </div>
+            <div class="layer">
+              <h3>قواعد البيانات المحلية</h3>
+              <p>SQLite: الحسابات في <bdi class="mono">users.db</bdi>، والذاكرة لكل حساب في <bdi class="mono">memory.db</bdi>، والبحث في المحادثات بـ FTS5.</p>
+            </div>
+          </div>
+          <p class="flow">يكلّم goose عبر ACP</p>
+          <div class="layer engine">
+            <h3>goose: المحرك</h3>
+            <p>يدير جلسة الموديل، ويطلب الأدوات، ويرجع كل طلب أداة لبطاقة صلاحية تضغط عليها أنت.</p>
+          </div>
+          <p class="flow">يختار الموديل والأدوات</p>
+          <div class="pair">
+            <div class="group">
+              <span>الموديلات</span>
+              <div class="layer"><h3>Ollama محلي</h3><p>Qwen على جهازك. السياق 16384 والموديل يبقى محمّل ساعة.</p></div>
+              <div class="layer"><h3>مزوّدين API</h3><p>25 مزوّد، تحط مفتاحك في الإعدادات وتختار الموديل لكل محادثة.</p></div>
+            </div>
+            <div class="group">
+              <span>الأدوات عبر MCP</span>
+              <div class="layer"><h3>واتساب</h3><p>Toyrag نفسه يقدّمه على <bdi class="mono">/mcp/whatsapp</bdi>.</p></div>
+              <div class="layer"><h3>المتصفح</h3><p>حاوية Playwright MCP على المنفذ 8931.</p></div>
+              <div class="layer"><h3>سيرفراتك</h3><p>تضيفها برابط أو بأمر مثل <bdi class="mono">npx</bdi>.</p></div>
+            </div>
+          </div>
+        </div>
+        <p class="compose">كل هذا داخل Docker Compose بثلاث خدمات: <bdi class="mono">toyrag</bdi> و<bdi class="mono">ollama</bdi> و<bdi class="mono">browser</bdi>. الموديلات والبيانات محفوظة في volumes، فما تضيع لو أعدت البناء.</p>
+      </div>
+    </section>
+
+    <section class="turn wide" id="screens">
+      <div class="hold">
+        <h2>الشاشات</h2>
+        <p class="lead">لقطات من النسخة اللي في الريبو، مصوّرة في متصفح على السحابة. اسحب أو استخدم الأزرار.</p>
+        <div class="screens-ctl">
+          <button type="button" id="screens-prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>السابق</button>
+          <button type="button" id="screens-next">التالي<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <p class="screens-count" id="screens-count" aria-live="polite">1 / 7</p>
+        </div>
+        <div class="screens" id="screens-body" tabindex="0" aria-label="معرض الشاشات"></div>
+      </div>
+    </section>
+
+    <section class="turn" id="run">
+      <div class="hold">
+        <h2>التشغيل والتحديث</h2>
+        <p class="lead">لازم يكون Docker Desktop شغّال قبل أي أمر. وإذا عندك Ollama مثبّت على ويندوز نفسه، طفّه عشان ما ياخذ المنفذ 11434.</p>
+        <div class="commands">
+          <div class="command">
+            <h3>أول تشغيل على ويندوز</h3>
+            <div class="shell">
+              <div class="shell-bar"><span>powershell</span><button type="button" class="copy">انسخ</button></div>
+              <pre>cd C:\Users\moath\ToyRag
+powershell -ExecutionPolicy Bypass -File .\start-windows.ps1</pre>
+            </div>
+            <p class="note">بعدها افتح <bdi class="mono">localhost:8000</bdi> وسجّل دخول.</p>
+          </div>
+          <div class="command">
+            <h3>كل ما ينزل تحديث</h3>
+            <div class="shell">
+              <div class="shell-bar"><span>powershell</span><button type="button" class="copy">انسخ</button></div>
+              <pre>cd C:\Users\moath\ToyRag
+git pull
+docker compose up -d --build</pre>
+            </div>
+            <p class="note">بعدها اضغط Ctrl+Shift+R في كروم مرة وحدة، لأنه أحياناً يحتفظ بالواجهة القديمة.</p>
+          </div>
+          <div class="command">
+            <h3>تنزيل موديل محلي يدوياً</h3>
+            <div class="shell">
+              <div class="shell-bar"><span>bash</span><button type="button" class="copy">انسخ</button></div>
+              <pre>docker exec toyrag-ollama-1 ollama pull qwen3.5:4b</pre>
+            </div>
+            <p class="note">أو نزّله من الإعدادات بضغطة مع شريط تقدّم.</p>
+          </div>
+          <div class="command">
+            <h3>إذا المنفذ 11434 مشغول</h3>
+            <div class="shell">
+              <div class="shell-bar"><span>powershell</span><button type="button" class="copy">انسخ</button></div>
+              <pre>Get-Process "ollama*" | Stop-Process -Force</pre>
+            </div>
+            <p class="note">هذا يطفي Ollama اللي على ويندوز، وToyrag يستخدم النسخة اللي داخل Docker.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="turn" id="tested">
+      <div class="hold">
+        <h2>اللي انفحص واللي ما انفحص</h2>
+        <p class="lead">الاختبارات الآلية كثيرة، لكن أغلبها على نسخ وهمية من goose وOllama وواتساب. هذي القائمة الصريحة.</p>
+        <div class="audit">
+          <div>
+            <h3>انفحص فعلاً</h3>
+            <ul id="tested-done"></ul>
+          </div>
+          <div>
+            <h3>ما انفحص للحين</h3>
+            <ul id="tested-open"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="turn" id="fixes">
+      <div class="hold">
+        <h2>مشاكل صارت وكيف انحلّت</h2>
+        <p class="lead">أغلبها طلع لما شغّلت المنصة على لابتوبك. كل وحدة صار لها إصلاح في الريبو أو خطوة تسويها مرة وحدة.</p>
+        <dl class="fixes" id="fixes-body"></dl>
+      </div>
+    </section>
+
+    <section class="turn" id="next">
+      <div class="hold">
+        <h2>المفتوح والخطوة الجاية</h2>
+        <p class="lead">الأربع الأولى هي اللي تفرق فعلاً. الباقي تحسينات اختيارية.</p>
+        <ol class="tasks" id="tasks-body"></ol>
+      </div>
+    </section>
+
+
+    <footer>
+      <div>الأرقام من سجل الريبو وملاحظات كل مرحلة. آخر تحديث للصفحة: 14 ديسمبر 2026.</div>
+    </footer>
+
+  </main>
+</div>
+
+<script>
+{
+const kinds={
+  idea:["الفكرة والبحث","var(--brand)"],
+  design:["الهوية والتصميم","var(--api)"],
+  build:["البناء","var(--local)"],
+  fix:["تشغيل وإصلاح","var(--muted)"]
+};
+
+const timeline=[
+["12 ديسمبر","","idea","فكرة Toyrag","منصة محادثة محلية: سكلز وبلوقنات بـ /، وإضافة MCP، وQwen على جهازك أو أي API، وبياناتك ما تطلع. فكّرنا فيها خطوة خطوة، وطلعت <b>منصة تحكم</b>: أنت تختار محلي أو API لكل مهمة."],
+["12 ديسمبر","22:10","idea","بحث السوق","النتيجة: لا تبني المحرك من الصفر. ابنِ واجهتك العربية فوق <b>goose</b> مع Ollama وQwen. ما فيه منصة تستدعي السكلز بـ / داخل الشات، وما فيه وحدة تدعم العربي RTL كامل."],
+["12 ديسمبر","22:17","idea","اختبار الفكرة ضد المخاطر","التقييم <b>20 من 50</b>. أكبر خطر: Qwen الصغير ضعيف في استدعاء الأدوات. التوصية كانت تجربة أسبوع على goose قبل البناء."],
+["12 ديسمبر","22:22","idea","مستند الفكرة الكامل","كل شي في مستند واحد: البطاقة، السوق، التقييم، التجربة، والمصادر."],
+["12 ديسمبر","22:31","idea","صفحة مقارنة المنصات","14 منصة على احتياجاتك. Toyrag أخذ 8 من 10 وgoose أخذ 8.5."],
+["12 ديسمبر","22:41","design","20 هوية بصرية","رفضت أول 3 اتجاهات، فطلعت 20 هوية جديدة. اخترنا <b>مكعبات الخشب</b> مع ترتيب مكوّنات يشبه تطبيقات المحادثة المعروفة."],
+["12 ديسمبر","23:20","build","النسخة الأولى في الريبو","شات، سكلز بـ /، رفع بلوقن مع عرض محتواه، Docker مع Ollama، صلاحيات الأدوات، MCP، والمحادثات المحفوظة. كل الكوميتات باسمك."],
+["13 ديسمبر","06:56","build","200 وكيل و @teams","10 تخصصات × 20 وكيل. تستدعيهم بـ @، وتشغّل فريق بالتتابع مع دمج نهائي، و<b>@teams agents=N</b> يختار لك N وكيل بلا حد."],
+["13 ديسمبر","07:33","build","الورك فلو ووكلائي والخطوط","ورك فلو بـ # كل خطوة بموديلها، صفحة وكلائك، تسميات الصلاحيات بالعربي، الخطوط داخل الحزمة، سكربت ويندوز، ورخصة MIT."],
+["13 ديسمبر","09:23","design","هوية لابتوب الملصقات","بعد 30 هوية كمواقع، استقرت الهوية على <b>لابتوب الملصقات</b>: خط Lalezar، وبرتقالي وأزرق وأصفر، وإطار حبر مع ظل تحت كل شي ينضغط."],
+["13 ديسمبر","13:59","fix","جولة تجهيز الإطلاق","فريق مراجعة صلّح Docker وسكربت ويندوز وأخطاء في الخادم، وحمى اتصال الشات بفحص المصدر، وكتب الـ README وقرارات المعمارية."],
+["13 ديسمبر","العصر","fix","أول تشغيل على لابتوبك","شغّلته بـ Docker Desktop. طفّينا Ollama ويندوز عشان المنفذ، ونزّلنا qwen3.5:4b، ورفعنا السياق لـ 16384 بعد ما طاح من أول رسالة."],
+["13 ديسمبر","15:28","design","دمج واجهة local-hero","أخذنا الثيم والترتيب من ريبو local-hero القديم: كحلي وأحمر، وترتيب مألوف للمحادثة، وصفحة إعدادات لمفاتيح API."],
+["13 ديسمبر","16:24","build","المزوّدين والموديلات المحلية","25 مزوّد بشعاراتهم وقوائم موديلات حيّة. وكل موديلات Ollama الـ 222 مع حاسبة تقول لك: يمشي، بطيء، أو ما يشتغل على جهازك."],
+["13 ديسمبر","18:42","build","الدخول والبلوقنات و MCP بأمر","دخول بالبريد أو قوقل، نافذة إضافة موديل، تنزيل بضغطة مع شريط تقدّم، كل بلوقن داخل zip كبير كبطاقة لحاله، وسيرفرات MCP تشتغل بأمر."],
+["13 ديسمبر","20:16","fix","السرعة","رد الموديل المحلي كان بطيء. صار <b>نداء واحد للموديل لكل رسالة</b>، والأدوات 6 بدل الكل، وعداد انتظار، ورسائل أخطاء بالعربي."],
+["13 ديسمبر","22:18","build","واتساب","عميل واتساب MCP، ووكيل رد آلي يتعلم أسلوبك، وصفحة له، والسيرفر داخل Docker."],
+["14 ديسمبر","00:38","build","واتساب من الشات","Toyrag صار يقدّم أدوات واتساب بنفسه عبر MCP، ورمز QR يطلع داخل الشات، والربط يصير بدون ما يحتاج الموديل يفهم."],
+["14 ديسمبر","00:52","build","الذاكرة والبحث وربط المواقع","ذاكرة لكل حساب، بحث في المحادثات السابقة، وكل محادثة تعرف حالة حسابك من أول رسالة. وتكتب «واتس» ويفهم إنك تقصد واتساب."],
+["14 ديسمبر","01:02","build","آخر كوميت","إرسال وقراءة رسائل واتساب، أزرار سريعة، ومنتقي ثيمات."]
+];
+
+const features=[
+["/","شات مع اختيار الموديل","ردود Markdown وموديل مختلف لكل محادثة",["تختار موديل محلي أو API من أسفل مربع الكتابة","الردود تنعرض Markdown: عناوين وقوائم وكود","عداد انتظار وأزرار تشغيل تحت الرد","المحادثات محفوظة وتقدر تحذفها مع تأكيد"]],
+["zip","البلوقنات والسكلز","ترفع zip وتشوف محتواه وتستدعيه بـ /",["رفع بلوقن مع عرض ملفاته","كل بلوقن داخل zip كبير يطلع كبطاقة لحاله","تبويبات للسكلز والوكلاء والملفات، ومفتاح تشغيل وإيقاف","سكلز البلوقن تطلع في قائمة / باسم plugin:skill"]],
+["@","200 وكيل وفرق","10 تخصصات، وتشغيل فريق كامل",["تستدعي أي وكيل بـ @ داخل الرسالة","@teams agents=N يختار أنسب N وكيل بدون حد أعلى","الفريق يشتغل بالتتابع ويدمج النتيجة في رد واحد","صفحة وكلائي تضيف فيها وكيلك الخاص، ووكلاء البلوقنات يتحمّلون تلقائياً"]],
+["#","الورك فلو","خطوات محفوظة كل وحدة بموديلها",["تستدعيه بـ # من الشات","كل خطوة لها موديل مختلف: محلي للخفيف وAPI للثقيل","ملفات JSON داخل مجلد workflows"]],
+["4B","الموديلات المحلية","Ollama مع حاسبة توافق لجهازك",["222 عائلة موديل من Ollama في الإعدادات","حاسبة على 16GB رام و2GB كرت: يمشي، بطيء، أو ما يشتغل","تنزيل بضغطة مع شريط تقدّم","الافتراضي qwen3.5:4b، والسياق 16384، والموديل يبقى محمّل ساعة"]],
+["API","25 مزوّد API","مفتاحك في الإعدادات وقائمة موديلات حيّة",["OpenAI وAnthropic وGoogle وOpenRouter وغيرهم بشعاراتهم","قائمة الموديلات تنجاب مباشرة من المزوّد","تحت الرسالة تنبيه إن المحادثة بتروح للمزوّد"]],
+["MCP","الأدوات والصلاحيات","بطاقة موافقة لكل أداة",["كل طلب أداة يطلع لك ببياناته: اسمح هالمرة، اسمح دايماً، أو ارفض","تضيف سيرفر MCP برابط أو بأمر مثل npx","متصفح Playwright جاهز في حاوية لحاله"]],
+["QR","واتساب","ربط من الشات ورد آلي بأسلوبك",["رمز QR يطلع داخل الشات وتمسحه من جوالك","يتعلم أسلوبك ويرد في الساعات اللي تحددها","كل رد آلي فيه علامة «رد آلي»، وما يرد في القروبات، وحد أقصى 3 ردود للمحادثة في الساعة","إرسال وقراءة رسائل وتقرير. نشر الحالة غير مدعوم"]],
+["ID","الحساب والذاكرة","دخول، ذاكرة لكل حساب، وبحث في محادثاتك",["دخول بالبريد وكلمة المرور، أو بقوقل","ذاكرة خاصة لكل حساب","يجيب أهم 4 مقاطع من محادثاتك السابقة لما تفيد","يفهم الأسماء المختصرة مثل «واتس»، وربط المواقع يصير عبر المتصفح"]],
+["ms","السرعة","نداء واحد للموديل لكل رسالة",["إيقاف تسمية الجلسة بالموديل","التفكير مقفل لموديلات Ollama","الأدوات المرسلة للموديل 6 بس، وقائمة الفريق 30 وكيل"]],
+["Aa","الهوية والثيمات","من لابتوب الملصقات إلى ثيم الواجهة الحالي",["هوية الملصقات: Lalezar وRubik، وبرتقالي وأزرق وأصفر","الواجهة الحالية على ثيم local-hero الكحلي والأحمر","منتقي ثيمات، وفاتح وداكن"]],
+["box","Docker وويندوز","تشغيل بأمر واحد على لابتوبك",["Docker Compose بثلاث خدمات وvolumes للبيانات والموديلات","سكربت start-windows.ps1 لأول تشغيل","الخادم مربوط على 127.0.0.1 بس، فما ينفتح من برّا جهازك","رخصة MIT"]]
+];
+
+const screens=[
+["slash-dark","قائمة / تعرض السكلز وسكلز البلوقنات مجمّعة","chat"],
+["plugin-overview-dark","صفحة البلوقن: نظرة عامة مع التبويبات","plugins"],
+["agents-dark","صفحة الوكلاء","agents"],
+["workflows-light","الورك فلو بالوضع الفاتح","workflows"],
+["catalog-dark","كتالوج الموديلات المحلية مع حاسبة التوافق","settings / models"],
+["providers-logos-dark","مزوّدين API بشعاراتهم","settings / providers"],
+["chat-md-dark","محادثة قبل إصلاح ربط واتساب: الموديل الصغير ما عرف يستدعي الأداة","chat"]
+];
+
+const tested=["297 اختبار آلي ناجح على الخادم والواجهة","تشغيل كامل مع goose الحقيقي 1.63 وOllama وهمي","فحص الوصولية: صفر أخطاء على 6 صفحات بالوضعين","لقطات الشاشات في متصفح على السحابة","Docker على لابتوبك وتنزيل qwen3.5:4b","الدخول بقوقل على لابتوبك","واتساب على سيرفر وهمي"];
+const untested=["ربط واتساب بجوال حقيقي ومسح QR","جودة Qwen وسرعته في استدعاء الأدوات على جهازك","مفاتيح API حقيقية ونداءات للمزوّدين","حاوية متصفح Playwright نفسها","المواقع اللي تحتاج دخول: Gmail وInstagram وX وLinkedIn ما تنربط","المحادثات لكل مستخدم: المحادثات للحين مشتركة، والذاكرة بس لكل حساب","نشر حالة واتساب: غير مدعوم"];
+
+const fixes=[
+["Docker Desktop ما كان شغّال","شغّلته قبل الأوامر"],
+["المنفذ 11434 ماخذه Ollama ويندوز","طفّيته بأمر واحد، وToyrag صار يستخدم نسخة Docker"],
+["الموديل مو منزّل","نزّلنا qwen3.5:4b داخل حاوية Ollama"],
+["«كيف الحال» طيّحت الموديل: السياق تعدّى الحد","السياق صار 16384، والخطأ صار يطلع بالعربي"],
+["الواجهة ما فيها مكان لمفاتيح API","دمجنا local-hero وأضفنا صفحة إعدادات"],
+["GitHub فيه 180 وكيل بدل 200","سطر data/ في gitignore كان يخفي مجلد وكلاء، وصار /data/"],
+["qwen2.5:1.5b ما استدعى أداة ربط واتساب","الشات صار يلقط الطلبات القصيرة ويربط قبل ما يوصل للموديل"],
+["المحادثات ما تعرف حالة حسابك","كل محادثة تبدأ بسياق الحساب، مع ذاكرة لكل حساب"],
+["مفاتيح قوقل انحطت في .env.example بالغلط","انتقلت لملف .env، ولا ترفع .env.example فيه مفاتيح"],
+["حد الاستخدام الأسبوعي وقّف جولة الـ 40 وكيل","وقفنا الدفعة الثالثة وكمّلنا بالباقي"]
+];
+
+const tasks=[
+["اختبر Qwen على الأدوات","20 طلب × مرتين على qwen3.5:4b. إذا نجح 26 من 40 أو أكثر، المحلي يكفي للشغل اليومي. هذا أول بند في docs/04-plan.md.",0],
+["اربط واتساب بجوالك","امسح QR من الشات وجرّب الرد الآلي على محادثة وحدة قبل ما تفتحه للكل.",0],
+["جرّب مفتاح API واحد","حط مفتاح مزوّد واحد وشوف إن القائمة تنجاب والرد يرجع.",0],
+["غيّر الـ client secret في قوقل","لأنه ظهر في لقطة شاشة. إذا غيّرته من قبل، تجاهل هذا البند.",0],
+["محادثات لكل مستخدم","الحين المحادثات مشتركة بين الحسابات. يهمك لو بيستخدمه أحد غيرك.",1],
+["تشديد الأمان","التحقق من GOOSE_MODE، وقائمة مسموحة لمتغيرات goose ولـ Host.",1],
+["تحديث كتيّب الهوية والوثائق","ملف PDF الكتيّب قديم، وبعض قرارات المعمارية تحتاج مراجعة.",1]
+];
+
+const timelineBody=document.getElementById("timeline-body");
+function drawTimeline(kind){
+  let html="",day="";
+  for(const row of timeline){
+    if(kind!=="all"&&row[2]!==kind) continue;
+    if(row[0]!==day){
+      if(day) html+="</ol>";
+      day=row[0];
+      html+='<div class="dayline"><span>'+day+'</span><i aria-hidden="true"></i></div><ol class="transcript">';
+    }
+    const kindInfo=kinds[row[2]];
+    html+='<li style="--tone:'+kindInfo[1]+'"><div class="when"><time>'+(row[1]||"—")+'</time></div>'
+      +'<div class="node" aria-hidden="true"></div>'
+      +'<div><span class="kind">'+kindInfo[0]+'</span><h3>'+row[3]+'</h3><p>'+row[4]+'</p></div></li>';
+  }
+  timelineBody.innerHTML=html+(day?"</ol>":"");
+}
+drawTimeline("all");
+for(const button of document.querySelectorAll(".filters button")){
+  button.addEventListener("click",()=>{
+    for(const other of document.querySelectorAll(".filters button")) other.setAttribute("aria-pressed",other===button?"true":"false");
+    drawTimeline(button.dataset.kind);
+  });
+}
+
+document.getElementById("features-body").innerHTML=features.map(feature=>
+  '<details><summary><span class="token">'+feature[0]+'</span>'
+  +'<span><h3>'+feature[1]+'</h3><small>'+feature[2]+'</small></span>'
+  +'<span class="sign" aria-hidden="true">+</span></summary>'
+  +'<ul>'+feature[3].map(line=>"<li>"+line+"</li>").join("")+'</ul></details>'
+).join("");
+
+const screensBody=document.getElementById("screens-body");
+screensBody.innerHTML=screens.map(screen=>
+  '<figure class="window"><div class="window-bar"><bdi>'+screen[2]+'</bdi></div>'
+  +'<img src="img/'+screen[0]+'.webp" alt="'+screen[1]+'" loading="lazy" width="1200" height="750">'
+  +'<figcaption>'+screen[1]+'</figcaption></figure>'
+).join("");
+const screensPrev=document.getElementById("screens-prev");
+const screensNext=document.getElementById("screens-next");
+const screensCount=document.getElementById("screens-count");
+function currentScreen(){
+  const items=[...screensBody.children];
+  const view=screensBody.getBoundingClientRect();
+  const index=items.findIndex(item=>{
+    const box=item.getBoundingClientRect();
+    return box.right>view.left+10&&box.left<view.right-10;
+  });
+  return index<0?0:index;
+}
+function showScreenCount(){
+  const index=currentScreen();
+  screensCount.textContent=(index+1)+" / "+screens.length;
+  screensPrev.disabled=index===0;
+  screensNext.disabled=index===screens.length-1;
+}
+function moveScreens(step){
+  const items=[...screensBody.children];
+  const index=Math.max(0,Math.min(items.length-1,currentScreen()+step));
+  items[index].scrollIntoView({behavior:"smooth",block:"nearest",inline:"center"});
+}
+screensBody.addEventListener("scroll",showScreenCount,{passive:true});
+showScreenCount();
+screensNext.addEventListener("click",()=>moveScreens(1));
+screensPrev.addEventListener("click",()=>moveScreens(-1));
+screensBody.addEventListener("keydown",event=>{
+  if(event.key==="ArrowLeft"){event.preventDefault();moveScreens(1)}
+  if(event.key==="ArrowRight"){event.preventDefault();moveScreens(-1)}
+});
+
+const checkMark='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg>';
+const openMark='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+document.getElementById("tested-done").innerHTML=tested.map(item=>'<li class="done">'+checkMark+"<span>"+item+"</span></li>").join("");
+document.getElementById("tested-open").innerHTML=untested.map(item=>'<li class="open">'+openMark+"<span>"+item+"</span></li>").join("");
+
+document.getElementById("fixes-body").innerHTML=fixes.map(fix=>
+  '<div class="row"><dt>'+fix[0]+'</dt><span class="to" aria-hidden="true">←</span><dd>'+fix[1]+'</dd></div>'
+).join("");
+
+document.getElementById("tasks-body").innerHTML=tasks.map(task=>
+  '<li class="'+(task[2]?"later":"now")+'"><div><h3>'+task[0]+'</h3><p>'+task[1]+'</p></div>'
+  +'<span class="chip">'+(task[2]?"اختياري":"الآن")+'</span></li>'
+).join("");
+
+for(const button of document.querySelectorAll(".copy")){
+  button.addEventListener("click",async()=>{
+    const text=button.closest(".shell").querySelector("pre").textContent;
+    try{
+      await navigator.clipboard.writeText(text);
+      button.textContent="انتسخ";
+    }catch(error){
+      button.textContent="انسخه يدوي";
+    }
+    setTimeout(()=>{button.textContent="انسخ"},1600);
+  });
+}
+
+const themeButton=document.getElementById("theme");
+function applyTheme(name){
+  document.documentElement.dataset.theme=name;
+  themeButton.textContent=name==="light"?"الوضع الداكن":"الوضع الفاتح";
+  try{localStorage.setItem("toyrag-story-theme",name)}catch(error){}
+}
+let savedTheme=null;
+try{savedTheme=localStorage.getItem("toyrag-story-theme")}catch(error){}
+applyTheme(savedTheme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"));
+themeButton.addEventListener("click",()=>applyTheme(document.documentElement.dataset.theme==="light"?"dark":"light"));
+
+const navLinks=[...document.querySelectorAll(".rail-nav a")];
+const watcher=new IntersectionObserver(entries=>{
+  for(const entry of entries){
+    if(!entry.isIntersecting) continue;
+    for(const link of navLinks) link.setAttribute("aria-current",link.getAttribute("href")==="#"+entry.target.id?"true":"false");
+  }
+},{rootMargin:"-20% 0px -70% 0px"});
+for(const section of document.querySelectorAll(".thread section[id]")) watcher.observe(section);
+}
+</script>
+</body>
+</html>
