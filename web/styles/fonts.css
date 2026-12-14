@@ -1,4 +1,20 @@
 @font-face {
+  font-family: "Alexandria";
+  src: url("/static/fonts/alexandria-arabic.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
+}
+
+@font-face {
+  font-family: "Alexandria";
+  src: url("/static/fonts/alexandria-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122;
+}
+
+@font-face {
   font-family: "Lalezar";
   src: url("/static/fonts/lalezar-arabic.woff2") format("woff2");
   font-weight: 400;

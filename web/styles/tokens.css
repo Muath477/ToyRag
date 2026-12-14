@@ -28,8 +28,8 @@
   --glow: rgba(226, 55, 68, 0.28);
   --selection: rgba(226, 55, 68, 0.35);
   --scrim: rgba(0, 0, 0, 0.6);
-  --font-brand: ui-serif, Georgia, "Noto Naskh Arabic", "Times New Roman", serif;
-  --font-read: "Segoe UI", Tahoma, "Rubik", system-ui, sans-serif;
+  --font-brand: "Alexandria", "Segoe UI", Tahoma, system-ui, sans-serif;
+  --font-read: "Alexandria", "Segoe UI", Tahoma, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
   --radius-sm: 10px;
   --radius-md: 14px;
