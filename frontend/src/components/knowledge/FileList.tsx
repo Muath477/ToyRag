@@ -10,6 +10,6 @@ export default function FileList({ collectionId }: { collectionId: number }) {
     refetchInterval: (query) => (stillIndexing(query.state.data) ? 3000 : false),
   });
   const remove = (id: number) => deleteFile(id).finally(() => queryClient.invalidateQueries({ queryKey: ["files", collectionId] }));
-  if (files.length === 0) return <p className="quiet-text">المجموعة فاضية. ارفع أول ملف.</p>;
+  if (files.length === 0) return <p className="empty-note">المجموعة فاضية. ارفع أول ملف.</p>;
   return <ul className="file-list">{files.map((file) => <FileRow key={file.id} file={file} onRemove={() => remove(file.id)} />)}</ul>;
 }

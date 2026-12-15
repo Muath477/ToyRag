@@ -26,7 +26,7 @@ export default function AgentList({ onEdit, setStatus }: AgentListProps) {
   return (
     <>
       <ul className="builder-list">{agents.map((agent) => <AgentRow key={agent.name} agent={agent} onEdit={() => onEdit(agent)} onRemove={() => remove(agent.name)} />)}</ul>
-      {!isPending && agents.length === 0 && <p className="builder-status">ما سويت وكيل للحين. اضغط «وكيل جديد» وابدأ بأول واحد.</p>}
+      {!isPending && agents.length === 0 && <p className="empty-note">ما سويت وكيل للحين. اضغط «وكيل جديد» وابدأ بأول واحد.</p>}
     </>
   );
 }

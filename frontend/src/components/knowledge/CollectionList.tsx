@@ -3,7 +3,7 @@ import type { Collection } from "../../api/knowledge";
 type CollectionListProps = { collections: Collection[]; chosenId: number | null; onChoose: (id: number) => void };
 
 export default function CollectionList({ collections, chosenId, onChoose }: CollectionListProps) {
-  if (collections.length === 0) return <p className="quiet-text">ما عندك مجموعات للحين. سوّ وحدة وارفع فيها ملفاتك.</p>;
+  if (collections.length === 0) return <p className="empty-note">ما عندك مجموعات للحين. سوّ وحدة وارفع فيها ملفاتك.</p>;
   return (
     <ul className="collection-list">
       {collections.map((collection) => (

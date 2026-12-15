@@ -9,7 +9,7 @@ export default function PluginList({ onOpen }: { onOpen: (plugin: PluginCardInfo
       <ul className="plugin-grid">
         {plugins.map((plugin) => <PluginCard key={`${plugin.name}/${plugin.part || ""}`} plugin={plugin} onOpen={() => onOpen(plugin)} />)}
       </ul>
-      {!isPending && plugins.length === 0 && <p className="quiet-text">ما فيه بلوقنات للحين. ارفع أول واحد.</p>}
+      {!isPending && plugins.length === 0 && <p className="empty-note">ما فيه بلوقنات للحين. ارفع أول واحد.</p>}
     </section>
   );
 }
