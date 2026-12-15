@@ -19,7 +19,7 @@ export default function SizeChip({ size, device, installed, modelPull }: SizeChi
     modelPull.pull(size.tag);
   };
   return (
-    <button type="button" className="size-chip" data-fit={fit.level} data-confirm={sure ? "yes" : undefined} title={describeSize(size, fit)} aria-label={describeSize(size, fit)} disabled={owned || modelPull.busy} onClick={pick}>
+    <button type="button" className="size-chip" data-fit={fit.level} data-confirm={sure ? "yes" : undefined} title={describeSize(size, fit)} disabled={owned || modelPull.busy} onClick={pick}>
       <span dir="ltr">{size.size}</span>
       <small>{owned ? "عندك" : showGigabytes(downloadGigabytes(size.billions))}</small>
     </button>

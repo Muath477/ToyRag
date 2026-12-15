@@ -9,7 +9,8 @@ export const kindName = (kind: string) => KIND_NAMES[kind] || KIND_NAMES.other;
 
 export function describeSize(size: ModelSize, fit: Fit) {
   const download = showGigabytes(downloadGigabytes(size.billions));
-  return `${size.tag}: تنزيل تقريبًا ${download}، يحتاج تقريبًا ${showGigabytes(fit.ramNeeded)} رام. ${FIT_NAMES[fit.level]}.`;
+  const family = size.tag.split(":")[0];
+  return `${size.size} من ${family}: تنزيل تقريبًا ${download}، يحتاج تقريبًا ${showGigabytes(fit.ramNeeded)} رام. ${FIT_NAMES[fit.level]}.`;
 }
 
 export function catalogCountText(shown: ModelFamily[], all: ModelFamily[]) {
