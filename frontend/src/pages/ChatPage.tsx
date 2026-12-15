@@ -19,7 +19,7 @@ export default function ChatPage() {
   const history = <ChatHistory openId={state.chatId} onOpen={page.saved.open} onDelete={page.saved.remove} />;
   return (
     <AppShell title="المحادثة" mainClass="chat" sidebarExtra={history}>
-      <MessageList items={state.items} onAnswer={page.chat.answer} onAskAgain={(text) => page.fillInput(text)} onQuick={page.quick} />
+      <MessageList items={state.items} onAnswer={page.chat.answer} onAskAgain={(text) => page.fillInput(text)} />
       <Composer composer={page.composer} model={page.model} rows={page.rows} busy={state.busy} input={page.input} modelButton={page.modelButton} onSend={page.send} />
     </AppShell>
   );

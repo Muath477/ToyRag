@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef } from "react";
 import { flushSync } from "react-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { deleteChat, readChat } from "../api/chat";
-import type { QuickAction } from "../words/chatWords";
 import { useChat } from "./useChat";
 import { useChosenModel } from "./useChosenModel";
 import { useComposer } from "./useComposer";
@@ -49,7 +48,6 @@ export function useChatPage() {
   const saved = useSavedChats(chat);
   const rows = useCommandMenu(composer);
   const send = useSendMessage(composer, model, chat, modelButton);
-  const quick = (action: QuickAction) => (action.pick ? fillInput(action.text, action.pick) : send(action.text));
   useChatStart(composer, input, () => saved.open(null));
-  return { composer, model, modelButton, input, chat, saved, rows, send, quick, fillInput };
+  return { composer, model, modelButton, input, chat, saved, rows, send, fillInput };
 }

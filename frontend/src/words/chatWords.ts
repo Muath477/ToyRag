@@ -17,17 +17,6 @@ export const OPTION_LABELS: Record<string, string> = {
   reject_always: "ارفض دايماً",
 };
 
-export type QuickAction = { label: string; text: string; pick?: string };
-
-export const QUICK_ACTIONS: QuickAction[] = [
-  { label: "اربط الواتساب", text: "اربط الواتساب" },
-  { label: "تعلّم أسلوبي في الواتساب", text: "تعلّم أسلوبي من محادثاتي في الواتس" },
-  { label: "أرسل رسالة واتساب", text: "ارسل لـ الاسم: الرسالة", pick: "الاسم" },
-  { label: "آخر رسائل شخص", text: "وش آخر رسائل الاسم", pick: "الاسم" },
-  { label: "وش تتذكر عني؟", text: "وش تتذكر عني" },
-  { label: "اربط يوتيوب", text: "اربط يوتيوب" },
-];
-
 export function providerName(provider: string) {
   return provider.replace(/^(toyrag|custom)_/, "");
 }
