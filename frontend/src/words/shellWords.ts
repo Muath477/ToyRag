@@ -5,7 +5,7 @@ export const PAGE_LINKS: PageLink[] = [
   { href: "/workflows", icon: "flow", label: "الورك فلو", react: false },
   { href: "/agents", icon: "agent", label: "الوكلاء", react: false },
   { href: "/plugins", icon: "plugin", label: "البلوقنات", react: true },
-  { href: "/mcp", icon: "server", label: "سيرفرات MCP", react: false },
+  { href: "/mcp", icon: "server", label: "سيرفرات MCP", react: true },
 ];
 
 export const SETTINGS_LINK: PageLink = { href: "/settings", icon: "settings", label: "الإعدادات", react: false };

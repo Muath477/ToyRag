@@ -31,7 +31,7 @@ def plugins_page():
 
 @page_router.get("/mcp")
 def mcp_page():
-    return FileResponse(os.path.join(settings.WEB_FOLDER, "mcp.html"))
+    return react_page()
 
 
 @page_router.get("/api/chats")

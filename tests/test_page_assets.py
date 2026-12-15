@@ -3,7 +3,7 @@ from fastapi.testclient import TestClient
 
 from app.main import app
 
-PAGES = ["/", "/mcp", "/agents", "/workflows", "/settings"]
+PAGES = ["/", "/agents", "/workflows", "/settings"]
 FONTS = [
     "alexandria-arabic",
     "alexandria-latin",
