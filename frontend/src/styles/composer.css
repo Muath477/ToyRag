@@ -106,3 +106,9 @@
 .model-note a {
   color: var(--blue);
 }
+
+.heavy-note {
+  display: block;
+  margin-block-start: 4px;
+  color: var(--remote);
+}

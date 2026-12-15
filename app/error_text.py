@@ -21,11 +21,12 @@ KNOWN_PROBLEMS = {
         "هذا موديل تضمين، يفهرس ملفاتك وما يحادث. اختر موديل محادثة من القائمة تحت الصندوق."
     ),
     "signal: killed": (
-        "النظام أوقف الموديل لأن ذاكرة جهازك خلصت. اختر موديل أصغر، "
-        "أو سكّر البرامج الثقيلة وجرّب مرة ثانية."
+        "النظام أوقف الموديل لأن ذاكرة جهازك خلصت. افتح الإعدادات ← على جهازك، "
+        "واختر موديل مكتوب جنبه إنه يناسب جهازك. لو ما عندك واحد، نزّل qwen2.5:3b."
     ),
     "process has terminated": (
-        "الموديل وقف فجأة، وغالباً السبب إن ذاكرة جهازك ما كفت. جرّب موديل أصغر."
+        "الموديل وقف فجأة، وغالباً ذاكرة جهازك ما كفت. افتح الإعدادات ← على جهازك "
+        "واختر موديل أصغر، مثل qwen2.5:3b."
     ),
 }
 
@@ -43,3 +44,14 @@ def explain_problem(text):
         if known_text in lowered:
             return arabic_text
     return text
+
+
+TROUBLE_REPLY_LIMIT = 400
+
+
+def is_trouble_reply(text):
+    stripped = text.strip()
+    if not stripped or len(stripped) > TROUBLE_REPLY_LIMIT:
+        return False
+    lowered = stripped.lower()
+    return any(known_text in lowered for known_text in KNOWN_PROBLEMS)

@@ -2,7 +2,7 @@ import httpx
 
 from app import settings
 from app.api_keys import saved_api_models_text
-from app.laptop_models import fits_laptop
+from app.model_size import is_heavy
 from app.ollama_kinds import is_embedding_name
 from app.ollama_long_context import is_long_context_name
 
@@ -25,7 +25,7 @@ def models_from_ollama_tags(tags):
             continue
         model_choice = {"id": f"ollama/{name}", "provider": "ollama", "model": name}
         model_choice["where"] = "local"
-        model_choice["heavy"] = not fits_laptop(name)
+        model_choice["heavy"] = is_heavy(model, name)
         local_models.append(model_choice)
     return local_models
 

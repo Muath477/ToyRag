@@ -47,3 +47,6 @@ export function describeStepCount(count: number) {
 export function isWhatsAppConnect(toolTitle: string) {
   return /connect[ _]?whatsapp/i.test(toolTitle) && !/disconnect/i.test(toolTitle);
 }
+
+export const HEAVY_MODEL_NOTE =
+  "هذا الموديل ثقيل على جهازك، وارد النظام يوقفه قبل ما يرد. اختر موديل أصغر من الإعدادات.";
