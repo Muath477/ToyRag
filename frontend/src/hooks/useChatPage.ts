@@ -40,9 +40,13 @@ function useChatFromUrl(chat: ReturnType<typeof useChat>) {
 function useNewChatUrl(chatId: number | null, urlId: number | null) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const idBefore = useRef(chatId);
   useEffect(() => {
+    const justBorn = chatId !== null && idBefore.current === null;
+    idBefore.current = chatId;
+    if (!justBorn) return;
     queryClient.invalidateQueries({ queryKey: ["chats"] });
-    if (chatId && urlId === null) navigate(`/c/${chatId}`, { replace: true });
+    if (urlId === null) navigate(`/c/${chatId}`, { replace: true });
   }, [chatId, urlId, navigate, queryClient]);
 }
 
