@@ -1,39 +1,131 @@
 <p align="center"><img src="docs/brand/logo/toyrag-lockup.svg" alt="Toyrag" width="420"></p>
 
-<p align="center"><b>A private chat platform that runs on your own laptop, with your own skills, agents, workflows, plugins and MCP tools.</b></p>
+<p align="center"><b>A private, Arabic-first chat platform that runs on your own laptop.<br>Local models through Ollama, API models when you choose, and your own skills, agents, workflows, plugins and MCP tools.</b></p>
 
-<p align="center" dir="rtl">لابتوبك، ملصقاتك، ومساعدك على جهازك.</p>
+<p align="center">
+  <a href="#quick-start-with-docker">Quick start</a> ·
+  <a href="#what-it-looks-like">What it looks like</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#status">Status</a> ·
+  <a href="docs/README.md">Docs</a>
+</p>
 
-<p align="center"><img src="docs/media/tour.gif" alt="A tour of Toyrag: the slash menu, the agents page, a workflow, the local model catalogue, API providers and a plugin" width="760"></p>
+<p align="center"><img src="docs/media/chat.gif" alt="Typing an Arabic question and getting a streamed reply with a Python code block" width="860"></p>
 
 ## Why Toyrag
 
-- **Private by default.** The app listens on `127.0.0.1` only, and local models run through Ollama on your machine. Nothing leaves your laptop unless you pick an API model.
-- **Local first, API when you choose.** Pick the model per chat, or per step inside a workflow: a local model for the first steps and an API model for the last one, for example. The model menu says where each message goes.
+- **Private by default.** The app listens on `127.0.0.1` only, and local models run through Ollama on your machine. Nothing leaves your laptop unless you pick an API model, and the model menu says where each message goes.
+- **Local first, API when you choose.** Pick the model per chat, or per step inside a workflow: a small local model for the first steps and an API model for the last one.
+- **Built for a normal laptop.** The settings page knows your RAM and graphics memory and marks each of 222 local models as fits, slow or won't run before you download it.
 - **Arabic first.** The interface is right-to-left Arabic, and its typeface ships inside the app, so it reads the same offline and on any machine.
-- **Yours to extend.** Write your own skills, agents and workflows, upload plugin zips, and add any MCP server by URL.
-- **You stay in charge of tools.** With goose, every tool call shows a card in the chat that waits for your Allow or Reject. With Hermes, file edits and risky commands do.
+- **Yours to extend.** Skills with `/`, agents with `@`, workflows with `#`, plugin zips, and any MCP server by URL or by command.
+- **You stay in charge of tools.** Every tool call shows a card that waits for your Allow or Reject before it runs.
 
-<p dir="rtl">منصة محادثة خاصة على جهازك: نماذج محلية، وواجهة عربية، ومهاراتك ووكلاؤك وإضافاتك.</p>
+## What it looks like
+
+### Tools ask before they run
+
+The model wants to list files in the work folder. Toyrag shows the tool and its arguments, waits for **Allow**, and the result comes back into the reply.
+
+<p align="center"><img src="docs/media/tools.gif" alt="A permission card for a list-files tool call, the Allow button pressed, then the reply listing the files" width="860"></p>
+
+### Skills, agents and workflows from the message box
+
+`/` picks a skill, `@` picks one of 200 agents, `#` runs a workflow. Each menu filters as you type, and plugin skills show up next to the built-in ones.
+
+<p align="center"><img src="docs/media/menus.gif" alt="The slash menu filtered to a plugin skill, the agent menu filtered to a Python debugger and a code reviewer, and the workflow menu" width="860"></p>
+
+### A team of agents on one message
+
+`@teams agents=3` lets Toyrag pick three agents that fit the message. Each one answers in its own session, one after the other, and a last pass merges their answers into one reply.
+
+<p align="center"><img src="docs/media/team.gif" alt="A team of three agents answering a study plan request one by one, followed by a merged reply" width="860"></p>
+
+### Local models that fit your laptop
+
+Switch the engine between goose and Hermes, enter your RAM, search the catalogue, and download a model with one click while a progress bar runs.
+
+<p align="center"><img src="docs/media/models.gif" alt="The engine panel switching between goose and Hermes, the device calculator, a search for qwen3 and a model download with a progress bar" width="860"></p>
+
+### API models from 25 companies
+
+Pick a company from a searchable list with logos, paste its key, and Toyrag fetches that company's current model list.
+
+<p align="center"><img src="docs/media/api.gif" alt="The add model dialog: scrolling the provider list, searching for Anthropic, picking it and typing a key" width="860"></p>
+
+### Plugins as zip files
+
+Upload a plugin zip and read it from the inside: overview, files, skills, commands and agents, each in its own tab.
+
+<p align="center"><img src="docs/media/plugin.gif" alt="Uploading a plugin zip, opening its card and moving through its tabs" width="860"></p>
+
+### MCP servers by URL or by command
+
+Paste a server URL, or give a command such as `npx -y ...` and Toyrag starts it. Its tools are ready from the next message. The same page connects a browser and WhatsApp.
+
+<p align="center"><img src="docs/media/mcp.gif" alt="Adding a filesystem MCP server by an npx command and seeing it in the server list" width="860"></p>
+
+### Dark, light and five colors
+
+<p align="center"><img src="docs/media/theme.gif" alt="The theme panel switching between dark and light mode and between five interface colors" width="860"></p>
+
+## How it works
+
+```mermaid
+flowchart LR
+    UI["Browser<br>web/ · Arabic RTL pages"] -- "HTTP + WebSocket" --> APP["Toyrag backend<br>FastAPI · app/"]
+    APP -- "ACP over stdio" --> ENGINE{"Engine"}
+    ENGINE --> GOOSE["goose<br>default"]
+    ENGINE --> HERMES["Hermes Agent<br>64K context"]
+    GOOSE --> LOCAL["Ollama<br>local models"]
+    HERMES --> LOCAL
+    GOOSE --> API["API providers<br>OpenAI, Anthropic, Gemini, OpenRouter ..."]
+    HERMES --> API
+    GOOSE --> MCP["MCP servers<br>browser · WhatsApp · yours"]
+    HERMES --> MCP
+    APP --> DATA[("data/<br>chats · users · memory · plugins")]
+```
+
+- The backend is a FastAPI app. The chat runs over a WebSocket and streams the engine's reply word by word.
+- Toyrag does not talk to the model itself. It starts an agent engine, goose or Hermes Agent, and speaks the Agent Client Protocol with it over stdio. The engine handles the model, the tools and the MCP servers; Toyrag handles the interface, the permission cards, skills, agents, teams, workflows and memory.
+- Skills and agents are plain Markdown files with front matter, the same format plugins use, so a plugin's skills and agents load as they are.
+- Chats, accounts and memory live in SQLite inside the data folder. Search over older chats uses SQLite full-text search, so recalling a past chat costs no model call.
+- `docker compose` runs three containers: Toyrag, Ollama and a Playwright browser for browser control. The ports they publish are bound to `127.0.0.1`, and the browser publishes none.
 
 ## Features
 
-- Chat with streaming replies
-- Model picker: local Ollama models and API models, with a note that says where the message goes
-- Type `/` to pick a skill for the next message
-- Type `@` to pick one of 200 agents; it stays on for your messages until you remove it
-- Pick as many agents as you want to run them as a team on one message, with one merged reply at the end
-- Type `@teams agents=3` before your message and Toyrag picks the 3 agents that fit it
-- Type `#` to run a workflow: steps in order, each with its own agent, local or API model and MCP servers
-- Workflows page to make your own workflows, and My agents page to write your own agents
-- Plugins page: upload a plugin zip, browse its files and read them; its skills show up in the `/` menu as `plugin:skill` and its agents in the `@` menu as `plugin:agent`
-- Tools: the model can use goose tools and MCP tools, and every tool call shows a permission card
-- Two engines: goose, light and the default, or Hermes Agent, stronger with tools but it needs a 64K context; pick one in Settings
-- MCP page: paste an MCP server URL and its tools are ready from the next message
+**Chat**
+- Streaming replies with Markdown: headings, lists, code blocks and inline code
+- **Copy** and **Ask again** under every reply
 - Saved chats in the sidebar; reopen one and carry on, even with a different model
-- Browser control: one button on the MCP page connects a browser MCP server
-- Light and dark theme switch in the sidebar
-- A tool-calling check that scores a local model before you trust it with tools
+- A model menu under the message box that groups local and API models and says where the message goes
+
+**Skills, agents, teams and workflows**
+- Type `/` to pick a skill for the next message
+- Type `@` to pick one of 200 agents in 10 categories; write your own on the **My agents** page
+- Pick several agents to run them as a team, with one merged reply at the end and no limit on the team size
+- `@teams agents=N` lets Toyrag choose the N agents that fit the message
+- Type `#` to run one of 8 built-in workflows, or build your own: each step has its own agent, model and MCP servers
+
+**Models and engines**
+- Two engines: goose, light and the default, or Hermes Agent, stronger with tools but needing a 64K context
+- 222 local Ollama models in a searchable catalogue, each marked fits, slow or won't run for your RAM and graphics memory
+- One-click model download with a progress bar
+- 25 API companies with logos and live model lists; keys stay in your data folder
+- A tool-calling check that scores a local model on 40 questions before you trust it with tools
+
+**Plugins and MCP**
+- Upload a plugin zip, browse and read its files, and switch it on or off; its skills and agents join the `/` and `@` menus
+- Add MCP servers by URL or by a command such as `npx` or `python`
+- Browser control through a Playwright MCP browser, with a card before every action
+- WhatsApp through an MCP server: link with a QR code, read a chat, and send a message only after you press **أرسل** (send) on its card
+
+**Account**
+- Sign in with email and password, or with Google
+- Account memory: tell it "remember that ..." and it carries that note into every new chat
+- A few quick commands, such as listing what it remembers, that work without a model
+- Dark, light or device theme, and five interface colors
 
 ## Quick start with Docker
 
@@ -42,8 +134,8 @@ You need Docker Desktop.
 <p><img src="docs/media/quickstart.gif" alt="Four commands: clone the repo, enter the folder, start the containers, pull a local model" width="760"></p>
 
 ```bash
-git clone https://github.com/Muath477/toyrag.git
-cd toyrag
+git clone https://github.com/Muath477/ToyRag.git
+cd ToyRag
 docker compose up -d --build
 docker compose exec ollama ollama pull qwen3.5:4b
 ```
@@ -188,7 +280,7 @@ Uploads are checked before they are unpacked: at most 200 MB and 5,000 files, an
 
 ## MCP servers
 
-Open **سيرفرات MCP** and paste a server URL. Its tools are ready from the next message, and every call still shows a permission card.
+Open **سيرفرات MCP** and either paste a server URL or pick **أمر يشغّله Toyrag** and type the command that starts the server, such as `npx -y package-name`. The Docker image has Python and Node, so `python` and `npx` commands run. The tools are ready from the next message, and every call still shows a permission card.
 
 The Docker app runs inside a container, so `localhost` in an MCP URL means the container itself. To reach a server that runs on your Windows machine, use `http://host.docker.internal:PORT/...`.
 
@@ -245,13 +337,17 @@ The chat tests use a small fake goose and a small fake Hermes with a fake model,
 
 ## Status
 
-Toyrag is an early release. The backend, the pages and the built-in skills, agents and workflows are covered by the tests above. These parts are **not tested yet**:
+Toyrag is an early release. The backend, the pages and the built-in skills, agents and workflows are covered by 310 tests. These parts are **not tested yet**:
 
 - Real Qwen models, or any real model, calling tools end to end. The tests use a fake goose and a fake model.
 - Browser control through the Playwright MCP server.
 - The Windows script `start-windows.ps1`.
 - Hermes with a real Ollama model or a real API key. It was tried against a fake model server: replies, file-edit cards and dangerous-command cards worked.
-- The interface in a real browser. The page tests check that each page loads its fonts, theme and logo, not clicks.
+- WhatsApp against a real phone. The tests use a fake WhatsApp server.
+
+The GIFs in this README were recorded from the running app in a headless Chromium. The pages, menus, cards, settings and the backend behind them are the real ones; the model replies and the Ollama downloads come from small scripted stand-ins, because no model could be downloaded on the machine that recorded them.
+
+Known issue: in a team reply, an agent's name heading (`— @math-solver —`) can turn the line under it left-to-right.
 
 If you try any of these, open an issue with what worked and what did not.
 
@@ -263,8 +359,8 @@ web/        chat, plugins, MCP, agents and workflows pages, styles, fonts
 skills/     built-in skills
 agents/     200 built-in agents, one folder per category
 workflows/  8 built-in workflows
-tests/      tests with a fake goose
-docs/       requirements, design, plan, decisions, brand and the project story
+tests/      tests with a fake goose, a fake Hermes and a fake WhatsApp
+docs/       requirements, design, plan, decisions, brand, the project story and the README GIFs
 ```
 
 ## Brand
