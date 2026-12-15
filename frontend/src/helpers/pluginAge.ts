@@ -6,23 +6,17 @@ const STEPS = [
   { seconds: 60, one: "دقيقة", two: "دقيقتين", many: "دقايق" },
 ];
 
-function nameCount(step, count) {
-  if (count === 1) {
-    return step.one;
-  }
-  if (count === 2) {
-    return step.two;
-  }
+function nameCount(step: (typeof STEPS)[number], count: number) {
+  if (count === 1) return step.one;
+  if (count === 2) return step.two;
   return count <= 10 ? `${count} ${step.many}` : `${count} ${step.one}`;
 }
 
-export function describeAge(changedAt) {
+export function describeAge(changedAt: number) {
   const passed = Date.now() / 1000 - changedAt;
   for (const step of STEPS) {
     const count = Math.floor(passed / step.seconds);
-    if (count >= 1) {
-      return `انحدث قبل ${nameCount(step, count)}`;
-    }
+    if (count >= 1) return `انحدث قبل ${nameCount(step, count)}`;
   }
   return "انحدث الحين";
 }

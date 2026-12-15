@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 
 from app.main import app
 
-PAGES = ["/", "/plugins", "/mcp", "/agents", "/workflows", "/settings"]
+PAGES = ["/", "/mcp", "/agents", "/workflows", "/settings"]
 FAVICON_LINK = '<link rel="icon" href="/static/brand/favicon.svg"'
 
 

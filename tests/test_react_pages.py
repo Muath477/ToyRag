@@ -1,5 +1,6 @@
 import os
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app import settings
@@ -7,9 +8,12 @@ from app.main import app
 from app.react_pages import REACT_MISSING_TEXT
 from tests.conftest import FAKE_REACT_PAGE
 
+REACT_PAGES = ["/login", "/plugins"]
 
-def test_login_page_comes_from_react():
-    answer = TestClient(app).get("/login")
+
+@pytest.mark.parametrize("page", REACT_PAGES)
+def test_moved_page_comes_from_react(page):
+    answer = TestClient(app).get(page)
     assert answer.status_code == 200
     assert FAKE_REACT_PAGE in answer.text
 

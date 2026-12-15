@@ -11,6 +11,7 @@ from app.knowledge_indexing import forget_chat
 from app.login_gate import signed_in_user
 from app.memory_routes import find_account
 from app.model_choices import list_chat_models
+from app.react_pages import react_page
 from app.skill_library import list_skills
 
 page_router = APIRouter()
@@ -25,7 +26,7 @@ def chat_page():
 
 @page_router.get("/plugins")
 def plugins_page():
-    return FileResponse(os.path.join(settings.WEB_FOLDER, "plugins.html"))
+    return react_page()
 
 
 @page_router.get("/mcp")
