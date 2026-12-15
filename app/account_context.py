@@ -1,7 +1,9 @@
 from app import settings
 from app.account_memory import list_memories
 from app.agent_library import list_agents
+from app import settings
 from app.chat_prompt import build_prompt
+from app.mentioned_chats import write_mentioned_chats
 from app.mcp_servers import read_mcp_servers
 from app.plugin_library import list_plugins
 from app.skill_library import list_skills
@@ -71,6 +73,9 @@ def build_chat_prompt(request, earlier_messages, fresh):
     account = request.get("account", "")
     if fresh:
         parts.append(f"<account>\n{describe_account(account)}\n</account>")
+    chats_block = write_mentioned_chats(settings.HISTORY_FILE, account, request.get("chats", []))
+    if chats_block:
+        parts.append(chats_block)
     sources_block = write_sources_block(request.get("sources", []))
     if sources_block:
         parts.append(sources_block)

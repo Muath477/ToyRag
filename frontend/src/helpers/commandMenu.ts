@@ -1,10 +1,10 @@
-import type { ChatAgent, Skill } from "../api/chat";
+import type { ChatAgent, SavedChat, Skill } from "../api/chat";
 import type { Workflow } from "../api/workflows";
 import { describeStepCount, readableName } from "../words/chatWords";
 
 export type MenuRow = { key: string; icon: string; name: string; command: string; description: string; group?: string; pick: () => void };
-export type MenuData = { skills: Skill[]; agents: ChatAgent[]; workflows: Workflow[] };
-export type MenuPicks = { skill: (name: string) => void; agent: (name: string) => void; team: () => void; workflow: (name: string) => void };
+export type MenuData = { skills: Skill[]; agents: ChatAgent[]; workflows: Workflow[]; chats: SavedChat[] };
+export type MenuPicks = { skill: (name: string) => void; agent: (name: string) => void; team: () => void; workflow: (name: string) => void; chat: (chatId: number) => void };
 
 export const TEAM_COMMAND = "@teams agents=3 ";
 
@@ -60,7 +60,25 @@ function workflowRows(typed: string, workflows: Workflow[], picks: MenuPicks): M
   }));
 }
 
+function chatRows(typed: string, chats: SavedChat[], picks: MenuPicks): MenuRow[] {
+  return chats.filter((chat) => chat.title.toLowerCase().includes(typed)).slice(0, 8).map((chat) => ({
+    key: String(chat.id),
+    icon: "chat",
+    name: chat.title,
+    command: `&${chat.id}`,
+    description: "يقرأ هالمحادثة ويستخدم اللي فيها",
+    group: "محادثاتك",
+    pick: () => picks.chat(chat.id),
+  }));
+}
+
+export function lastWord(text: string) {
+  return text.split(/\s+/).pop() || "";
+}
+
 export function menuRows(text: string, data: MenuData, picks: MenuPicks): MenuRow[] {
+  const word = lastWord(text);
+  if (word.startsWith("&")) return chatRows(word.slice(1).toLowerCase(), data.chats, picks);
   if (!text || text.includes(" ")) return [];
   const typed = text.slice(1).toLowerCase();
   if (text.startsWith("/")) return skillRows(typed, data.skills, picks);
