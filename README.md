@@ -12,7 +12,7 @@
 - **Local first, API when you choose.** Pick the model per chat, or per step inside a workflow: a local model for the first steps and an API model for the last one, for example. The model menu says where each message goes.
 - **Arabic first.** The interface is right-to-left Arabic, and its typeface ships inside the app, so it reads the same offline and on any machine.
 - **Yours to extend.** Write your own skills, agents and workflows, upload plugin zips, and add any MCP server by URL.
-- **You stay in charge of tools.** Every tool call shows a card in the chat that waits for your Allow or Reject.
+- **You stay in charge of tools.** With goose, every tool call shows a card in the chat that waits for your Allow or Reject. With Hermes, file edits and risky commands do.
 
 <p dir="rtl">منصة محادثة خاصة على جهازك: نماذج محلية، وواجهة عربية، ومهاراتك ووكلاؤك وإضافاتك.</p>
 
@@ -28,6 +28,7 @@
 - Workflows page to make your own workflows, and My agents page to write your own agents
 - Plugins page: upload a plugin zip, browse its files and read them; its skills show up in the `/` menu as `plugin:skill` and its agents in the `@` menu as `plugin:agent`
 - Tools: the model can use goose tools and MCP tools, and every tool call shows a permission card
+- Two engines: goose, light and the default, or Hermes Agent, stronger with tools but it needs a 64K context; pick one in Settings
 - MCP page: paste an MCP server URL and its tools are ready from the next message
 - Saved chats in the sidebar; reopen one and carry on, even with a different model
 - Browser control: one button on the MCP page connects a browser MCP server
@@ -77,6 +78,7 @@ API models send your message outside your machine; local models do not.
 | `OLLAMA_HOST` | `http://localhost:11434` | Where Ollama runs |
 | `TOYRAG_API_MODELS` | empty | Comma list of `provider/model` |
 | `TOYRAG_GOOSE_COMMAND` | `goose` | Command that starts goose |
+| `TOYRAG_HERMES_COMMAND` | `hermes-acp` | Command that starts Hermes Agent over ACP |
 | `TOYRAG_GOOSE_MODE` | `approve` | `approve` asks before every tool, `chat` turns tools off, `smart_approve` asks only for risky tools |
 | `TOYRAG_SKILLS_FOLDER` | `skills` | Folder with built-in skills |
 | `TOYRAG_AGENTS_FOLDER` | `agents` | Folder with built-in agents |
@@ -218,6 +220,10 @@ The empty chat shows buttons for these commands. Every reply has **نسخ** and 
 
 Through MCP the model also gets `send_whatsapp_message` and `read_whatsapp_chat`, and goose asks you before each call. WhatsApp status posts are not supported by the WhatsApp server yet.
 
+## Pick the engine
+
+Settings has an engine panel. goose is the default and asks before every tool. Hermes Agent is stronger with tools and skills, but it needs a model that reads 64K tokens, so on a 16 GB laptop use it with a small local model such as `qwen2.5:3b` or with an API model. Hermes asks before it edits a file or runs a dangerous command, and runs other commands without a card. More in [ADR 012](docs/adr/012-hermes-as-second-engine.md).
+
 ## Check a model before you trust it with tools
 
 Small local models can miss tool calls. This check asks the model 20 questions in Arabic and English, twice, and counts how many times it picks the right tool with the right details, or no tool when none is needed:
@@ -235,7 +241,7 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
-The chat tests use a small fake goose with a fake model, so they run without Ollama or any real model.
+The chat tests use a small fake goose and a small fake Hermes with a fake model, so they run without Ollama or any real model.
 
 ## Status
 
@@ -244,6 +250,7 @@ Toyrag is an early release. The backend, the pages and the built-in skills, agen
 - Real Qwen models, or any real model, calling tools end to end. The tests use a fake goose and a fake model.
 - Browser control through the Playwright MCP server.
 - The Windows script `start-windows.ps1`.
+- Hermes with a real Ollama model or a real API key. It was tried against a fake model server: replies, file-edit cards and dangerous-command cards worked.
 - The interface in a real browser. The page tests check that each page loads its fonts, theme and logo, not clicks.
 
 If you try any of these, open an issue with what worked and what did not.

@@ -13,3 +13,4 @@
 | [009](009-sticker-laptop-identity.md) | Sticker laptop visual identity | replaced by 011 |
 | [010](010-origin-check.md) | Refuse requests from other websites | accepted |
 | [011](011-local-hero-theme.md) | local-hero theme and laptop-sized models | accepted |
+| [012](012-hermes-as-second-engine.md) | Hermes as a second engine beside goose | accepted |

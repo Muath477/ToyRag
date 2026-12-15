@@ -8,6 +8,14 @@ ARG GOOSE_VERSION=
 RUN curl -fsSL "https://github.com/aaif-goose/goose/releases/download/stable/download_cli.sh" \
     | CONFIGURE=false GOOSE_BIN_DIR=/usr/local/bin bash
 
+FROM python:3.14.11-slim-trixie AS hermes-install
+
+ARG HERMES_VERSION=0.19.0
+ENV UV_PYTHON_INSTALL_DIR=/opt/hermes-python
+RUN pip install --no-cache-dir uv \
+    && uv venv /opt/hermes --python 3.13 \
+    && uv pip install --no-cache --python /opt/hermes/bin/python "hermes-agent[acp]==${HERMES_VERSION}"
+
 FROM node:24-bookworm AS whatsapp-server
 
 ARG WHATSAPP_MCP_COMMIT=ce9b144a2327d44f4288ee400503e2dc06c7d2d5
@@ -32,6 +40,8 @@ RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
 COPY --from=whatsapp-server /opt/whatsapp-mcp /opt/whatsapp-mcp
 
 COPY --from=goose-download /usr/local/bin/goose /usr/local/bin/goose
+COPY --from=hermes-install /opt/hermes-python /opt/hermes-python
+COPY --from=hermes-install /opt/hermes /opt/hermes
 
 RUN useradd --create-home --uid 1000 toyrag \
     && mkdir -p /data /workspace \
@@ -52,7 +62,9 @@ ENV TOYRAG_SKILLS_FOLDER=/skills \
     TOYRAG_AGENTS_FOLDER=/agents \
     TOYRAG_WORKFLOWS_FOLDER=/workflows \
     TOYRAG_DATA_FOLDER=/data \
-    TOYRAG_WORK_FOLDER=/workspace
+    TOYRAG_WORK_FOLDER=/workspace \
+    TOYRAG_HERMES_COMMAND=/opt/hermes/bin/hermes-acp \
+    HERMES_DISABLE_LAZY_INSTALLS=1
 
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
