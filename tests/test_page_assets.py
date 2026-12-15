@@ -1,9 +1,10 @@
+from pathlib import Path
+
 import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
 
-PAGES = ["/"]
 FONTS = [
     "alexandria-arabic",
     "alexandria-latin",
@@ -11,13 +12,11 @@ FONTS = [
 ]
 
 
-@pytest.mark.parametrize("page", PAGES)
-def test_every_page_loads_fonts_and_theme(page):
-    html = TestClient(app).get(page).text
+def test_page_loads_fonts_and_theme():
+    html = Path("frontend/index.html").read_text(encoding="utf-8")
     assert "/static/styles/fonts.css" in html
     assert "/static/theme.js" in html
     assert "/static/brand/favicon.svg" in html
-    assert 'id="sidebar"' in html
 
 
 @pytest.mark.parametrize("font", FONTS)

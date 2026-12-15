@@ -8,7 +8,7 @@ from app.main import app
 from app.react_pages import REACT_MISSING_TEXT
 from tests.conftest import FAKE_REACT_PAGE
 
-REACT_PAGES = ["/login", "/knowledge", "/settings", "/workflows", "/agents", "/mcp", "/plugins"]
+REACT_PAGES = ["/", "/login", "/knowledge", "/settings", "/workflows", "/agents", "/mcp", "/plugins"]
 
 
 @pytest.mark.parametrize("page", REACT_PAGES)

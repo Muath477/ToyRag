@@ -1,7 +1,4 @@
-import os
-
 from fastapi import APIRouter, HTTPException, Request, WebSocket
-from fastapi.responses import FileResponse
 
 from app import settings
 from app.agent_library import list_agents
@@ -21,7 +18,7 @@ CHAT_MISSING_TEXT = "المحادثة غير موجودة"
 
 @page_router.get("/")
 def chat_page():
-    return FileResponse(os.path.join(settings.WEB_FOLDER, "chat.html"))
+    return react_page()
 
 
 @page_router.get("/plugins")

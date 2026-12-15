@@ -16,7 +16,7 @@ export default function Sidebar({ children }: { children?: ReactNode }) {
         <Brand />
         <IconButton icon="panel" label="سكّر القائمة" onClick={() => setSidebar("closed")} />
       </div>
-      <Link className="new-chat" id="new-chat-button" to="/" reloadDocument><Icon name="plus" />محادثة جديدة</Link>
+      <Link className="new-chat" id="new-chat-button" to="/"><Icon name="plus" />محادثة جديدة</Link>
       <nav className="side-links" aria-label="الصفحات">
         {PAGE_LINKS.map((link) => <SideLink key={link.href} link={link} />)}
       </nav>
