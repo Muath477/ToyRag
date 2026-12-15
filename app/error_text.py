@@ -5,6 +5,10 @@ CONTEXT_FULL_TEXT = (
 CONTEXT_MARKERS = ("context length", "context window", "too long for the model")
 KNOWN_PROBLEMS = {
     "goose could not start a chat session": "goose ما قدر يبدأ المحادثة. افتح الإعدادات وتأكد إن الموديل جاهز.",
+    "hermes could not start a chat session": (
+        "Hermes ما قدر يبدأ المحادثة. Hermes يحتاج موديل يقرأ 64K على الأقل، "
+        "جرّب موديل API أو ارجع لـ goose من الإعدادات."
+    ),
     "connection refused": "ما قدرت أوصل للموديل. تأكد إن Ollama شغال.",
     "401": "مفتاح الـ API مرفوض. افتح الإعدادات وتأكد منه.",
     "rate limit": "شركة الـ API رفضت الطلب لأنك وصلت الحد. جرّب بعد شوي.",

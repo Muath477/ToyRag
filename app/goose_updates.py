@@ -54,3 +54,17 @@ def make_permission_answer(permission_request, chosen_option_id):
         if option["id"] == chosen_option_id:
             return {"outcome": {"outcome": "selected", "optionId": chosen_option_id}}
     return {"outcome": {"outcome": "cancelled"}}
+
+
+def read_json_line(line):
+    if not line.strip().startswith(b"{"):
+        return None
+    try:
+        return json.loads(line)
+    except ValueError:
+        return None
+
+
+def read_error_text(error):
+    error_data = error.get("data") if isinstance(error.get("data"), dict) else {}
+    return str(error_data.get("details") or error.get("message", "goose error"))

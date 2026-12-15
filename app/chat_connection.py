@@ -4,6 +4,7 @@ from app import settings
 from app.chat_history import chat_exists, create_chat, load_messages, save_message
 from app.account_context import build_chat_prompt
 from app.goose_chat import start_goose_chat
+from app.engine_choice import read_engine
 from app.mcp_servers import make_session_servers
 from app.chat_request import read_request, run_request
 from app.error_text import CONTEXT_FULL_TEXT, is_context_full
@@ -64,7 +65,7 @@ class ChatConnection:
 
     async def open_goose(self, model, chat_id):
         mcp_servers = make_session_servers(settings.MCP_SERVERS_FILE)
-        goose_setup = [model["id"], chat_id, mcp_servers]
+        goose_setup = [model["id"], chat_id, mcp_servers, read_engine()]
         if self.chat is not None and self.goose_setup == goose_setup:
             return False
         await self.close()

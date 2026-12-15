@@ -3,24 +3,19 @@ import json
 
 from app import settings
 from app.goose_updates import make_permission_answer, read_permission_request
-from app.goose_updates import read_reply_text, read_tool_update
+from app.goose_updates import read_error_text, read_json_line, read_reply_text, read_tool_update
 from app.goose_environment import start_goose_process, stop_goose_process
+from app.engine_choice import read_engine
+from app.hermes_environment import start_hermes_process
+from app.ollama_long_context import LongContextError
 
-GOOSE_STOPPED = "توقف goose قبل أن يكمل الرد"
+GOOSE_STOPPED = "توقف المحرّك قبل أن يكمل الرد"
 GOOSE_MISSING = "تعذّر تشغيل goose، تأكد أنه مثبّت"
+HERMES_MISSING = "تعذّر تشغيل Hermes، تأكد أنه مثبّت أو ارجع لـ goose من الإعدادات"
 
 
 class GooseError(Exception):
     pass
-
-
-def read_json_line(line):
-    if not line.strip().startswith(b"{"):
-        return None
-    try:
-        return json.loads(line)
-    except ValueError:
-        return None
 
 
 class GooseChat:
@@ -54,7 +49,7 @@ class GooseChat:
             message = await self.read_message()
             if message.get("id") == request_id and "method" not in message:
                 if "error" in message:
-                    raise GooseError(message["error"].get("message", "goose error"))
+                    raise GooseError(read_error_text(message["error"]))
                 return message.get("result", {})
             await self.answer_goose(message, listener)
 
@@ -90,7 +85,7 @@ class GooseChat:
         await stop_goose_process(self.process)
 
 
-async def open_session(chat, mcp_servers):
+async def open_session(chat, mcp_servers, engine="goose"):
     try:
         await chat.request("initialize", {"protocolVersion": 1, "clientCapabilities": {}})
         params = {"cwd": settings.WORK_FOLDER, "mcpServers": mcp_servers}
@@ -98,17 +93,25 @@ async def open_session(chat, mcp_servers):
         chat.session_id = session["sessionId"]
     except (GooseError, KeyError, ValueError, TypeError):
         await chat.stop()
-        raise GooseError("goose could not start a chat session")
+        raise GooseError(f"{engine} could not start a chat session")
     except asyncio.CancelledError:
         await chat.stop()
         raise
 
 
-async def start_goose_chat(model, mcp_servers):
+async def start_engine_process(engine, model):
     try:
-        process = await start_goose_process(model)
+        if engine == "hermes":
+            return await start_hermes_process(model)
+        return await start_goose_process(model)
     except OSError:
-        raise GooseError(GOOSE_MISSING)
-    chat = GooseChat(process)
-    await open_session(chat, mcp_servers)
+        raise GooseError(HERMES_MISSING if engine == "hermes" else GOOSE_MISSING)
+    except (LongContextError, ValueError) as problem:
+        raise GooseError(str(problem))
+
+
+async def start_goose_chat(model, mcp_servers):
+    engine = read_engine()
+    chat = GooseChat(await start_engine_process(engine, model))
+    await open_session(chat, mcp_servers, engine)
     return chat
