@@ -1,0 +1,10 @@
+{"question": "كم مرة نسقي الطماطم في الصيف؟", "language": "ar", "expected_sources": ["garden.md"], "expected_fact": "كل يومين", "answerable": true}
+{"question": "وين نحط النعناع؟", "language": "ar", "expected_sources": ["garden.md"], "expected_fact": "جنب الجدار الشمالي في الظل", "answerable": true}
+{"question": "متى نضيف السماد العضوي؟", "language": "ar", "expected_sources": ["garden.md"], "expected_fact": "أول كل شهر", "answerable": true}
+{"question": "متى نوصل الفندق في أبها؟", "language": "ar", "expected_sources": ["trip-notes.md"], "expected_fact": "الساعة 3 العصر", "answerable": true}
+{"question": "Which port does Ollama listen on?", "language": "en", "expected_sources": ["laptop-setup.md"], "expected_fact": "11434", "answerable": true}
+{"question": "How much RAM does the laptop have?", "language": "en", "expected_sources": ["laptop-setup.md"], "expected_fact": "16 GB", "answerable": true}
+{"question": "When do we back up the data volume?", "language": "en", "expected_sources": ["laptop-setup.md"], "expected_fact": "every Friday", "answerable": true}
+{"question": "When does the cable car open?", "language": "mixed", "expected_sources": ["trip-notes.md"], "expected_fact": "4 PM on weekdays", "answerable": true}
+{"question": "وش موديل الـ embedding في اللابتوب؟", "language": "mixed", "expected_sources": ["laptop-setup.md"], "expected_fact": "qwen3-embedding:0.6b", "answerable": true}
+{"question": "What is the wifi password at the hotel?", "language": "en", "expected_sources": [], "expected_fact": "", "answerable": false}

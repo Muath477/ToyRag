@@ -4,11 +4,11 @@ Nothing in the RAG design counts as done until these numbers say so.
 
 ## Golden set
 
-- File: `tests/rag_eval/questions.jsonl`, one question per line.
+- File: `workspace/rag-eval/questions.jsonl`, one question per line. `workspace/` is not in git, so the owner's own files and questions stay on his machine.
 - 60 questions: 30 Arabic, 20 English, 10 that mix both (Arabic question about an English file, or the reverse).
 - Written by the owner over his own files and chats, so they match real use. A few are follow-ups ("وش قصده بالخطوة الثانية؟") and 10 have no answer in the index.
-- Each line: `{"question", "language", "expected_sources": [source title + heading], "expected_fact", "answerable"}`.
-- The files the set uses live in `tests/rag_eval/files/`, so the check runs the same on any machine.
+- Each line: `{"question", "language", "expected_sources": [file names], "expected_fact", "answerable"}`. `language` is `ar`, `en` or `mixed`.
+- The files the set uses live in `workspace/rag-eval/files/` (`.md` or `.txt`), so the check runs the same each time.
 
 ## Metrics and targets
 
@@ -28,18 +28,19 @@ Citation precision and no-answer honesty need a reply, so they run on the chosen
 ## How it runs
 
 ```bash
-python -m app.rag_check --set tests/rag_eval/questions.jsonl --mode hybrid
+docker compose exec toyrag python -m app.rag_check --set /workspace/rag-eval/questions.jsonl --mode all
 ```
 
-- `--mode` is `fts-old` (today's `chat_recall.py`), `fts`, `vector`, `hybrid` or `hybrid-rerank`, so every step is compared with the one before.
-- The output is one table per mode and a JSON file in `data/rag-check/` with the date, model, dims and normalizer version.
-- A small fixed version (10 questions, 3 files, fake embedder that returns stored vectors) runs in `pytest` on every commit, so a change that breaks retrieval fails the build without needing Ollama.
+- `--mode` is `fts`, `vector`, `hybrid` or `all`. `fts` is words only, the baseline the old search was. `hybrid-rerank` is added only with the reranker (ADR 019). The old `chat_recall.py` search read chats only, not files, so it is not a mode.
+- The output is one table per mode and a JSON file in `rag-check/` in the data folder with the date, model, dims and normalizer version.
+- The check builds a fresh index in a temporary folder, so it never touches your real chats.
+- A small fixed version (`tests/rag_eval/questions-small.jsonl`, 10 questions, 3 files, a fake embedder) runs in `pytest` on every commit, so a change that breaks retrieval fails the build without needing Ollama.
 
 ## Decisions the numbers make
 
 | If | Then |
 |---|---|
-| `hybrid` beats `fts-old` by < 15 points Recall@6 | Stop and look at chunking and normalization before adding anything |
+| `hybrid` beats `fts` by < 15 points Recall@6 | Stop and look at chunking and normalization before adding anything |
 | Recall@20 is high but Recall@6 is low | Try the reranker (ADR 019) |
 | Embedding < 5 chunks/s | Switch to EmbeddingGemma and run the set again |
 | Latency > 300 ms at p95 | Cut to 512 dims, then check the FTS query; ANN only past 200,000 chunks |

@@ -356,6 +356,16 @@ python -m app.tool_check qwen3.5:4b
 
 It needs Ollama running. A model passes at 26 of 40. Run it for each model you want to use with tools.
 
+## Check the search
+
+Write your own questions in `workspace/rag-eval/questions.jsonl` and put the files they ask about in `workspace/rag-eval/files/`. The `workspace` folder is not in git, so they stay on your machine. Then run:
+
+```bash
+docker compose exec toyrag python -m app.rag_check --set /workspace/rag-eval/questions.jsonl --mode all
+```
+
+It shows Recall@6 and MRR@10 for words only, vectors only and both mixed, and saves the numbers in `rag-check/` inside the data volume. The check builds its own index in a temporary folder, so your chats are not touched. The format is in [docs/architecture/04-rag-evaluation.md](docs/architecture/04-rag-evaluation.md), and `tests/rag_eval/questions-small.jsonl` is a small example.
+
 ## Tests
 
 ```bash
