@@ -3,7 +3,8 @@ import sqlite3
 from fastapi import WebSocket, WebSocketDisconnect
 
 from app import settings
-from app.chat_connection import ChatConnection, read_client_message, receive_client_text
+from app.chat_connection import ChatConnection
+from app.client_messages import read_client_message, receive_client_text
 from app.error_text import explain_problem
 from app.goose_chat import GooseError
 from app.memory_routes import find_account

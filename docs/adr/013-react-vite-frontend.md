@@ -1,6 +1,6 @@
 # 013 React and Vite for the interface
 
-Status: proposed
+Status: accepted
 
 ## Context
 
@@ -22,5 +22,5 @@ Option 2. Vite 8, React 19.2, TypeScript with simple types, React Router 8 as a 
 - A build step and Node 22.22+ are needed to build; Docker gets a Node stage. The Windows no-Docker script needs Node too.
 - Types are generated from `/openapi.json`, so a backend change that breaks the interface fails the build.
 - Component and end-to-end tests become possible.
-- The code rules test covers `frontend/`. Components may be up to 40 lines (functions in helpers and hooks stay at 20). The owner confirms this limit or keeps 20 and splits more components.
+- The code rules test covers `frontend/`. Components stay at 20 lines like every other function, so pages are split into more small component files. The owner chose this.
 - Supersedes ADR 002 once the chat page moves.

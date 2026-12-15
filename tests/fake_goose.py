@@ -42,7 +42,8 @@ def refuse_unknown(request):
 def answer_prompt(request):
     session_id = request["params"]["sessionId"]
     full_text = request["params"]["prompt"][0]["text"]
-    user_text = re.sub(r"^(?:<(account|older_chats_that_may_help)>.*?</\1>\n\n)+", "", full_text, flags=re.S)
+    prompt_blocks = r"^(?:<account>.*?</account>\n\n|<sources>.*?from what you know\.\n\n)+"
+    user_text = re.sub(prompt_blocks, "", full_text, flags=re.S)
     if user_text.endswith("show account"):
         send_chunk(session_id, full_text)
     elif user_text.endswith("use a tool"):

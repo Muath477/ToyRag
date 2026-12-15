@@ -1,6 +1,6 @@
 # 016 Qwen3-Embedding-0.6B through Ollama
 
-Status: proposed
+Status: accepted
 
 ## Context
 

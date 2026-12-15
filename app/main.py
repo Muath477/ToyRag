@@ -10,6 +10,7 @@ from app.auth_routes import auth_router
 from app.connect_routes import connect_router
 from app.engine_routes import engine_router
 from app.fresh_files import ask_browser_to_recheck
+from app.index_worker import keep_indexing
 from app.login_gate import check_login
 from app.mcp_routes import mcp_router
 from app.memory_routes import memory_router
@@ -27,8 +28,10 @@ from app.workflow_routes import workflow_router
 @asynccontextmanager
 async def run_background_work(app):
     checking = asyncio.create_task(keep_checking())
+    indexing = asyncio.create_task(keep_indexing())
     yield
     checking.cancel()
+    indexing.cancel()
 
 
 app = FastAPI(title="Toyrag", lifespan=run_background_work)

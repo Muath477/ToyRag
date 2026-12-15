@@ -7,6 +7,7 @@ from app import settings
 from app.agent_library import list_agents
 from app.chat_history import chat_exists, delete_chat, list_chats, load_messages
 from app.chat_socket import run_chat_socket
+from app.knowledge_indexing import forget_chat
 from app.login_gate import signed_in_user
 from app.memory_routes import find_account
 from app.model_choices import list_chat_models
@@ -47,8 +48,10 @@ def get_chat_messages(chat_id: int, request: Request):
 
 @page_router.delete("/api/chats/{chat_id}")
 def remove_chat(chat_id: int, request: Request):
-    if not delete_chat(settings.HISTORY_FILE, chat_id, find_account(request.cookies)):
+    account = find_account(request.cookies)
+    if not delete_chat(settings.HISTORY_FILE, chat_id, account):
         raise HTTPException(status_code=404, detail=CHAT_MISSING_TEXT)
+    forget_chat(account, chat_id)
     return {"deleted": chat_id}
 
 

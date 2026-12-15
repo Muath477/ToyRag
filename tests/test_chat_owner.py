@@ -86,3 +86,12 @@ def test_first_user_gets_old_chats_on_sign_in(monkeypatch):
     sara = signed_in_client(SARA)
     assert [chat["title"] for chat in ali.get("/api/chats").json()] == ["chat from before accounts"]
     assert sara.get("/api/chats").json() == []
+
+
+def test_sources_never_show_another_users_chat(two_users):
+    ali, sara = two_users
+    start_chat(ali, "my falcon is named saqr")
+    with sara.websocket_connect("/ws/chat") as socket:
+        socket.send_json({"text": "falcon name", "modelId": "openai/model-a"})
+        _, _, events = read_reply(socket)
+    assert [event["type"] for event in events] == ["chat"]

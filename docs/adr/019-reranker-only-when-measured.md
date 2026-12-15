@@ -1,6 +1,6 @@
 # 019 Add a reranker only when the numbers ask for it
 
-Status: proposed
+Status: accepted
 
 ## Context
 

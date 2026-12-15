@@ -1,6 +1,6 @@
 # 015 Local hybrid search with sqlite-vec and FTS5
 
-Status: proposed
+Status: accepted
 
 ## Context
 

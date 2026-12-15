@@ -60,13 +60,20 @@ def chat_exists(history_file, chat_id, account):
     return row is not None
 
 
+def chat_title(history_file, chat_id):
+    with closing(open_history(history_file)) as connection:
+        row = connection.execute("SELECT title FROM chats WHERE id = ?", (chat_id,)).fetchone()
+    return row["title"] if row else ""
+
+
 def save_message(history_file, chat_id, role, text):
     with closing(open_history(history_file)) as connection, connection:
-        connection.execute(
+        cursor = connection.execute(
             "INSERT INTO messages (chat_id, role, text, created_at) SELECT ?, ?, ?, ?"
             " WHERE EXISTS (SELECT id FROM chats WHERE id = ?)",
             (chat_id, role, text, time.time(), chat_id),
         )
+    return cursor.lastrowid
 
 
 def load_messages(history_file, chat_id, account):

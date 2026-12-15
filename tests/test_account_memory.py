@@ -39,5 +39,5 @@ def test_older_chats_are_found(fake_goose):
     with TestClient(app).websocket_connect("/ws/chat") as socket:
         ask(socket, "اشتريت سيارة كامري موديل 2024")
         reply, _ = ask(socket, "كم سعر كامري show account")
-    assert "<older_chats_that_may_help>" in reply
-    assert "اشتريت سيارة كامري" in reply
+    assert "<sources>" in reply
+    assert "[1] محادثة: اشتريت سيارة كامري" in reply

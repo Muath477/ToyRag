@@ -1,30 +1,14 @@
-import json
-
 from app import settings
-from app.chat_history import chat_exists, create_chat, load_messages, save_message
+from app.chat_history import chat_exists, create_chat, load_messages
+from app.chat_knowledge import look_up_sources, save_exchange
 from app.account_context import build_chat_prompt
 from app.goose_chat import start_goose_chat
 from app.engine_choice import read_engine
 from app.mcp_servers import make_session_servers
 from app.chat_request import read_request, run_request
 from app.error_text import CONTEXT_FULL_TEXT, is_context_full
-
-
-async def receive_client_text(websocket):
-    try:
-        return await websocket.receive_text()
-    except KeyError:
-        return None
-
-
-def read_client_message(message_text):
-    if message_text is None:
-        return None
-    try:
-        message = json.loads(message_text)
-    except ValueError:
-        return None
-    return message if isinstance(message, dict) else None
+from app.source_prompt import shown_sources, used_numbers
+from app.client_messages import read_client_message, receive_client_text
 
 
 def is_answer_for(answer, permission_request):
@@ -98,7 +82,18 @@ class ChatConnection:
         fresh = await self.open_goose(model, request["chat_id"])
         chat_id = request["chat_id"]
         earlier_messages = load_messages(settings.HISTORY_FILE, chat_id, self.account) if fresh else []
+        request["sources"] = await self.send_sources(request)
         await self.chat.ask(build_chat_prompt(request, earlier_messages, fresh), self)
+
+    async def send_sources(self, request):
+        sources = await look_up_sources(self.account, request)
+        if sources:
+            await self.send({"type": "sources", "items": shown_sources(sources)})
+        return sources
+
+    async def send_citations(self, reply_text, sources):
+        if sources:
+            await self.send({"type": "citations", "used": used_numbers(reply_text, sources)})
 
     async def answer(self, message, model):
         request = read_request(message)
@@ -109,12 +104,7 @@ class ChatConnection:
         if is_context_full(reply_text):
             reply_text = CONTEXT_FULL_TEXT
             await self.send({"type": "error", "text": reply_text})
+        await self.send_citations(reply_text, request.get("sources", []))
         save_exchange(request["chat_id"], self.account, request["shown_text"], reply_text)
         await self.send({"type": "done"})
 
-
-def save_exchange(chat_id, account, user_text, reply_text):
-    if not chat_exists(settings.HISTORY_FILE, chat_id, account):
-        return
-    save_message(settings.HISTORY_FILE, chat_id, "user", user_text)
-    save_message(settings.HISTORY_FILE, chat_id, "assistant", reply_text)

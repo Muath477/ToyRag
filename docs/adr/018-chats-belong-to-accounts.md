@@ -1,6 +1,6 @@
 # 018 Chats belong to accounts
 
-Status: proposed
+Status: accepted
 
 ## Context
 

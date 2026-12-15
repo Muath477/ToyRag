@@ -85,4 +85,4 @@ The look follows the current navy and crimson theme (ADR 011). The ui-ux plugin'
 
 - Every file ≤ 120 lines, no comments, no `dangerouslySetInnerHTML` (the React form of the HTML sink rule).
 - Helpers and hooks: every function ≤ 20 lines, as today.
-- Components: the function ≤ 40 lines, because JSX lays out one element per line. This is the one rule that changes, and ADR 013 asks the owner to confirm it. The other choice is to keep 20 and split more components.
+- Components: the function ≤ 20 lines, like every other function. The owner chose this in ADR 013, so pages are split into more small components.

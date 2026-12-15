@@ -53,6 +53,10 @@ export function showNotice(noticeText) {
   notice.classList.add("notice");
 }
 
+export function currentReply() {
+  return replyBubble;
+}
+
 export function endReply() {
   stopWaitTimer();
   addReplyTools(replyBubble);

@@ -4,6 +4,7 @@ Set-Location $PSScriptRoot
 $appUrl = "http://localhost:8000"
 $ollamaUrl = "http://localhost:11434"
 $modelName = "qwen3.5:4b"
+$embedModelName = "qwen3-embedding:0.6b"
 
 function Stop-WithMessage($arabicText, $englishText) {
     Write-Host $arabicText -ForegroundColor Red
@@ -45,11 +46,13 @@ if ($LASTEXITCODE -ne 0) {
     Stop-WithMessage "ما قدرت أقرأ قائمة النماذج من Ollama." "Could not read the model list from Ollama."
 }
 
-if (-not ($modelList -match [regex]::Escape($modelName))) {
-    Write-Host "Downloading $modelName ..."
-    docker compose exec -T ollama ollama pull $modelName
-    if ($LASTEXITCODE -ne 0) {
-        Stop-WithMessage "فشل تحميل النموذج $modelName." "Downloading $modelName failed."
+foreach ($neededModel in @($modelName, $embedModelName)) {
+    if (-not ($modelList -match [regex]::Escape($neededModel))) {
+        Write-Host "Downloading $neededModel ..."
+        docker compose exec -T ollama ollama pull $neededModel
+        if ($LASTEXITCODE -ne 0) {
+            Stop-WithMessage "فشل تحميل النموذج $neededModel." "Downloading $neededModel failed."
+        }
     }
 }
 

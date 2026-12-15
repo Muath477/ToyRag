@@ -1,0 +1,26 @@
+import sqlite3
+
+from app import settings
+from app.chat_history import chat_exists, chat_title, save_message
+from app.knowledge_indexing import index_exchange
+from app.knowledge_search import find_sources
+
+async def look_up_sources(account, request):
+    if not request["text"].strip():
+        return []
+    try:
+        return await find_sources(account, request["text"], request["chat_id"])
+    except sqlite3.Error:
+        return []
+
+
+def save_exchange(chat_id, account, user_text, reply_text):
+    if not chat_exists(settings.HISTORY_FILE, chat_id, account):
+        return
+    question_id = save_message(settings.HISTORY_FILE, chat_id, "user", user_text)
+    save_message(settings.HISTORY_FILE, chat_id, "assistant", reply_text)
+    chat = {"id": chat_id, "title": chat_title(settings.HISTORY_FILE, chat_id)}
+    try:
+        index_exchange(account, chat, question_id, user_text, reply_text)
+    except sqlite3.Error:
+        pass

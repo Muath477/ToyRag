@@ -1,6 +1,6 @@
 # 017 Retrieve in the app before the engine call
 
-Status: proposed
+Status: accepted
 
 ## Context
 

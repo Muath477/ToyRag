@@ -1,6 +1,6 @@
 # 014 Keep FastAPI as the backend
 
-Status: proposed
+Status: accepted
 
 ## Context
 

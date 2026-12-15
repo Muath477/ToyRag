@@ -2,15 +2,16 @@ from app import settings
 from app.account_memory import list_memories
 from app.agent_library import list_agents
 from app.chat_prompt import build_prompt
-from app.chat_recall import find_related_messages
 from app.mcp_servers import read_mcp_servers
 from app.plugin_library import list_plugins
 from app.skill_library import list_skills
+from app.source_prompt import write_sources_block
 from app.whatsapp_link import read_login_state
 from app.whatsapp_store import load_whatsapp_settings
 from app.workflow_library import list_workflows
 
 NAME_LIMIT = 25
+PROMPT_MEMORY_LIMIT = 5
 LOCAL_ASKS = (
     '"اربط الواتساب" (واتس = واتساب)', '"اربط <اسم موقع>"', '"تعلّم أسلوبي من الواتساب"',
     '"شغّل الرد الآلي من 22 إلى 7"', '"وقّف الرد الآلي"', '"ارسل لـ <اسم>: <رسالة>"',
@@ -49,16 +50,11 @@ def describe_account(account):
     lines = ["You run inside Toyrag, the user's own platform. What his account has now:"]
     lines += [describe_whatsapp()] + describe_library()
     lines.append("- Commands that work even without tools: " + ", ".join(LOCAL_ASKS) + ".")
-    memories = [memory["text"] for memory in list_memories(settings.MEMORY_FILE, account)]
+    newest_memories = list_memories(settings.MEMORY_FILE, account)[:PROMPT_MEMORY_LIMIT]
+    memories = [memory["text"] for memory in newest_memories]
     if memories:
         lines.append("Things he asked you to remember:\n" + "\n".join(f"- {text}" for text in memories))
     lines.append("Never say you know nothing about these. If a tool is missing, tell him the command to type.")
-    return "\n".join(lines)
-
-
-def describe_related(user_text, chat_id, account):
-    related = find_related_messages(settings.HISTORY_FILE, user_text, chat_id, account)
-    lines = [f"[{item['title']}] {item['role']}: {item['text']}" for item in related]
     return "\n".join(lines)
 
 
@@ -69,7 +65,7 @@ def build_chat_prompt(request, earlier_messages, fresh):
     account = request.get("account", "")
     if fresh:
         parts.append(f"<account>\n{describe_account(account)}\n</account>")
-    related = describe_related(request["text"], request["chat_id"], account)
-    if related:
-        parts.append(f"<older_chats_that_may_help>\n{related}\n</older_chats_that_may_help>")
+    sources_block = write_sources_block(request.get("sources", []))
+    if sources_block:
+        parts.append(sources_block)
     return "\n\n".join(parts + [prompt_text])
