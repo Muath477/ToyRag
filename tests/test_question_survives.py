@@ -11,6 +11,11 @@ class SuddenStop(Exception):
     pass
 
 
+class Gone:
+    async def send_json(self, message):
+        raise RuntimeError("the page is closed")
+
+
 def test_the_question_stays_when_the_reply_dies_unexpectedly(fake_goose, monkeypatch):
     async def blow_up(connection, model, request):
         raise SuddenStop("the model process vanished")
@@ -63,3 +68,20 @@ def test_a_silent_model_says_why_instead_of_an_empty_bubble(fake_goose, monkeypa
     saved = load_messages(settings.HISTORY_FILE, chat_id, "")
     assert saved[0]["text"] == "سل"
     assert "موديل أصغر" in saved[1]["text"]
+
+
+def test_the_reply_finishes_even_after_the_reader_leaves(fake_goose, monkeypatch):
+    async def stream_while_the_page_closes(connection, model, request):
+        await connection.on_text("أول جزء ")
+        connection.websocket = Gone()
+        await connection.on_text("وبقية الجواب")
+
+    monkeypatch.setattr("app.chat_connection.run_request", stream_while_the_page_closes)
+    client = TestClient(app)
+    with client.websocket_connect("/ws/chat") as socket:
+        socket.send_json({"text": "اشرح لي", "modelId": "openai/model-a"})
+        socket.receive_json()
+    chat_id = list_chats(settings.HISTORY_FILE, "")[0]["id"]
+    saved = load_messages(settings.HISTORY_FILE, chat_id, "")
+    assert saved[0]["text"] == "اشرح لي"
+    assert saved[1]["text"] == "أول جزء وبقية الجواب"

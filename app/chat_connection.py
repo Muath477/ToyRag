@@ -12,6 +12,7 @@ from app.turn_finish import finish_turn
 from app.turn_learning import TurnLearning
 from app.source_prompt import shown_sources
 from app.client_messages import read_client_message, receive_client_text
+from app.send_failures import send_or_forget
 
 
 def is_answer_for(answer, permission_request):
@@ -32,10 +33,11 @@ class ChatConnection:
         self.goose_setup = None
         self.reply_parts = []
         self.pending = None
+        self.reader_gone = False
         self.learning = TurnLearning()
 
     async def send(self, message):
-        await self.websocket.send_json(message)
+        await send_or_forget(self, message)
 
     async def on_text(self, text):
         self.reply_parts.append(text)
