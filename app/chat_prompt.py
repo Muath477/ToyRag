@@ -1,6 +1,7 @@
 from app import settings
 from app.agent_library import add_agent_to_prompt, load_agent
 from app.skill_library import add_skill_to_prompt, load_skill_instructions
+from app.voice_rules import add_voice_to_prompt
 
 HISTORY_CHARACTER_LIMIT = 12000
 ROLE_NAMES = {"user": "User", "assistant": "Assistant"}
@@ -49,10 +50,10 @@ def write_earlier_messages(earlier_messages):
 
 def build_prompt(user_text, skill_name, agent_name, earlier_messages):
     prompt_text = add_agent(add_skill(user_text, skill_name), agent_name)
-    if not earlier_messages:
-        return prompt_text
-    transcript = write_earlier_messages(earlier_messages)
-    return (
-        "This chat already has earlier messages. Continue from them.\n\n"
-        f"<earlier_messages>\n{transcript}\n</earlier_messages>\n\n{prompt_text}"
-    )
+    if earlier_messages:
+        transcript = write_earlier_messages(earlier_messages)
+        prompt_text = (
+            "This chat already has earlier messages. Continue from them.\n\n"
+            f"<earlier_messages>\n{transcript}\n</earlier_messages>\n\n{prompt_text}"
+        )
+    return add_voice_to_prompt(prompt_text)
