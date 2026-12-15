@@ -9,17 +9,16 @@ type MessageListProps = {
   items: ChatItem[];
   onAnswer: AnswerPermission;
   onAskAgain: (text: string) => void;
-  onOpen: (chatId: number) => void;
 };
 
-export default function MessageList({ items, onAnswer, onAskAgain, onOpen }: MessageListProps) {
+export default function MessageList({ items, onAnswer, onAskAgain }: MessageListProps) {
   const list = useRef<HTMLElement>(null);
   useEffect(() => {
     if (list.current) list.current.scrollTop = list.current.scrollHeight;
   }, [items]);
   return (
     <section id="message-list" className="message-list" aria-live="polite" aria-label="المحادثة" tabIndex={0} ref={list}>
-      {items.length === 0 && <EmptyState onOpen={onOpen} />}
+      {items.length === 0 && <EmptyState />}
       {items.map((item, index) => (
         <ChatItemView key={item.id} item={item} onAnswer={onAnswer} onAskAgain={() => onAskAgain(askedBefore(items, index))} />
       ))}

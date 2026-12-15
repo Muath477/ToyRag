@@ -21,6 +21,11 @@ def chat_page():
     return react_page()
 
 
+@page_router.get("/c/{chat_id}")
+def saved_chat_page(chat_id: int):
+    return react_page()
+
+
 @page_router.get("/plugins")
 def plugins_page():
     return react_page()

@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef } from "react";
 import { flushSync } from "react-dom";
+import { useNavigate } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { deleteChat, readChat } from "../api/chat";
+import { readChat } from "../api/chat";
 import { useChat } from "./useChat";
+import { openChatId } from "./useChatList";
 import { useChosenModel } from "./useChosenModel";
 import { useComposer } from "./useComposer";
 import { useCommandMenu } from "./useCommandMenu";
@@ -20,23 +22,28 @@ function useFillInput(setText: (text: string) => void) {
   return { input, fillInput };
 }
 
-function useSavedChats(chat: ReturnType<typeof useChat>) {
+function useChatFromUrl(chat: ReturnType<typeof useChat>) {
+  const urlId = openChatId();
+  const asked = useRef<number | null | undefined>(undefined);
+  useEffect(() => {
+    if (urlId === chat.state.chatId || asked.current === urlId) return;
+    asked.current = urlId;
+    if (urlId === null) {
+      chat.dispatch({ type: "open", chatId: null, messages: [] });
+      return;
+    }
+    readChat(urlId).then((messages) => chat.dispatch({ type: "open", chatId: urlId, messages })).catch(() => {});
+  }, [urlId, chat]);
+  return urlId;
+}
+
+function useNewChatUrl(chatId: number | null, urlId: number | null) {
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { busy, chatId } = chat.state;
   useEffect(() => {
     queryClient.invalidateQueries({ queryKey: ["chats"] });
-  }, [chatId, queryClient]);
-  const open = async (id: number | null) => {
-    if (busy) return;
-    const messages = id === null ? [] : await readChat(id).catch(() => null);
-    if (messages) chat.dispatch({ type: "open", chatId: id, messages });
-  };
-  const remove = async (id: number) => {
-    const deleted = await deleteChat(id).then(() => true, () => false);
-    if (deleted && id === chatId) chat.dispatch({ type: "open", chatId: null, messages: [] });
-    queryClient.invalidateQueries({ queryKey: ["chats"] });
-  };
-  return { open, remove };
+    if (chatId && urlId === null) navigate(`/c/${chatId}`, { replace: true });
+  }, [chatId, urlId, navigate, queryClient]);
 }
 
 export function useChatPage() {
@@ -45,9 +52,10 @@ export function useChatPage() {
   const modelButton = useRef<HTMLButtonElement>(null);
   const { input, fillInput } = useFillInput(composer.setText);
   const chat = useChat(fillInput, model.chosen?.id || "");
-  const saved = useSavedChats(chat);
+  const urlId = useChatFromUrl(chat);
+  useNewChatUrl(chat.state.chatId, urlId);
   const rows = useCommandMenu(composer);
   const send = useSendMessage(composer, model, chat, modelButton);
-  useChatStart(composer, input, () => saved.open(null));
-  return { composer, model, modelButton, input, chat, saved, rows, send, fillInput };
+  useChatStart(composer, input);
+  return { composer, model, modelButton, input, chat, rows, send, fillInput };
 }

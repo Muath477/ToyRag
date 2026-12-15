@@ -2,7 +2,7 @@ import { useEffect, type RefObject } from "react";
 import { useLocation, useNavigate } from "react-router";
 import type { Composer } from "./useComposer";
 
-export function useChatStart(composer: Composer, input: RefObject<HTMLTextAreaElement | null>, startFresh: () => void) {
+export function useChatStart(composer: Composer, input: RefObject<HTMLTextAreaElement | null>) {
   const location = useLocation();
   const navigate = useNavigate();
   const command = new URLSearchParams(location.search).get("use") || "";
@@ -13,7 +13,4 @@ export function useChatStart(composer: Composer, input: RefObject<HTMLTextAreaEl
     navigate("/", { replace: true });
     input.current?.focus();
   }, [command]);
-  useEffect(() => {
-    if (!command) startFresh();
-  }, [location.key]);
 }

@@ -12,6 +12,7 @@ export default function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<ChatPage />} />
+      <Route path="/c/:chatId" element={<ChatPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/plugins" element={<PluginsPage />} />
       <Route path="/mcp" element={<McpPage />} />

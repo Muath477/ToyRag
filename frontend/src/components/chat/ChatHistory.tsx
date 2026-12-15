@@ -1,19 +1,17 @@
-import { useQuery } from "@tanstack/react-query";
 import ChatRow from "./ChatRow";
-import { listChats } from "../../api/chat";
+import { useChatList } from "../../hooks/useChatList";
 
-type ChatHistoryProps = { openId: number | null; onOpen: (chatId: number) => void; onDelete: (chatId: number) => void };
-
-export default function ChatHistory({ openId, onOpen, onDelete }: ChatHistoryProps) {
-  const chats = useQuery({ queryKey: ["chats"], queryFn: listChats });
+export default function ChatHistory() {
+  const { chats, openId, remove } = useChatList();
+  if (chats.length === 0) return null;
   return (
-    <>
+    <div className="chat-history">
       <h2 className="chat-list-heading">المحادثات</h2>
       <ul id="chat-list" className="chat-list">
-        {(chats.data || []).map((chat) => (
-          <ChatRow key={chat.id} chat={chat} isOpen={chat.id === openId} onOpen={onOpen} onDelete={onDelete} />
+        {chats.map((chat) => (
+          <ChatRow key={chat.id} chat={chat} isOpen={chat.id === openId} onDelete={remove} />
         ))}
       </ul>
-    </>
+    </div>
   );
 }

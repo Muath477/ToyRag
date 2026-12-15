@@ -34,9 +34,11 @@
 }
 
 .chat-title {
+  display: block;
   flex: 1;
   min-inline-size: 0;
   padding: 8px 10px;
+  text-decoration: none;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
