@@ -6,7 +6,7 @@ One small web app in front of an agent engine. The app does the interface, skill
 
 ```mermaid
 flowchart LR
-    Browser["Browser\nchat.html / plugins.html"] -- "HTTP + WebSocket" --> App["Toyrag app\nFastAPI"]
+    Browser["Browser\nReact pages"] -- "HTTP + WebSocket" --> App["Toyrag app\nFastAPI"]
     App -- "ACP over stdio" --> Goose["goose acp"]
     Goose -- "HTTP" --> Ollama["Ollama\nlocal Qwen"]
     Goose -- "HTTPS (opt-in)" --> Api["API provider"]
@@ -61,20 +61,16 @@ sequenceDiagram
 | `app/front_matter.py` | Reads the `---` header of skill and agent files |
 | `app/plugin_upload.py` | Reads an upload, checks the zip and saves it safely |
 | `app/plugin_library.py` | Lists saved plugins and reads their files |
-| `web/chat.html` + `chat.js` | Chat page |
-| `web/plugins.html` + `plugins.js` | Plugins page |
-| `web/mcp.html` + `mcp.js` | MCP servers page |
-| `web/agents.html` + `agents.js` | My agents page |
-| `web/workflows.html` + `workflows.js`, `web/workflow-steps.js` | Workflows page and its step editor |
-| `web/model-menu.js`, `web/slash-menu.js`, `web/agent-menu.js`, `web/agent-chips.js`, `web/workflow-menu.js`, `web/composer-menus.js` | Model picker, `/` skills menu, `@` agents menu and `#` workflows menu used by the chat page |
-| `web/message-view.js`, `web/permission-card.js`, `web/chat-list.js` | Messages, permission cards and saved chats on the chat page |
-| `web/styles/` | Locked tokens, sidebar shared by both pages, one stylesheet per part |
+| `frontend/src/pages/` | One React file per page: chat, sign in, plugins, MCP, agents, workflows, settings and knowledge |
+| `frontend/src/components/`, `hooks/`, `api/` | Parts of each page, their state and their calls to the backend |
+| `web/styles/`, `web/fonts/`, `web/theme.js` | Locked tokens, shared sidebar styles, fonts and the theme switch, served under `/static` |
 
 ## Folder layout
 
 ```
 app/        backend, one file per topic
-web/        one HTML and one JS file per page
+frontend/   React pages, one file per page
+web/        shared styles, fonts and the theme script
 skills/     skills shipped with Toyrag
 agents/     200 agents shipped with Toyrag, one folder per category
 workflows/  workflows shipped with Toyrag, one JSON file each
@@ -91,4 +87,4 @@ docs/       requirements, design, plan, ADRs
 - An agent's tool list is a rule in the prompt, not a hard limit; goose still offers every tool and the permission card still asks.
 - A team run starts a new goose session for each agent and runs them one at a time, so it is slow on a laptop; the merge pass sees each agent's answer, not its tool calls.
 - A workflow step sees the previous step's answer and the message, not the earlier steps or their tool calls.
-- Fonts are bundled in `web/fonts` (Lalezar, Rubik, IBM Plex Mono), so the UI works offline.
+- Fonts are bundled in `web/fonts` (Alexandria and IBM Plex Mono), so the UI works offline.
