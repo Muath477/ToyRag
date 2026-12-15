@@ -1,13 +1,16 @@
 import { useState } from "react";
 import AppShell from "../components/shell/AppShell";
+import SettingsDialog from "../components/settings/SettingsDialog";
 import SettingsNav from "../components/settings/SettingsNav";
 import EnginePanel from "../components/settings/EnginePanel";
 import LocalPanel from "../components/settings/LocalPanel";
 import ApiPanel from "../components/settings/ApiPanel";
+import AppearancePanel from "../components/settings/AppearancePanel";
 import { useDevice } from "../hooks/useDevice";
 import { SETTINGS_SECTIONS, type SettingsSection } from "../words/settingsWords";
 import "../styles/settings.css";
 import "../styles/settings-nav.css";
+import "../styles/settings-dialog.css";
 import "../styles/engine-panel.css";
 import "../styles/local-models.css";
 import "../styles/fit-calculator.css";
@@ -17,21 +20,13 @@ import "../styles/search-picker.css";
 import "../styles/picker-trigger.css";
 import "../styles/add-model-dialog.css";
 
-function SettingsBody({ open, device }: { open: SettingsSection; device: ReturnType<typeof useDevice> }) {
+type BodyProps = { open: SettingsSection; device: ReturnType<typeof useDevice> };
+
+function SettingsBody({ open, device }: BodyProps) {
   if (open === "local") return <LocalPanel device={device} />;
   if (open === "api") return <ApiPanel />;
+  if (open === "appearance") return <AppearancePanel />;
   return <EnginePanel ram={device.ram} />;
-}
-
-function SettingsHeader() {
-  return (
-    <header className="page-header">
-      <div>
-        <h1>الإعدادات</h1>
-        <p>من هنا تختار المحرّك، ووين يشتغل الموديل: على جهازك، أو عن طريق API.</p>
-      </div>
-    </header>
-  );
 }
 
 export default function SettingsPage() {
@@ -40,16 +35,13 @@ export default function SettingsPage() {
   const shown = SETTINGS_SECTIONS.find((section) => section.id === open);
   return (
     <AppShell title="الإعدادات">
-      <div className="page-body">
-        <SettingsHeader />
-        <div className="settings-layout">
-          <SettingsNav open={open} onOpen={setOpen} />
-          <div>
-            <p className="settings-about">{shown?.about}</p>
-            <SettingsBody open={open} device={device} />
-          </div>
+      <SettingsDialog>
+        <SettingsNav open={open} onOpen={setOpen} />
+        <div className="settings-content">
+          <p className="settings-about">{shown?.about}</p>
+          <SettingsBody open={open} device={device} />
         </div>
-      </div>
+      </SettingsDialog>
     </AppShell>
   );
 }

@@ -1,0 +1,84 @@
+.settings-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: var(--space-5);
+  background: color-mix(in srgb, #000 72%, transparent);
+  animation: fade-in var(--motion-base) var(--ease-out);
+}
+
+.settings-dialog {
+  display: flex;
+  flex-direction: column;
+  inline-size: min(100%, 980px);
+  block-size: min(100%, 680px);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-xl);
+  background: var(--raised);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.4);
+  animation: rise-in var(--motion-base) var(--ease-out);
+  overflow: hidden;
+}
+
+.settings-dialog-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-block-end: 1px solid var(--line);
+}
+
+.settings-dialog-top h1 {
+  margin: 0;
+  font-family: var(--font-brand);
+  font-size: var(--text-title);
+  font-weight: 600;
+}
+
+.settings-dialog-body {
+  display: grid;
+  grid-template-columns: 208px minmax(0, 1fr);
+  min-block-size: 0;
+  flex: 1;
+}
+
+.settings-dialog-body .settings-nav {
+  position: static;
+  padding: var(--space-3);
+  border-inline-end: 1px solid var(--line);
+  background: var(--surface);
+  overflow-y: auto;
+}
+
+.settings-content {
+  padding: var(--space-5) var(--space-5) var(--space-6);
+  overflow-y: auto;
+}
+
+@media (max-width: 760px) {
+  .settings-backdrop {
+    padding: 0;
+  }
+
+  .settings-dialog {
+    inline-size: 100%;
+    block-size: 100%;
+    border: none;
+    border-radius: 0;
+  }
+
+  .settings-dialog-body {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .settings-dialog-body .settings-nav {
+    flex-direction: row;
+    border-inline-end: none;
+    border-block-end: 1px solid var(--line);
+    overflow-x: auto;
+  }
+}
