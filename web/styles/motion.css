@@ -1,0 +1,72 @@
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.side-link,
+.new-chat,
+.menu-row,
+.model-button,
+.model-panel-link,
+.size-chip,
+.item-tile,
+.block-button,
+.quiet-button,
+.action-button {
+  transition: background var(--motion-fast) ease, border-color var(--motion-fast) ease,
+    color var(--motion-fast) ease, transform var(--motion-fast) ease;
+}
+
+.new-chat:active,
+.block-button:active,
+.quiet-button:active,
+.action-button:active,
+.size-chip:active {
+  transform: scale(0.97);
+}
+
+.item-tile:hover {
+  transform: translateY(-2px);
+}
+
+.slash-menu,
+.model-panel,
+.add-model-dialog {
+  animation: rise-in var(--motion-base) var(--ease-out);
+}
+
+.bubble.user,
+.bubble.assistant,
+.action-card,
+.permission-card {
+  animation: rise-in var(--motion-slow) var(--ease-out);
+}
+
+.empty-note,
+.empty-state {
+  animation: fade-in var(--motion-slow) var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+
+  .item-tile:hover,
+  .new-chat:active,
+  .block-button:active,
+  .quiet-button:active,
+  .action-button:active,
+  .size-chip:active {
+    transform: none;
+  }
+}
