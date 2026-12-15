@@ -8,6 +8,7 @@
   <a href="#how-it-works">How it works</a> ·
   <a href="#features">Features</a> ·
   <a href="#status">Status</a> ·
+  <a href="#whats-next">What's next</a> ·
   <a href="docs/README.md">Docs</a>
 </p>
 
@@ -351,6 +352,16 @@ Known issue: in a team reply, an agent's name heading (`— @math-solver —`) c
 
 If you try any of these, open an issue with what worked and what did not.
 
+## What's next
+
+The next version is planned but **not built yet**. The full plan, with diagrams, the API contract, risks and small tasks in order, is in [docs/architecture](docs/architecture/README.md). Each decision has its own record, from [ADR 013](docs/adr/013-react-vite-frontend.md) to [ADR 019](docs/adr/019-reranker-only-when-measured.md), all marked as proposed.
+
+- **Chats belong to accounts first.** Every chat, search and memory query gets filtered by the signed-in account before any new search is added. See [ADR 018](docs/adr/018-chats-belong-to-accounts.md).
+- **A local RAG system.** Files and past chats are split into small pieces, turned into vectors by `qwen3-embedding:0.6b` in Ollama, and stored with `sqlite-vec` beside an FTS5 word index in one SQLite file. Search mixes both lists, Arabic text is normalized first (harakat, alef forms, taa marbuta, Arabic digits), and the reply shows numbered sources you can open.
+- **Measured, not guessed.** A set of 60 Arabic and English questions checks the search before and after each change. A reranker is added only if those numbers ask for it.
+- **FastAPI stays.** The backend keeps its routes and WebSocket, and gains a small set of new ones for files, sources and citations.
+- **The interface moves to React.** React with Vite and TypeScript, one page at a time beside the current pages, so the app keeps working at every step. The chat page moves last.
+
 ## Project structure
 
 ```text
@@ -374,6 +385,7 @@ Start at [docs/README.md](docs/README.md) for the map, or jump straight in:
 - [Requirements](docs/01-requirements.md)
 - [Design](docs/03-design.md)
 - [Plan](docs/04-plan.md)
+- [Architecture plan](docs/architecture/README.md) for React, the backend and the local RAG system
 - [Decisions](docs/adr/)
 - [How the project was built](docs/story/index.html), day by day
 
