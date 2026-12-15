@@ -1,3 +1,5 @@
+import asyncio
+
 from app import settings
 from app.chat_history import chat_exists, create_chat, load_messages
 from app.chat_knowledge import look_up_sources, save_exchange
@@ -7,6 +9,7 @@ from app.engine_choice import read_engine
 from app.mcp_servers import make_session_servers
 from app.chat_request import read_request, run_request
 from app.error_text import CONTEXT_FULL_TEXT, is_context_full
+from app.flash_memory import learn_quietly
 from app.source_prompt import shown_sources, used_numbers
 from app.client_messages import read_client_message, receive_client_text
 
@@ -28,6 +31,7 @@ class ChatConnection:
         self.chat = None
         self.goose_setup = None
         self.reply_parts = []
+        self.learning = set()
 
     async def send(self, message):
         await self.websocket.send_json(message)
@@ -106,5 +110,11 @@ class ChatConnection:
             await self.send({"type": "error", "text": reply_text})
         await self.send_citations(reply_text, request.get("sources", []))
         save_exchange(request["chat_id"], self.account, request["shown_text"], reply_text)
+        self.start_learning(model, request["text"], reply_text)
         await self.send({"type": "done"})
+
+    def start_learning(self, model, user_text, reply_text):
+        task = asyncio.create_task(learn_quietly(model, self.account, user_text, reply_text))
+        self.learning.add(task)
+        task.add_done_callback(self.learning.discard)
 

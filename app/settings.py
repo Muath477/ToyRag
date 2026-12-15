@@ -45,6 +45,7 @@ LOCAL_THINKING = read_setting("TOYRAG_LOCAL_THINKING", "none")
 LOCAL_MAX_BILLIONS = float(read_setting("TOYRAG_LOCAL_MAX_BILLIONS", "4.5"))
 USERS_FILE = os.path.join(DATA_FOLDER, "users.db")
 LOGIN_ON = read_setting("TOYRAG_LOGIN", "on").lower() != "off"
+FLASH_MEMORY_ON = read_setting("TOYRAG_FLASH_MEMORY", "on").lower() != "off"
 GOOGLE_CLIENT_ID = read_setting("GOOGLE_CLIENT_ID", "")
 GOOGLE_CLIENT_SECRET = read_setting("GOOGLE_CLIENT_SECRET", "")
 GOOGLE_REDIRECT_URI = read_setting("GOOGLE_REDIRECT_URI", "http://localhost:8000/api/auth/google/callback")

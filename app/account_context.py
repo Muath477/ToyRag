@@ -46,14 +46,20 @@ def describe_library():
     ]
 
 
+def pick_memories(account):
+    saved = list_memories(settings.MEMORY_FILE, account)
+    said = [memory["text"] for memory in saved if memory["source"] == "said"]
+    learned = [memory["text"] for memory in saved if memory["source"] != "said"]
+    return (said + learned)[:PROMPT_MEMORY_LIMIT]
+
+
 def describe_account(account):
     lines = ["You run inside Toyrag, the user's own platform. What his account has now:"]
     lines += [describe_whatsapp()] + describe_library()
     lines.append("- Commands that work even without tools: " + ", ".join(LOCAL_ASKS) + ".")
-    newest_memories = list_memories(settings.MEMORY_FILE, account)[:PROMPT_MEMORY_LIMIT]
-    memories = [memory["text"] for memory in newest_memories]
+    memories = pick_memories(account)
     if memories:
-        lines.append("Things he asked you to remember:\n" + "\n".join(f"- {text}" for text in memories))
+        lines.append("What you know about him already:\n" + "\n".join(f"- {text}" for text in memories))
     lines.append("Never say you know nothing about these. If a tool is missing, tell him the command to type.")
     return "\n".join(lines)
 
