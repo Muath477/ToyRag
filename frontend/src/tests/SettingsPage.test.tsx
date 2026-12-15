@@ -23,10 +23,18 @@ afterEach(() => {
   localStorage.clear();
 });
 
-test("the page shows the engine, the local models and the catalog count", async () => {
+test("the page opens on the engine section", async () => {
   fakeServer(SERVER);
   renderPage(<SettingsPage />, "/settings");
   expect(await screen.findByText("المحرّك الحالي: goose. التغيير يبدأ من رسالتك الجاية.")).toBeTruthy();
+  expect(screen.queryByText("2 من 2 موديل")).toBeNull();
+});
+
+test("the local section shows the models and the catalog count", async () => {
+  fakeServer(SERVER);
+  const user = userEvent.setup();
+  renderPage(<SettingsPage />, "/settings");
+  await user.click(await screen.findByRole("button", { name: "على جهازك" }));
   expect(await screen.findByText("qwen3.5:4b")).toBeTruthy();
   expect(await screen.findByText("2 من 2 موديل")).toBeTruthy();
 });
@@ -35,6 +43,7 @@ test("filtering by kind and a small device hides what does not fit", async () =>
   fakeServer(SERVER);
   const user = userEvent.setup();
   renderPage(<SettingsPage />, "/settings");
+  await user.click(await screen.findByRole("button", { name: "على جهازك" }));
   await screen.findByText("2 من 2 موديل");
   await user.selectOptions(screen.getByLabelText("يناسب جهازك؟"), "good");
   expect(screen.queryByLabelText(/qwen3:235b/)).toBeNull();
@@ -46,7 +55,8 @@ test("adding an API model sends the key and the typed model name", async () => {
   const calls = fakeServer({ ...SERVER, "/api/providers/openai/catalog": [], "/api/providers/openai/models": { saved: "openai/gpt-x" } });
   const user = userEvent.setup();
   renderPage(<SettingsPage />, "/settings");
-  await user.click(screen.getByText("أضف موديل"));
+  await user.click(await screen.findByRole("button", { name: "مزوّدو API" }));
+  await user.click(await screen.findByText("أضف موديل"));
   await user.click(screen.getByText("اختر المزود"));
   await user.click(await screen.findByText("OpenAI"));
   await user.type(screen.getByLabelText("المفتاح"), "sk-test-key");
