@@ -95,3 +95,7 @@ def delete_chat(history_file, chat_id, account):
         if cursor.rowcount:
             connection.execute("DELETE FROM messages WHERE chat_id = ?", (chat_id,))
     return cursor.rowcount > 0
+
+
+def messages_before_now(history_file, chat_id, account):
+    return load_messages(history_file, chat_id, account)[:-1]

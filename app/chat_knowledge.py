@@ -14,13 +14,23 @@ async def look_up_sources(account, request):
         return []
 
 
-def save_exchange(chat_id, account, user_text, reply_text):
+def save_question(chat_id, account, user_text):
     if not chat_exists(settings.HISTORY_FILE, chat_id, account):
+        return None
+    return save_message(settings.HISTORY_FILE, chat_id, "user", user_text)
+
+
+def save_reply(chat_id, account, question_id, user_text, reply_text):
+    if question_id is None:
         return
-    question_id = save_message(settings.HISTORY_FILE, chat_id, "user", user_text)
     save_message(settings.HISTORY_FILE, chat_id, "assistant", reply_text)
     chat = {"id": chat_id, "title": chat_title(settings.HISTORY_FILE, chat_id)}
     try:
         index_exchange(account, chat, question_id, user_text, reply_text)
     except sqlite3.Error:
         pass
+
+
+def save_exchange(chat_id, account, user_text, reply_text):
+    question_id = save_question(chat_id, account, user_text)
+    save_reply(chat_id, account, question_id, user_text, reply_text)

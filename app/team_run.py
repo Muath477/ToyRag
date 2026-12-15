@@ -1,5 +1,5 @@
 from app import settings
-from app.chat_history import load_messages
+from app.chat_history import messages_before_now
 from app.chat_prompt import build_prompt
 from app.goose_chat import GooseError
 from app.mcp_servers import make_session_servers
@@ -34,7 +34,7 @@ async def ask_team_agent(connection, model, prompt_text, mcp_servers):
 
 
 async def run_team(connection, model, request):
-    earlier_messages = load_messages(settings.HISTORY_FILE, request["chat_id"], request["account"])
+    earlier_messages = messages_before_now(settings.HISTORY_FILE, request["chat_id"], request["account"])
     mcp_servers = make_session_servers(settings.MCP_SERVERS_FILE)
     team_answers = []
     for number, agent_name in enumerate(request["agents"]):

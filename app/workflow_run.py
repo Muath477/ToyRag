@@ -1,7 +1,7 @@
 import re
 
 from app import settings
-from app.chat_history import load_messages
+from app.chat_history import messages_before_now
 from app.chat_prompt import build_prompt
 from app.mcp_servers import make_session_servers
 from app.model_choices import find_model, list_chat_models
@@ -68,7 +68,7 @@ async def run_workflow(connection, chat_model, request):
     if not request["text"].strip():
         raise ValueError(f"اكتب طلبك بعد #{workflow['name']}")
     planned_steps = await plan_steps(chat_model, workflow["steps"])
-    earlier_messages = load_messages(settings.HISTORY_FILE, request["chat_id"], request["account"])
+    earlier_messages = messages_before_now(settings.HISTORY_FILE, request["chat_id"], request["account"])
     previous_result = ""
     for number, (step, model, mcp_servers) in enumerate(planned_steps, start=1):
         step_title = f"{number}. @{step['agent']} · {model['id']}"

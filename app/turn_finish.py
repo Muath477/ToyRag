@@ -1,0 +1,15 @@
+from app.chat_knowledge import save_reply
+from app.error_text import CONTEXT_FULL_TEXT, is_context_full
+from app.source_prompt import used_numbers
+
+
+async def finish_turn(connection, request, question_id):
+    reply_text = "".join(connection.reply_parts)
+    if is_context_full(reply_text):
+        reply_text = CONTEXT_FULL_TEXT
+        await connection.send({"type": "error", "text": reply_text})
+    sources = request.get("sources", [])
+    if sources:
+        await connection.send({"type": "citations", "used": used_numbers(reply_text, sources)})
+    save_reply(request["chat_id"], connection.account, question_id, request["shown_text"], reply_text)
+    return reply_text
