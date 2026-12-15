@@ -24,3 +24,7 @@ Option 1. No build step, every page is one HTML file and one JS file, and the co
 ## Update (December 2026)
 
 The app now has 5 pages (chat, agents, workflows, plugins, MCP) and its JavaScript is split into small files by topic, such as `chat-list.js`, `permission-card.js` and `server-messages.js`. There is still no build step. `tests/test_code_rules.py` keeps every file under 120 lines, every function under 20 lines, and the code free of comments.
+
+## Update (15 December 2026)
+
+ADR 013 proposes moving the interface to React with Vite, page by page. This ADR stays in force until the chat page moves.
