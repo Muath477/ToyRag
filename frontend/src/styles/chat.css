@@ -26,8 +26,16 @@
   margin-inline: auto;
 }
 
+.chat:has(#empty-state) .message-list {
+  flex: 0 1 auto;
+  margin-block-start: auto;
+}
+
+.chat:has(#empty-state) .composer {
+  margin-block-end: auto;
+}
+
 .empty-state {
-  margin-block: auto;
   text-align: center;
   cursor: default;
   user-select: none;
