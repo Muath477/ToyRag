@@ -1,5 +1,7 @@
 import { Route, Routes } from "react-router";
 import LoginPage from "./pages/LoginPage";
+import WorkflowsPage from "./pages/WorkflowsPage";
+import AgentsPage from "./pages/AgentsPage";
 import McpPage from "./pages/McpPage";
 import PluginsPage from "./pages/PluginsPage";
 
@@ -9,6 +11,8 @@ export default function AppRoutes() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/plugins" element={<PluginsPage />} />
       <Route path="/mcp" element={<McpPage />} />
+      <Route path="/agents" element={<AgentsPage />} />
+      <Route path="/workflows" element={<WorkflowsPage />} />
     </Routes>
   );
 }

@@ -1,12 +1,11 @@
-import os
 
 from fastapi import APIRouter, HTTPException
-from fastapi.responses import FileResponse
 
 from app import settings
 from app.agent_library import list_agents
 from app.mcp_servers import read_mcp_servers
 from app.model_choices import list_chat_models
+from app.react_pages import react_page
 from app.workflow_library import WorkflowError, clean_workflow, delete_my_workflow
 from app.workflow_library import list_workflows, read_folder_workflows, save_my_workflow
 
@@ -25,7 +24,7 @@ async def find_known_names():
 
 @workflow_router.get("/workflows")
 def workflows_page():
-    return FileResponse(os.path.join(settings.WEB_FOLDER, "workflows.html"))
+    return react_page()
 
 
 @workflow_router.get("/api/workflows")

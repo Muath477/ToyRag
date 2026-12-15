@@ -1,12 +1,11 @@
-import os
 
 from fastapi import APIRouter, HTTPException
-from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 from app import settings
 from app.agent_library import find_my_agents, list_agents
 from app.agent_maker import AgentMakerError, clean_agent_form, delete_my_agent, save_my_agent
+from app.react_pages import react_page
 
 agent_router = APIRouter()
 
@@ -25,7 +24,7 @@ def find_taken_names():
 
 @agent_router.get("/agents")
 def agents_page():
-    return FileResponse(os.path.join(settings.WEB_FOLDER, "agents.html"))
+    return react_page()
 
 
 @agent_router.get("/api/my-agents")
