@@ -38,9 +38,16 @@ def is_installed(command):
     return bool(command_parts) and shutil.which(command_parts[0]) is not None
 
 
+def local_context_size():
+    try:
+        return int(str(settings.OLLAMA_CONTEXT).strip())
+    except ValueError:
+        return 0
+
+
 def engine_state():
     installed = {
         "goose": is_installed(settings.GOOSE_COMMAND),
         "hermes": is_installed(settings.HERMES_COMMAND),
     }
-    return {"engine": read_engine(), "installed": installed}
+    return {"engine": read_engine(), "installed": installed, "context": local_context_size()}

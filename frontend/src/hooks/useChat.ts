@@ -4,6 +4,8 @@ import { EMPTY_CHAT, type CardData } from "../chat/chatTypes";
 import { newId } from "../chat/chatItems";
 import type { Talk } from "../asks/askTools";
 import { sendOnSocket, useChatSocket } from "./useChatSocket";
+import type { ServerMessage } from "../chat/serverMessages";
+import { useRunMeter } from "./useRunMeter";
 
 export type ModelAsk = { text: string; shown: string; modelId: string; agents: string[]; skill: string };
 
@@ -22,6 +24,17 @@ function makeTalk(dispatch: (action: ChatAction) => void, fillInput: (text: stri
   };
 }
 
+function watchStream(meter: ReturnType<typeof useRunMeter>, dispatch: (action: ChatAction) => void) {
+  return {
+    onMessage: (message: ServerMessage) => {
+      if (message.type === "text") meter.grew(message.text ?? "");
+      if (message.type === "done") meter.end();
+      dispatch({ type: "server", message });
+    },
+    onDrop: () => { meter.end(); dispatch({ type: "drop" }); },
+  };
+}
+
 function askModel(socket: RefObject<WebSocket | null>, chatId: number | null, ask: ModelAsk) {
   const payload = { type: "message", text: ask.text, modelId: ask.modelId, agents: ask.agents };
   return sendOnSocket(socket.current, { ...payload, skill: ask.skill, chatId });
@@ -29,13 +42,12 @@ function askModel(socket: RefObject<WebSocket | null>, chatId: number | null, as
 
 export function useChat(fillInput: (text: string) => void, modelId: string) {
   const [state, dispatch] = useReducer(chatReducer, EMPTY_CHAT);
-  const socket = useChatSocket({
-    onMessage: (message) => dispatch({ type: "server", message }),
-    onDrop: () => dispatch({ type: "drop" }),
-  });
+  const meter = useRunMeter();
+  const socket = useChatSocket(watchStream(meter, dispatch));
   const talk: Talk = useMemo(() => ({ ...makeTalk(dispatch, fillInput), modelId }), [fillInput, modelId]);
   const send = (ask: ModelAsk) => {
     if (!askModel(socket, state.chatId, ask)) return false;
+    meter.begin();
     dispatch({ type: "send", text: ask.shown });
     return true;
   };
@@ -43,5 +55,5 @@ export function useChat(fillInput: (text: string) => void, modelId: string) {
     sendOnSocket(socket.current, { type: "permission_answer", requestId, optionId });
     dispatch({ type: "answer", requestId, label });
   };
-  return { state, dispatch, talk, send, answer, ready: () => socket.current?.readyState === WebSocket.OPEN };
+  return { state, dispatch, talk, send, answer, run: meter.run, ready: () => socket.current?.readyState === WebSocket.OPEN };
 }

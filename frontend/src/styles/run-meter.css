@@ -1,0 +1,57 @@
+.run-meter {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: 10px 24px;
+  border-block-end: 1px solid var(--line);
+  background: var(--sidebar);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  color: var(--muted);
+}
+
+.run-where {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text);
+}
+
+.run-mark {
+  inline-size: 9px;
+  block-size: 9px;
+  flex: none;
+  background: var(--text);
+}
+
+.run-where[data-here="no"] .run-mark {
+  background: transparent;
+  border: 1.6px solid var(--remote);
+}
+
+.run-where[data-here="no"] {
+  color: var(--remote);
+}
+
+.run-fact {
+  white-space: nowrap;
+}
+
+.run-rate {
+  margin-inline-start: auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .run-meter {
+    gap: var(--space-3);
+    padding: 9px 16px;
+  }
+
+  .run-fact:last-of-type {
+    display: none;
+  }
+}

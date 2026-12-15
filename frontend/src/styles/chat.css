@@ -9,8 +9,13 @@
 }
 
 
+.run-meter {
+  flex: none;
+}
+
 .message-list {
   flex: 1;
+  min-block-size: 0;
   overflow-y: auto;
   padding: var(--space-5) var(--space-4);
   display: flex;
@@ -93,14 +98,6 @@
   border-radius: var(--radius-md);
   color: var(--muted);
   font-size: 14px;
-}
-
-.chat:has(#empty-state:not([hidden])) {
-  justify-content: center;
-}
-
-.chat:has(#empty-state:not([hidden])) .message-list {
-  flex: 0 0 auto;
 }
 
 .chat:has(#empty-state:not([hidden])) .composer {

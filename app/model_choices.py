@@ -3,6 +3,7 @@ import httpx
 from app import settings
 from app.api_keys import saved_api_models_text
 from app.laptop_models import fits_laptop
+from app.ollama_kinds import is_embedding_name
 from app.ollama_long_context import is_long_context_name
 
 OLLAMA_TIMEOUT_SECONDS = 5
@@ -20,7 +21,7 @@ def models_from_ollama_tags(tags):
         return local_models
     for model in tags.get("models") or []:
         name = ollama_model_name(model)
-        if name == "" or is_long_context_name(name):
+        if name == "" or is_long_context_name(name) or is_embedding_name(name):
             continue
         model_choice = {"id": f"ollama/{name}", "provider": "ollama", "model": name}
         model_choice["where"] = "local"

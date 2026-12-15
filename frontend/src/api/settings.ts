@@ -1,7 +1,7 @@
 import { getJson, sendJson } from "./client";
 
 export type EngineName = "goose" | "hermes";
-export type EngineState = { engine: EngineName; installed: Record<EngineName, boolean> };
+export type EngineState = { engine: EngineName; installed: Record<EngineName, boolean>; context: number };
 export type LocalModel = { name: string; fits: boolean };
 export type Suggestion = { name: string; use: string };
 export type OllamaState = { running: boolean; models: LocalModel[]; suggested: Suggestion[] };

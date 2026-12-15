@@ -1,0 +1,24 @@
+import { useQuery } from "@tanstack/react-query";
+import { readEngine } from "../../api/settings";
+import { runLine, contextLine } from "../../words/runWords";
+import type { Run } from "../../hooks/useRunMeter";
+import type { ChosenModel } from "../../hooks/useChosenModel";
+
+export default function RunMeter({ model, run }: { model: ChosenModel; run: Run }) {
+  const engine = useQuery({ queryKey: ["engine"], queryFn: readEngine });
+  const chosen = model.chosen;
+  if (!chosen) return null;
+  const here = chosen.where === "local";
+  return (
+    <div className="run-meter" dir="ltr">
+      <span className="run-where" data-here={here ? "yes" : "no"}>
+        <span className="run-mark" />
+        {chosen.id}
+      </span>
+      <span className="run-fact">{here ? "على جهازك" : "يخرج للـ API"}</span>
+      {here && engine.data ? <span className="run-fact">{contextLine(engine.data.context)}</span> : null}
+      {engine.data ? <span className="run-fact">{engine.data.engine}</span> : null}
+      <span className="run-rate" role="status">{runLine(run)}</span>
+    </div>
+  );
+}
