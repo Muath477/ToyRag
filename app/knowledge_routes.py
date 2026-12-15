@@ -3,6 +3,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from app import settings
+from app.chat_files import chat_files_collection
 from app.file_readers import FileReadError, read_file_text
 from app.knowledge_collections import CollectionError, add_collection, delete_collection, list_collections
 from app.knowledge_files import add_file, delete_file, list_files
@@ -62,6 +63,12 @@ def get_files(request: Request, collection_id: int):
         return list_files(settings.KNOWLEDGE_FILE, find_account(request.cookies), collection_id)
     except CollectionError as problem:
         raise HTTPException(status_code=404, detail=str(problem))
+
+
+@knowledge_router.post("/api/chat-files")
+async def upload_chat_file(request: Request, file: UploadFile):
+    account = find_account(request.cookies)
+    return await upload_file(request, chat_files_collection(account), file)
 
 
 @knowledge_router.post("/api/collections/{collection_id}/files")

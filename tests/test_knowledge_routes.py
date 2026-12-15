@@ -72,3 +72,23 @@ def test_unreadable_files_are_refused_with_a_reason(two_users, name, data):
     answer = ali.post(f"/api/collections/{collection_id}/files", files={"file": (name, data)})
     assert answer.status_code == 400
     assert answer.json()["detail"]
+
+
+def test_a_chat_file_lands_in_its_own_collection_and_is_searchable(two_users):
+    ali, sara = two_users
+    answer = ali.post("/api/chat-files", files={"file": NOTES})
+    assert answer.status_code == 202
+    collections = ali.get("/api/collections").json()
+    assert [collection["name"] for collection in collections] == ["ملفات المحادثة"]
+    assert collections[0]["fileCount"] == 1
+    assert ali.get("/api/knowledge/search", params={"q": "موعد الرحلة"}).json()[0]["title"] == "notes.md"
+    assert sara.get("/api/collections").json() == []
+
+
+def test_a_second_chat_file_reuses_the_same_collection(two_users):
+    ali, _ = two_users
+    ali.post("/api/chat-files", files={"file": NOTES})
+    ali.post("/api/chat-files", files={"file": ("other.md", b"# plan\nmeet at six", "text/markdown")})
+    collections = ali.get("/api/collections").json()
+    assert len(collections) == 1
+    assert collections[0]["fileCount"] == 2

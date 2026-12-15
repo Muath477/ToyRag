@@ -21,3 +21,9 @@ export function uploadFile(collectionId: number, file: File) {
 export const deleteFile = (id: number) => sendJson(`/api/files/${id}`, "DELETE");
 
 export const searchKnowledge = (question: string) => getJson<Found[]>(`/api/knowledge/search?q=${encodeURIComponent(question)}`);
+
+export function uploadChatFile(file: File) {
+  const form = new FormData();
+  form.append("file", file);
+  return sendForm<KnowledgeFile>("/api/chat-files", form);
+}

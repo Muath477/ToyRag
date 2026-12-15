@@ -5,6 +5,7 @@ import RunMeter from "../components/chat/RunMeter";
 import { useChatPage } from "../hooks/useChatPage";
 import "../styles/chat.css";
 import "../styles/composer.css";
+import "../styles/file-chips.css";
 import "../styles/voice-button.css";
 import "../styles/model-menu.css";
 import "../styles/slash-menu.css";
