@@ -8,22 +8,14 @@
   isolation: isolate;
 }
 
-.chat:has(#empty-state:not([hidden]))::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: radial-gradient(ellipse 65% 45% at 50% 0%, var(--glow), transparent 70%);
-  pointer-events: none;
-}
 
 .message-list {
   flex: 1;
   overflow-y: auto;
-  padding: 24px 16px;
+  padding: var(--space-5) var(--space-4);
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: var(--space-7);
   inline-size: 100%;
   max-inline-size: var(--chat-width);
   margin-inline: auto;
@@ -58,13 +50,19 @@
 }
 
 .bubble {
-  line-height: 1.85;
+  font-size: 17px;
+  line-height: 1.8;
   overflow-wrap: anywhere;
+  max-inline-size: 560px;
+}
+
+.bubble.assistant p + p {
+  margin-block-start: var(--space-4);
 }
 
 .bubble.user {
   align-self: flex-end;
-  max-inline-size: 80%;
+  max-inline-size: 62%;
   padding: var(--space-3) var(--space-4);
   border: 1px solid var(--line);
   border-radius: 18px;

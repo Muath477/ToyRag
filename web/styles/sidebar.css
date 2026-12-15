@@ -1,10 +1,11 @@
 .sidebar {
   inline-size: var(--sidebar-width);
   flex-shrink: 0;
-  padding: 12px;
+  padding: 14px;
   display: flex;
   flex-direction: column;
   gap: 4px;
+  border-inline-end: 1px solid var(--line);
   block-size: 100vh;
   position: sticky;
   inset-block-start: 0;
@@ -30,33 +31,13 @@
   border-block-start: 1px solid var(--line);
 }
 
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--text);
-  text-decoration: none;
-}
-
-.wordmark {
-  font-size: 18px;
-  font-weight: 800;
-}
-
-.wordmark .slash {
-  color: var(--crimson);
-}
-
-.brand img {
-  border-radius: 9px;
-}
-
 .new-chat,
 .side-link {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 12px;
+  gap: 11px;
+  min-block-size: 44px;
+  padding: 0 12px;
   border-radius: var(--radius-sm);
   color: var(--text);
   font: inherit;
@@ -64,14 +45,14 @@
 }
 
 .new-chat {
-  justify-content: center;
-  margin-block-end: 12px;
-  padding-block: 10px;
-  border: 1px solid var(--line);
+  justify-content: flex-start;
+  margin-block-end: 14px;
+  border: 1px solid color-mix(in srgb, var(--crimson) 36%, transparent);
   border-radius: var(--radius-md);
   background: var(--raised);
   font-weight: 600;
   cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease;
 }
 
 .new-chat .icon {
@@ -79,7 +60,8 @@
 }
 
 .new-chat:hover {
-  border-color: var(--muted);
+  border-color: var(--crimson);
+  background: color-mix(in srgb, var(--crimson) 13%, var(--raised));
 }
 
 .side-links {
@@ -99,9 +81,19 @@
 }
 
 .side-link[aria-current="page"] {
-  background: var(--raised);
+  position: relative;
   color: var(--text);
   font-weight: 600;
+}
+
+.side-link[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block: 11px;
+  inline-size: 2px;
+  border-radius: 2px;
+  background: var(--crimson);
 }
 
 .sidebar-bottom .side-link {
