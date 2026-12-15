@@ -24,6 +24,10 @@ TABLES = [
     " VALUES ('delete', old.id, old.search_text);"
     " DELETE FROM chunk_vectors WHERE chunk_id = old.id; END",
     "CREATE TABLE IF NOT EXISTS index_meta (key TEXT PRIMARY KEY, value TEXT)",
+    "CREATE TABLE IF NOT EXISTS collections (id INTEGER PRIMARY KEY, account TEXT NOT NULL,"
+    " name TEXT NOT NULL, created_at REAL)",
+    "CREATE TABLE IF NOT EXISTS files (id INTEGER PRIMARY KEY, account TEXT NOT NULL,"
+    " collection_id INTEGER NOT NULL, name TEXT, hash TEXT, size INTEGER, created_at REAL)",
 ]
 
 

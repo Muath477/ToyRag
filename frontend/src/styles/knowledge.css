@@ -1,0 +1,74 @@
+.knowledge-layout {
+  display: grid;
+  grid-template-columns: minmax(200px, 260px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 760px) {
+  .knowledge-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.collection-list,
+.file-list,
+.found-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.collection-button {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--raised);
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.collection-button[aria-pressed="true"] {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--glow);
+}
+
+.collection-button small,
+.file-row small,
+.found-list small,
+.knowledge-status {
+  color: var(--muted);
+}
+
+.collection-form {
+  display: flex;
+  gap: 8px;
+  margin-block-start: 12px;
+}
+
+.collection-form input {
+  flex: 1;
+  min-inline-size: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--raised);
+  color: var(--text);
+  font: inherit;
+}
+
+.collection-form input:focus-visible,
+.collection-button:focus-visible,
+.file-drop:focus-within {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}

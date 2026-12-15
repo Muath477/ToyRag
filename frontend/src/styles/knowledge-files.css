@@ -1,0 +1,56 @@
+.file-drop {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-block: 12px;
+  padding: 22px;
+  border: 2px dashed var(--line);
+  border-radius: var(--radius-md);
+  text-align: center;
+  cursor: pointer;
+}
+
+.file-drop[data-over="true"] {
+  border-color: var(--primary);
+  background: var(--glow);
+}
+
+.file-drop input {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  opacity: 0;
+}
+
+.file-drop span {
+  color: var(--muted);
+}
+
+.file-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.file-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-status[data-status="indexing"] {
+  color: var(--yellow);
+}
+
+.file-status[data-status="ready"] {
+  color: var(--green);
+}
+
+.found-list p {
+  margin: 4px 0 0;
+  white-space: pre-wrap;
+}

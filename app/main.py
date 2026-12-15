@@ -10,6 +10,7 @@ from app.agent_routes import agent_router
 from app.auth_routes import auth_router
 from app.connect_routes import connect_router
 from app.engine_routes import engine_router
+from app.knowledge_routes import knowledge_router
 from app.fresh_files import ask_browser_to_recheck
 from app.index_worker import keep_indexing
 from app.login_gate import check_login
@@ -50,6 +51,7 @@ app.include_router(page_router)
 app.include_router(plugin_router)
 app.include_router(settings_router)
 app.include_router(engine_router)
+app.include_router(knowledge_router)
 app.include_router(whatsapp_router)
 app.include_router(whatsapp_send_router)
 app.include_router(whatsapp_mcp_router)
