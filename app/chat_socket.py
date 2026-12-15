@@ -5,16 +5,13 @@ from fastapi import WebSocket, WebSocketDisconnect
 from app import settings
 from app.chat_connection import ChatConnection
 from app.client_messages import read_client_message, receive_client_text
+from app.chat_problems import CHAT_PROBLEMS
 from app.error_text import explain_problem
 from app.goose_chat import GooseError
 from app.memory_routes import find_account
 from app.model_choices import find_model, list_chat_models
 from app.whatsapp_store import remember_chat_model
 
-CHAT_PROBLEMS = (
-    GooseError, OSError, ValueError, KeyError, TypeError,
-    AttributeError, OverflowError, sqlite3.Error,
-)
 MAX_MESSAGE_CHARACTERS = 200_000
 LOCAL_HOSTS = ("localhost", "127.0.0.1")
 POLICY_VIOLATION_CODE = 1008

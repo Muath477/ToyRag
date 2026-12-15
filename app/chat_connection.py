@@ -1,5 +1,3 @@
-import asyncio
-
 from app import settings
 from app.chat_history import chat_exists, create_chat, load_messages
 from app.chat_knowledge import look_up_sources, save_exchange
@@ -8,8 +6,10 @@ from app.goose_chat import start_goose_chat
 from app.engine_choice import read_engine
 from app.mcp_servers import make_session_servers
 from app.chat_request import read_request, run_request
+from app.chat_problems import CHAT_PROBLEMS
 from app.error_text import CONTEXT_FULL_TEXT, is_context_full
-from app.flash_memory import learn_quietly
+from app.failed_turn import keep_failed_turn
+from app.turn_learning import TurnLearning
 from app.source_prompt import shown_sources, used_numbers
 from app.client_messages import read_client_message, receive_client_text
 
@@ -31,7 +31,7 @@ class ChatConnection:
         self.chat = None
         self.goose_setup = None
         self.reply_parts = []
-        self.learning = set()
+        self.learning = TurnLearning()
 
     async def send(self, message):
         await self.websocket.send_json(message)
@@ -103,18 +103,17 @@ class ChatConnection:
         request = read_request(message)
         request["chat_id"] = await self.find_chat(message, request["text"])
         self.reply_parts = []
-        await run_request(self, model, request)
+        try:
+            await run_request(self, model, request)
+        except CHAT_PROBLEMS as problem:
+            keep_failed_turn(self.account, request, "".join(self.reply_parts), problem)
+            raise
         reply_text = "".join(self.reply_parts)
         if is_context_full(reply_text):
             reply_text = CONTEXT_FULL_TEXT
             await self.send({"type": "error", "text": reply_text})
         await self.send_citations(reply_text, request.get("sources", []))
         save_exchange(request["chat_id"], self.account, request["shown_text"], reply_text)
-        self.start_learning(model, request["text"], reply_text)
+        self.learning.start(model, self.account, request["text"], reply_text)
         await self.send({"type": "done"})
-
-    def start_learning(self, model, user_text, reply_text):
-        task = asyncio.create_task(learn_quietly(model, self.account, user_text, reply_text))
-        self.learning.add(task)
-        task.add_done_callback(self.learning.discard)
 
