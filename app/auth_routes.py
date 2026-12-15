@@ -6,6 +6,7 @@ from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from pydantic import BaseModel
 
 from app import settings
+from app.chat_owner import give_old_chats_to_first_user
 from app.google_login import google_address, google_is_ready, read_google_account
 from app.login_gate import SESSION_COOKIE, signed_in_user
 from app.user_store import SESSION_SECONDS, UserError, add_user, check_login, end_session
@@ -24,6 +25,7 @@ class LoginForm(BaseModel):
 
 def with_session(response, user):
     token = start_session(settings.USERS_FILE, user["id"])
+    give_old_chats_to_first_user()
     response.set_cookie(SESSION_COOKIE, token, max_age=SESSION_SECONDS, httponly=True, samesite="lax")
     return response
 

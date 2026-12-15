@@ -81,9 +81,9 @@ class ChatConnection:
 
     async def find_chat(self, message, user_text):
         chat_id = message.get("chatId")
-        if is_saved_chat_id(chat_id) and chat_exists(settings.HISTORY_FILE, chat_id):
+        if is_saved_chat_id(chat_id) and chat_exists(settings.HISTORY_FILE, chat_id, self.account):
             return chat_id
-        new_chat = create_chat(settings.HISTORY_FILE, user_text)
+        new_chat = create_chat(settings.HISTORY_FILE, self.account, user_text)
         await self.send({"type": "chat", "chatId": new_chat["id"], "title": new_chat["title"]})
         return new_chat["id"]
 
@@ -96,7 +96,8 @@ class ChatConnection:
 
     async def answer_alone(self, model, request):
         fresh = await self.open_goose(model, request["chat_id"])
-        earlier_messages = load_messages(settings.HISTORY_FILE, request["chat_id"]) if fresh else []
+        chat_id = request["chat_id"]
+        earlier_messages = load_messages(settings.HISTORY_FILE, chat_id, self.account) if fresh else []
         await self.chat.ask(build_chat_prompt(request, earlier_messages, fresh), self)
 
     async def answer(self, message, model):
@@ -108,12 +109,12 @@ class ChatConnection:
         if is_context_full(reply_text):
             reply_text = CONTEXT_FULL_TEXT
             await self.send({"type": "error", "text": reply_text})
-        save_exchange(request["chat_id"], request["shown_text"], reply_text)
+        save_exchange(request["chat_id"], self.account, request["shown_text"], reply_text)
         await self.send({"type": "done"})
 
 
-def save_exchange(chat_id, user_text, reply_text):
-    if not chat_exists(settings.HISTORY_FILE, chat_id):
+def save_exchange(chat_id, account, user_text, reply_text):
+    if not chat_exists(settings.HISTORY_FILE, chat_id, account):
         return
     save_message(settings.HISTORY_FILE, chat_id, "user", user_text)
     save_message(settings.HISTORY_FILE, chat_id, "assistant", reply_text)

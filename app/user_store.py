@@ -88,3 +88,9 @@ def find_session_user(users_file, token):
 def end_session(users_file, token):
     with closing(open_users(users_file)) as connection, connection:
         connection.execute("DELETE FROM sessions WHERE token = ?", (token,))
+
+
+def first_user_email(users_file):
+    with closing(open_users(users_file)) as connection:
+        row = connection.execute("SELECT email FROM users ORDER BY id LIMIT 1").fetchone()
+    return row["email"] if row else ""

@@ -56,8 +56,8 @@ def describe_account(account):
     return "\n".join(lines)
 
 
-def describe_related(user_text, chat_id):
-    related = find_related_messages(settings.HISTORY_FILE, user_text, chat_id)
+def describe_related(user_text, chat_id, account):
+    related = find_related_messages(settings.HISTORY_FILE, user_text, chat_id, account)
     lines = [f"[{item['title']}] {item['role']}: {item['text']}" for item in related]
     return "\n".join(lines)
 
@@ -66,9 +66,10 @@ def build_chat_prompt(request, earlier_messages, fresh):
     agent_name = request["agents"][0] if request["agents"] else ""
     prompt_text = build_prompt(request["text"], request["skill"], agent_name, earlier_messages)
     parts = []
+    account = request.get("account", "")
     if fresh:
-        parts.append(f"<account>\n{describe_account(request.get('account', ''))}\n</account>")
-    related = describe_related(request["text"], request["chat_id"])
+        parts.append(f"<account>\n{describe_account(account)}\n</account>")
+    related = describe_related(request["text"], request["chat_id"], account)
     if related:
         parts.append(f"<older_chats_that_may_help>\n{related}\n</older_chats_that_may_help>")
     return "\n\n".join(parts + [prompt_text])

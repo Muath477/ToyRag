@@ -78,11 +78,11 @@ def test_huge_chat_id_starts_a_new_chat(fake_goose):
 
 
 def test_message_for_deleted_chat_is_not_saved():
-    old_chat = create_chat(settings.HISTORY_FILE, "old")
-    delete_chat(settings.HISTORY_FILE, old_chat["id"])
+    old_chat = create_chat(settings.HISTORY_FILE, "", "old")
+    delete_chat(settings.HISTORY_FILE, old_chat["id"], "")
     save_message(settings.HISTORY_FILE, old_chat["id"], "user", "late reply")
-    new_chat = create_chat(settings.HISTORY_FILE, "new")
-    assert load_messages(settings.HISTORY_FILE, new_chat["id"]) == []
+    new_chat = create_chat(settings.HISTORY_FILE, "", "new")
+    assert load_messages(settings.HISTORY_FILE, new_chat["id"], "") == []
 
 
 def test_long_history_keeps_whole_messages():

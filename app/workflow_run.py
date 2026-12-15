@@ -68,7 +68,7 @@ async def run_workflow(connection, chat_model, request):
     if not request["text"].strip():
         raise ValueError(f"اكتب طلبك بعد #{workflow['name']}")
     planned_steps = await plan_steps(chat_model, workflow["steps"])
-    earlier_messages = load_messages(settings.HISTORY_FILE, request["chat_id"])
+    earlier_messages = load_messages(settings.HISTORY_FILE, request["chat_id"], request["account"])
     previous_result = ""
     for number, (step, model, mcp_servers) in enumerate(planned_steps, start=1):
         step_title = f"{number}. @{step['agent']} · {model['id']}"

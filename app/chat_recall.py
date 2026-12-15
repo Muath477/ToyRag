@@ -29,25 +29,26 @@ def update_search_index(connection):
     )
 
 
-def search_rows(connection, words, chat_id):
+def search_rows(connection, words, chat_id, account):
     search_text = " OR ".join(f'"{word}"*' for word in words)
     return connection.execute(
         "SELECT messages.role, messages.text, chats.title FROM message_search"
         " JOIN messages ON messages.id = message_search.rowid"
         " JOIN chats ON chats.id = messages.chat_id"
-        " WHERE message_search MATCH ? AND messages.chat_id != ? ORDER BY rank LIMIT ?",
-        (search_text, chat_id, RESULT_LIMIT),
+        " WHERE message_search MATCH ? AND messages.chat_id != ? AND chats.account = ?"
+        " ORDER BY rank LIMIT ?",
+        (search_text, chat_id, account, RESULT_LIMIT),
     ).fetchall()
 
 
-def find_related_messages(history_file, text, chat_id):
+def find_related_messages(history_file, text, chat_id, account):
     words = pick_search_words(text)
     if not words:
         return []
     try:
         with closing(open_history(history_file)) as connection, connection:
             update_search_index(connection)
-            rows = search_rows(connection, words, chat_id)
+            rows = search_rows(connection, words, chat_id, account)
     except sqlite3.Error:
         return []
     return [{"title": row["title"], "role": row["role"], "text": row["text"][:SNIPPET_LENGTH]} for row in rows]

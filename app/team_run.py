@@ -34,7 +34,7 @@ async def ask_team_agent(connection, model, prompt_text, mcp_servers):
 
 
 async def run_team(connection, model, request):
-    earlier_messages = load_messages(settings.HISTORY_FILE, request["chat_id"])
+    earlier_messages = load_messages(settings.HISTORY_FILE, request["chat_id"], request["account"])
     mcp_servers = make_session_servers(settings.MCP_SERVERS_FILE)
     team_answers = []
     for number, agent_name in enumerate(request["agents"]):
