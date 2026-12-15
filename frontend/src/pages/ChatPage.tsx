@@ -15,6 +15,7 @@ import "../styles/whatsapp-code.css";
 import "../styles/action-card.css";
 import "../styles/source-chips.css";
 import "../styles/run-meter.css";
+import "../styles/recent-chats.css";
 
 export default function ChatPage() {
   const page = useChatPage();
@@ -23,7 +24,7 @@ export default function ChatPage() {
   return (
     <AppShell title="المحادثة" mainClass="chat" sidebarExtra={history}>
       <RunMeter model={page.model} run={page.chat.run} />
-      <MessageList items={state.items} onAnswer={page.chat.answer} onAskAgain={(text) => page.fillInput(text)} />
+      <MessageList items={state.items} onAnswer={page.chat.answer} onAskAgain={(text) => page.fillInput(text)} onOpen={page.saved.open} />
       <Composer composer={page.composer} model={page.model} rows={page.rows} busy={state.busy} input={page.input} modelButton={page.modelButton} onSend={page.send} />
     </AppShell>
   );

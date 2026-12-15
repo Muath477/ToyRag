@@ -1,0 +1,62 @@
+.recent-chats {
+  inline-size: min(100%, 680px);
+  margin-block-start: var(--space-6);
+  text-align: start;
+}
+
+.recent-chats h2 {
+  margin: 0 0 var(--space-3);
+  color: var(--muted);
+  font-family: var(--font-read);
+  font-size: var(--text-label);
+  font-weight: 500;
+}
+
+.recent-chats ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recent-chats button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  inline-size: 100%;
+  min-block-size: 48px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-body);
+  text-align: start;
+  cursor: pointer;
+  transition: border-color var(--motion-base) var(--ease-out), transform var(--motion-base) var(--ease-out);
+}
+
+.recent-chats button:hover {
+  border-color: var(--line-strong);
+  transform: translateY(-1px);
+}
+
+.recent-chats button svg {
+  flex: 0 0 auto;
+  color: var(--muted);
+}
+
+.recent-chats span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recent-chats button:hover {
+    transform: none;
+  }
+}

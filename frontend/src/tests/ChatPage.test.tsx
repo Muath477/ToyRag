@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { act, cleanup, screen } from "@testing-library/react";
+import { act, cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import ChatPage from "../pages/ChatPage";
 import { fakeServer, renderPage } from "./pageHelpers";
@@ -29,7 +29,8 @@ test("sending a message streams the reply from the socket", async () => {
   fakeServer(ANSWERS);
   const user = userEvent.setup();
   renderPage(<ChatPage />, "/");
-  expect(await screen.findByText("رحلة جدة")).toBeTruthy();
+  const sidebar = await screen.findByRole("complementary", { name: "القائمة" });
+  expect(await within(sidebar).findByText("رحلة جدة")).toBeTruthy();
   await screen.findByText("qwen3.5:4b");
   await user.type(screen.getByLabelText("رسالتك"), "هلا{Enter}");
   expect(FakeSocket.last!.sent[0]).toMatchObject({ type: "message", text: "هلا", modelId: "local:qwen" });
