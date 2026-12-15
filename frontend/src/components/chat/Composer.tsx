@@ -4,6 +4,7 @@ import ChosenChips from "./ChosenChips";
 import CommandMenu from "./CommandMenu";
 import ModelNote from "./ModelNote";
 import ModelPicker from "./ModelPicker";
+import VoiceButton from "./VoiceButton";
 import type { MenuRow } from "../../helpers/commandMenu";
 import type { Composer as ComposerState } from "../../hooks/useComposer";
 import type { ChosenModel } from "../../hooks/useChosenModel";
@@ -31,6 +32,7 @@ export default function Composer(props: ComposerProps) {
         <textarea id="message-input" ref={input} rows={1} placeholder="اكتب رسالتك..." value={composer.text} onChange={(event) => composer.setText(event.target.value)} onKeyDown={keys.sendOnEnter} />
         <div className="composer-actions">
           <ModelPicker model={props.model} button={props.modelButton} />
+          <VoiceButton modelId={props.model.chosen?.id ?? ""} onText={(text) => composer.setText(composer.text ? `${composer.text} ${text}` : text)} />
           <button id="send-button" className="send-button" type="submit" aria-label="أرسل" disabled={props.busy}><Icon name="send" /></button>
         </div>
       </div>

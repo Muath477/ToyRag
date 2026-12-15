@@ -22,6 +22,7 @@ from app.plugin_routes import plugin_router
 from app.react_pages import react_router
 from app.settings_routes import settings_router
 from app.whatsapp_loop import keep_checking
+from app.voice_routes import voice_router
 from app.whatsapp_mcp import whatsapp_mcp_router
 from app.whatsapp_routes import whatsapp_router
 from app.whatsapp_send_routes import whatsapp_send_router
@@ -52,6 +53,7 @@ app.include_router(plugin_router)
 app.include_router(settings_router)
 app.include_router(engine_router)
 app.include_router(knowledge_router)
+app.include_router(voice_router)
 app.include_router(whatsapp_router)
 app.include_router(whatsapp_send_router)
 app.include_router(whatsapp_mcp_router)

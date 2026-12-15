@@ -1,0 +1,57 @@
+.voice-slot {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.voice-button {
+  inline-size: 38px;
+  block-size: 38px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.voice-button:hover {
+  border-color: var(--muted);
+  color: var(--text);
+}
+
+.voice-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.voice-button:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.voice-button[data-recording="yes"] {
+  border-color: var(--crimson);
+  background: var(--crimson);
+  color: var(--on-primary);
+  animation: voice-pulse 1.4s ease-in-out infinite;
+}
+
+.voice-note {
+  color: var(--muted);
+  font-size: var(--text-label);
+  overflow-wrap: anywhere;
+}
+
+@keyframes voice-pulse {
+  50% { box-shadow: 0 0 0 6px var(--glow); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voice-button[data-recording="yes"] {
+    animation: none;
+  }
+}
