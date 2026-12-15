@@ -10,6 +10,7 @@ from app import settings
 FAKE_GOOSE_FILE = os.path.join(os.path.dirname(__file__), "fake_goose.py")
 FAKE_GOOSE = f"{sys.executable} {FAKE_GOOSE_FILE}"
 PROCESS_WAIT_SECONDS = 2
+FAKE_REACT_PAGE = "<div id=\"root\"></div>"
 
 
 def is_my_fake_goose(process_id):
@@ -60,6 +61,10 @@ def data_folder(monkeypatch, tmp_path_factory):
     monkeypatch.setattr(settings, "MY_WORKFLOWS_FOLDER", str(folder / "workflows"))
     monkeypatch.setattr(settings, "USERS_FILE", str(folder / "users.db"))
     monkeypatch.setattr(settings, "LOGIN_ON", False)
+    react_folder = folder / "frontend"
+    react_folder.mkdir()
+    (react_folder / "index.html").write_text(FAKE_REACT_PAGE, encoding="utf-8")
+    monkeypatch.setattr(settings, "FRONTEND_FOLDER", str(react_folder))
     return folder
 
 

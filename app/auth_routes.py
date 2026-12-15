@@ -1,14 +1,14 @@
-import os
 import secrets
 
 from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from pydantic import BaseModel
 
 from app import settings
 from app.chat_owner import give_old_chats_to_first_user
 from app.google_login import google_address, google_is_ready, read_google_account
 from app.login_gate import SESSION_COOKIE, signed_in_user
+from app.react_pages import react_page
 from app.user_store import SESSION_SECONDS, UserError, add_user, check_login, end_session
 from app.user_store import find_or_add_user, start_session
 
@@ -43,7 +43,7 @@ def clean_form(form):
 def login_page(request: Request):
     if signed_in_user(request.cookies):
         return RedirectResponse("/", status_code=303)
-    return FileResponse(os.path.join(settings.WEB_FOLDER, "login.html"))
+    return react_page()
 
 
 @auth_router.post("/api/auth/register")

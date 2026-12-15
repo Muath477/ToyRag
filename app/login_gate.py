@@ -5,7 +5,7 @@ from app import settings
 from app.user_store import find_session_user
 
 SESSION_COOKIE = "toyrag_session"
-OPEN_PREFIXES = ("/static/", "/api/auth/", "/mcp/")
+OPEN_PREFIXES = ("/static/", "/app/assets/", "/api/auth/", "/mcp/")
 
 
 def is_open_path(path):

@@ -6,9 +6,11 @@ import tokenize
 from pathlib import Path
 
 ROOT = Path(os.environ.get("TOYRAG_ROOT", Path(__file__).resolve().parents[1]))
-CODE_FILES = ["app/*.py", "tests/*.py", "web/*.js", "web/*.html", "web/styles/*.css"]
-JS_FUNCTION_START = re.compile(r"^(export )?(async )?function |^[\w.]+\.addEventListener\(.*\{\s*$")
-HTML_SINK = re.compile(r"\.(innerHTML|outerHTML)\s*[+]?=(?!\s*\"\"\s*;)|insertAdjacentHTML|document\.write")
+SCRIPT_FILES = ["web/*.js", "frontend/src/**/*.ts", "frontend/src/**/*.tsx", "frontend/*.ts"]
+MARKUP_FILES = ["web/*.html", "web/styles/*.css", "frontend/index.html", "frontend/src/**/*.css"]
+CODE_FILES = ["app/*.py", "tests/*.py"] + SCRIPT_FILES + MARKUP_FILES
+JS_FUNCTION_START = re.compile(r"^(export )?(default )?(async )?function |^(export )?const \w+ = (async )?\(.*\) =>\s*\{\s*$|^[\w.]+\.addEventListener\(.*\{\s*$")
+HTML_SINK = re.compile(r"\.(innerHTML|outerHTML)\s*[+]?=(?!\s*\"\"\s*;)|insertAdjacentHTML|document\.write|dangerouslySetInnerHTML")
 
 
 def code_files(patterns=CODE_FILES):
@@ -43,7 +45,7 @@ def js_function_sizes(lines):
 
 
 def test_no_js_function_over_20_lines():
-    long_functions = [f"{p.name}: {head} {size}" for p in code_files(["web/*.js"])
+    long_functions = [f"{p.name}: {head} {size}" for p in code_files(SCRIPT_FILES)
                       for head, size in js_function_sizes(p.read_text().splitlines()) if size > 20]
     assert not long_functions, f"JS functions over 20 lines: {long_functions}"
 
@@ -53,7 +55,7 @@ def test_no_comments_in_code():
     for path in code_files(["app/*.py", "tests/*.py"]):
         tokens = tokenize.generate_tokens(io.StringIO(path.read_text()).readline)
         found += [f"{path.name}:{t.start[0]}" for t in tokens if t.type == tokenize.COMMENT]
-    for path in code_files(["web/*.js", "web/styles/*.css", "web/*.html"]):
+    for path in code_files(SCRIPT_FILES + MARKUP_FILES):
         for number, line in enumerate(path.read_text().splitlines(), 1):
             if re.match(r"\s*(//|/\*|<!--)", line):
                 found.append(f"{path.name}:{number}")
@@ -61,6 +63,6 @@ def test_no_comments_in_code():
 
 
 def test_no_html_built_from_variables_in_web_js():
-    sinks = [f"{p.name}:{n}" for p in code_files(["web/*.js"])
+    sinks = [f"{p.name}:{n}" for p in code_files(SCRIPT_FILES)
              for n, line in enumerate(p.read_text().splitlines(), 1) if HTML_SINK.search(line)]
     assert not sinks, f"innerHTML may only be set to \"\"; use textContent/createElement: {sinks}"

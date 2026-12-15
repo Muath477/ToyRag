@@ -1,3 +1,4 @@
+import os
 import asyncio
 from contextlib import asynccontextmanager
 
@@ -17,6 +18,7 @@ from app.memory_routes import memory_router
 from app.origin_check import check_same_origin
 from app.page_routes import page_router
 from app.plugin_routes import plugin_router
+from app.react_pages import react_router
 from app.settings_routes import settings_router
 from app.whatsapp_loop import keep_checking
 from app.whatsapp_mcp import whatsapp_mcp_router
@@ -52,3 +54,6 @@ app.include_router(whatsapp_router)
 app.include_router(whatsapp_send_router)
 app.include_router(whatsapp_mcp_router)
 app.mount("/static", StaticFiles(directory=settings.WEB_FOLDER), name="static")
+react_assets = os.path.join(settings.FRONTEND_FOLDER, "assets")
+app.mount("/app/assets", StaticFiles(directory=react_assets, check_dir=False), name="react_assets")
+app.include_router(react_router)

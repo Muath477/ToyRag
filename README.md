@@ -102,14 +102,14 @@ What runs today:
 | Part | Technology |
 | --- | --- |
 | Backend | Python 3.14, FastAPI 0.168, Uvicorn, httpx |
-| Frontend | Plain HTML, CSS and JavaScript, no framework and no build step, Arabic RTL with CSS logical properties |
+| Frontend | React 19, Vite 8, TypeScript 7 and React Router for the pages that have moved, plain HTML, CSS and JavaScript for the rest, Arabic RTL with CSS logical properties |
 | Agent engines | goose (default) and Hermes Agent 0.19, both over the Agent Client Protocol on stdio |
 | Local models | Ollama 0.40 with Qwen models such as `qwen3.5:4b` and `qwen2.5:3b` |
 | API models | 25 providers, including OpenAI, Anthropic, Google Gemini and OpenRouter |
 | Storage and search | SQLite for chats, accounts and memory. Search mixes FTS5 words and `sqlite-vec` vectors from `qwen3-embedding:0.6b`, with Arabic text normalization |
 | Tools | MCP servers, Playwright MCP for the browser, whatsapp-mcp-ts on Node 24 for WhatsApp |
 | Sign in | Email and password, or Google OAuth |
-| Tests | pytest 9, with a fake goose, a fake Hermes and a fake WhatsApp |
+| Tests | pytest 9, with a fake goose, a fake Hermes and a fake WhatsApp. Vitest and Testing Library for the React pages |
 | Run | Docker Compose with three containers: Toyrag, Ollama and the Playwright browser |
 
 What the plan moves to, [not built yet](#whats-next):
@@ -371,13 +371,18 @@ It shows Recall@6 and MRR@10 for words only, vectors only and both mixed, and sa
 ```bash
 pip install -r requirements-dev.txt
 pytest
+cd frontend
+npm install
+npm test
 ```
+
+To work on the React pages with live reload, run the app, then `npm run dev` inside `frontend` and open http://localhost:5173/login. Docker builds the React pages by itself.
 
 The chat tests use a small fake goose and a small fake Hermes with a fake model, so they run without Ollama or any real model.
 
 ## Status
 
-Toyrag is an early release. The backend, the pages and the built-in skills, agents and workflows are covered by 310 tests. These parts are **not tested yet**:
+Toyrag is an early release. The backend, the pages and the built-in skills, agents and workflows are covered by 355 backend tests and the React tests in `frontend/src/tests`. These parts are **not tested yet**:
 
 - Real Qwen models, or any real model, calling tools end to end. The tests use a fake goose and a fake model.
 - Browser control through the Playwright MCP server.
@@ -399,13 +404,14 @@ The next version is being built in steps. The full plan, with diagrams, the API 
 - **A local RAG system.** Done for chats and memory, files come next. Files and past chats are split into small pieces, turned into vectors by `qwen3-embedding:0.6b` in Ollama, and stored with `sqlite-vec` beside an FTS5 word index in one SQLite file. Search mixes both lists, Arabic text is normalized first (harakat, alef forms, taa marbuta, Arabic digits), and the reply shows numbered sources you can open.
 - **Measured, not guessed.** A set of 60 Arabic and English questions checks the search before and after each change. A reranker is added only if those numbers ask for it.
 - **FastAPI stays.** The backend keeps its routes and WebSocket, and gains a small set of new ones for files, sources and citations.
-- **The interface moves to React.** React with Vite and TypeScript, one page at a time beside the current pages, so the app keeps working at every step. The chat page moves last.
+- **The interface moves to React.** React with Vite and TypeScript, one page at a time beside the current pages, so the app keeps working at every step. The chat page moves last. The sign-in page has moved.
 
 ## Project structure
 
 ```text
 app/        backend: routes, chat socket, goose connection, models, skills, agents, workflows, plugins, MCP
-web/        chat, plugins, MCP, agents and workflows pages, styles, fonts
+frontend/   React pages, built with Vite into frontend/dist
+web/        pages that have not moved to React yet, styles, fonts
 skills/     built-in skills
 agents/     200 built-in agents, one folder per category
 workflows/  8 built-in workflows

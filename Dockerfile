@@ -27,6 +27,14 @@ RUN git clone https://github.com/jlucaso1/whatsapp-mcp-ts /opt/whatsapp-mcp \
     && ln -s /data/whatsapp/auth_info auth_info \
     && ln -s /data/whatsapp/db data
 
+FROM node:24-bookworm AS frontend-build
+
+WORKDIR /frontend
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+COPY frontend ./
+RUN npm run build
+
 FROM python:3.14.11-slim-trixie
 
 RUN apt-get update \
@@ -53,6 +61,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY goose-config.yaml .
 COPY app ./app
 COPY web ./web
+COPY --from=frontend-build /frontend/dist ./frontend/dist
 COPY skills /skills
 COPY agents /agents
 COPY workflows /workflows
