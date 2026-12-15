@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="/static/styles/search-picker.css">
   <link rel="stylesheet" href="/static/styles/picker-trigger.css">
   <link rel="stylesheet" href="/static/styles/add-model-dialog.css">
+  <link rel="stylesheet" href="/static/styles/engine-panel.css">
   <script type="module" src="/static/settings.js"></script>
 </head>
 <body data-page="settings">
@@ -31,9 +32,14 @@
       <header class="page-header">
         <div>
           <h1>الإعدادات</h1>
-          <p>من هنا تختار وين يشتغل الموديل: على جهازك، أو عن طريق API.</p>
+          <p>من هنا تختار المحرّك، ووين يشتغل الموديل: على جهازك، أو عن طريق API.</p>
         </div>
       </header>
+      <section class="panel" aria-labelledby="engine-title">
+        <h2 id="engine-title">المحرّك</h2>
+        <div id="engine-choices" class="engine-choices" role="radiogroup" aria-labelledby="engine-title"></div>
+        <p id="engine-status" class="quiet-text" role="status">أشيك على المحرّك...</p>
+      </section>
       <section id="local-panel" class="panel" aria-labelledby="local-title">
         <div class="panel-title">
           <span class="where-badge local">لوكل</span>
@@ -100,20 +106,11 @@
       </div>
       <div class="dialog-step key-step">
         <h3 class="step-title"><label for="add-key">المفتاح</label></h3>
-        <div class="key-row">
-          <input id="add-key" type="password" dir="ltr" autocomplete="off">
-          <button id="fetch-models" class="quiet-button" type="button">جيب الموديلات</button>
-        </div>
+        <div class="key-row"><input id="add-key" type="password" dir="ltr" autocomplete="off"><button id="fetch-models" class="quiet-button" type="button">جيب الموديلات</button></div>
       </div>
-      <div class="dialog-step model-step">
-        <h3 class="step-title">الموديل</h3>
-        <div id="model-picker" class="search-picker"></div>
-      </div>
+      <div class="dialog-step model-step"><h3 class="step-title">الموديل</h3><div id="model-picker" class="search-picker"></div></div>
       <p id="add-status" class="quiet-text" role="status"></p>
-      <div class="dialog-actions">
-        <button id="add-cancel" class="quiet-button" type="button">إلغاء</button>
-        <button id="add-confirm" class="block-button" type="submit" disabled>أضف</button>
-      </div>
+      <div class="dialog-actions"><button id="add-cancel" class="quiet-button" type="button">إلغاء</button><button id="add-confirm" class="block-button" type="submit" disabled>أضف</button></div>
     </form>
   </dialog>
 </body>
