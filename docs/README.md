@@ -13,4 +13,4 @@ Where to look, depending on what you need.
 | [story/](story/index.html) | How the project went from an idea to a working build, day by day |
 | [media/](media/) | The GIFs used in the README |
 
-The brand folder still describes the earlier sticker identity. The app now runs on the navy and crimson theme from [ADR 011](adr/011-local-hero-theme.md), with Alexandria as its typeface.
+The brand folder still describes the earlier sticker identity. The app now runs on the navy and crimson theme from [ADR 011](adr/011-local-hero-theme.md), with IBM Plex Sans Arabic as its typeface.

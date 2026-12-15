@@ -421,7 +421,7 @@ docs/       requirements, design, plan, decisions, brand, the project story and 
 
 ## Brand
 
-The app uses the navy and crimson theme of local-hero, dark mode first, with a light mode on the sidebar button. See [ADR 011](docs/adr/011-local-hero-theme.md). Headings and body text both run on Alexandria, which covers Arabic and Latin in one family, so an Arabic sentence with an English word in it keeps one rhythm. The earlier sticker identity and its logo files are in [docs/brand](docs/brand/README.md).
+The app uses the navy and crimson theme of local-hero, dark mode first, with a light mode on the sidebar button. See [ADR 011](docs/adr/011-local-hero-theme.md). Headings and body text both run on IBM Plex Sans Arabic, which covers Arabic and Latin in one family and shares its drawing with the IBM Plex Mono used for code, so an Arabic sentence with an English word in it keeps one rhythm. The earlier sticker identity and its logo files are in [docs/brand](docs/brand/README.md).
 
 ## Docs
 

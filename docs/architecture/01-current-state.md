@@ -48,7 +48,7 @@ There are no embeddings, no file or document ingestion, and no citations.
 ## Frontend today
 
 - 7 pages (`chat`, `agents`, `workflows`, `plugins`, `mcp`, `settings`, `login`), 72 JS files, 39 CSS files, no build step (ADR 002).
-- Arabic RTL, light and dark, accent colors, Alexandria font, tokens in `web/styles/tokens.css`.
+- Arabic RTL, light and dark, accent colors, IBM Plex Sans Arabic, tokens in `web/styles/tokens.css`.
 - `tests/test_code_rules.py` keeps every file under 120 lines, every function under 20 lines, no comments, and no `innerHTML`-style sinks.
 - The chat page talks to `/ws/chat` with these messages: client `message`, `permission_answer`; server `chat`, `text`, `tool`, `permission`, `notice`, `error`, `done`.
 

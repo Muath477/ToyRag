@@ -6,8 +6,12 @@ from fastapi.testclient import TestClient
 from app.main import app
 
 FONTS = [
-    "alexandria-arabic",
-    "alexandria-latin",
+    "plex-sans-arabic-400",
+    "plex-sans-arabic-500",
+    "plex-sans-arabic-600",
+    "plex-sans-latin-400",
+    "plex-sans-latin-500",
+    "plex-sans-latin-600",
     "plex-mono-500",
 ]
 
