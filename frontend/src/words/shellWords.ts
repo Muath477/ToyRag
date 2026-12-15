@@ -8,4 +8,4 @@ export const PAGE_LINKS: PageLink[] = [
   { href: "/mcp", icon: "server", label: "سيرفرات MCP", react: true },
 ];
 
-export const SETTINGS_LINK: PageLink = { href: "/settings", icon: "settings", label: "الإعدادات", react: false };
+export const SETTINGS_LINK: PageLink = { href: "/settings", icon: "settings", label: "الإعدادات", react: true };

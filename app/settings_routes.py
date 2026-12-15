@@ -1,7 +1,5 @@
-import os
-
 from fastapi import APIRouter, HTTPException
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 from app import settings
@@ -9,6 +7,7 @@ from app.api_keys import ApiKeyError, add_model, delete_provider, list_providers
 from app.local_catalog import read_local_catalog
 from app.ollama_models import OllamaError, check_pull_name, read_ollama_state, stream_pull
 from app.provider_catalog import fetch_catalog
+from app.react_pages import react_page
 
 settings_router = APIRouter()
 
@@ -28,7 +27,7 @@ class PullForm(BaseModel):
 
 @settings_router.get("/settings")
 def settings_page():
-    return FileResponse(os.path.join(settings.WEB_FOLDER, "settings.html"))
+    return react_page()
 
 
 @settings_router.get("/api/providers")
