@@ -31,6 +31,7 @@ class ChatConnection:
         self.chat = None
         self.goose_setup = None
         self.reply_parts = []
+        self.pending = None
         self.learning = TurnLearning()
 
     async def send(self, message):
@@ -100,12 +101,15 @@ class ChatConnection:
         request["chat_id"] = await self.find_chat(message, request["text"])
         question_id = save_question(request["chat_id"], self.account, request["shown_text"])
         self.reply_parts = []
+        self.pending = (request, question_id)
         try:
             await run_request(self, model, request)
         except CHAT_PROBLEMS as problem:
             keep_failed_turn(self.account, request, question_id, "".join(self.reply_parts), problem)
+            self.pending = None
             raise
         reply_text = await finish_turn(self, request, question_id)
+        self.pending = None
         self.learning.start(model, self.account, request["text"], reply_text)
         await self.send({"type": "done"})
 

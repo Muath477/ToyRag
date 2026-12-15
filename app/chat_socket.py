@@ -4,6 +4,7 @@ from fastapi import WebSocket, WebSocketDisconnect
 
 from app import settings
 from app.chat_connection import ChatConnection
+from app.unfinished_turn import keep_unfinished_turn
 from app.client_messages import read_client_message, receive_client_text
 from app.chat_problems import CHAT_PROBLEMS
 from app.error_text import explain_problem
@@ -77,4 +78,5 @@ async def run_chat_socket(websocket: WebSocket):
     except WebSocketDisconnect:
         pass
     finally:
+        keep_unfinished_turn(connection)
         await connection.close()

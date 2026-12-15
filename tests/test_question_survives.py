@@ -24,4 +24,42 @@ def test_the_question_stays_when_the_reply_dies_unexpectedly(fake_goose, monkeyp
             socket.receive_json()
     chat_id = list_chats(settings.HISTORY_FILE, "")[0]["id"]
     saved = load_messages(settings.HISTORY_FILE, chat_id, "")
-    assert [message["text"] for message in saved] == ["وش أخبارك"]
+    assert [message["role"] for message in saved] == ["user", "assistant"]
+    assert saved[0]["text"] == "وش أخبارك"
+    assert "انقطع الرد" in saved[1]["text"]
+
+
+def test_a_half_written_reply_is_kept_when_the_page_closes(fake_goose, monkeypatch):
+    async def say_then_vanish(connection, model, request):
+        await connection.on_text("بسم الله، الجواب هو")
+        raise SuddenStop("the window closed")
+
+    monkeypatch.setattr("app.chat_connection.run_request", say_then_vanish)
+    client = TestClient(app)
+    with pytest.raises(SuddenStop):
+        with client.websocket_connect("/ws/chat") as socket:
+            socket.send_json({"text": "اشرح لي", "modelId": "openai/model-a"})
+            socket.receive_json()
+    chat_id = list_chats(settings.HISTORY_FILE, "")[0]["id"]
+    saved = load_messages(settings.HISTORY_FILE, chat_id, "")
+    assert saved[1]["text"].startswith("بسم الله، الجواب هو")
+    assert "انقطع الرد" in saved[1]["text"]
+
+
+def test_a_silent_model_says_why_instead_of_an_empty_bubble(fake_goose, monkeypatch):
+    async def say_nothing(connection, model, request):
+        return
+
+    monkeypatch.setattr("app.chat_connection.run_request", say_nothing)
+    client = TestClient(app)
+    with client.websocket_connect("/ws/chat") as socket:
+        socket.send_json({"text": "سل", "modelId": "openai/model-a"})
+        seen = []
+        while not seen or seen[-1].get("type") != "done":
+            seen.append(socket.receive_json())
+    trouble = [event for event in seen if event.get("type") == "error"]
+    assert "ما رجّع ولا حرف" in trouble[0]["text"]
+    chat_id = list_chats(settings.HISTORY_FILE, "")[0]["id"]
+    saved = load_messages(settings.HISTORY_FILE, chat_id, "")
+    assert saved[0]["text"] == "سل"
+    assert "موديل أصغر" in saved[1]["text"]

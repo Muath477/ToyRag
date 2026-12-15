@@ -2,6 +2,11 @@ CONTEXT_FULL_TEXT = (
     "المحادثة صارت أطول من ذاكرة الموديل. ابدأ محادثة جديدة، "
     "أو كبّر TOYRAG_OLLAMA_CONTEXT في ملف .env وأعد تشغيل Toyrag."
 )
+EMPTY_REPLY_TEXT = (
+    "الموديل ما رجّع ولا حرف. غالباً ذاكرة جهازك ما كفت لتحميله، "
+    "أو هو لسه يفك ضغط الموديل لأول مرة. افتح الإعدادات واختر موديل أصغر، "
+    "أو انتظر دقيقة وأعد الإرسال."
+)
 CONTEXT_MARKERS = ("context length", "context window", "too long for the model")
 KNOWN_PROBLEMS = {
     "goose could not start a chat session": "goose ما قدر يبدأ المحادثة. افتح الإعدادات وتأكد إن الموديل جاهز.",

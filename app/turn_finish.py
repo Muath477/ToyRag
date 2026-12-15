@@ -1,5 +1,5 @@
 from app.chat_knowledge import save_reply
-from app.error_text import CONTEXT_FULL_TEXT, is_context_full
+from app.error_text import CONTEXT_FULL_TEXT, EMPTY_REPLY_TEXT, is_context_full
 from app.source_prompt import used_numbers
 
 
@@ -7,6 +7,9 @@ async def finish_turn(connection, request, question_id):
     reply_text = "".join(connection.reply_parts)
     if is_context_full(reply_text):
         reply_text = CONTEXT_FULL_TEXT
+        await connection.send({"type": "error", "text": reply_text})
+    elif not reply_text.strip():
+        reply_text = EMPTY_REPLY_TEXT
         await connection.send({"type": "error", "text": reply_text})
     sources = request.get("sources", [])
     if sources:
