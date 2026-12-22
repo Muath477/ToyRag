@@ -1,4 +1,4 @@
-import type { ChatState, PermissionOption, Source } from "./chatTypes";
+import type { ChatState, FileReport, PermissionOption, Source } from "./chatTypes";
 import { changeReply, dropEmptyReply, ensureReply, finishReply, makeReply, newId } from "./chatItems";
 
 export type ServerMessage = {
@@ -13,6 +13,7 @@ export type ServerMessage = {
   requestId?: string;
   input?: string;
   options?: PermissionOption[];
+  report?: FileReport;
 };
 
 function addNotice(state: ChatState, text: string): ChatState {
@@ -28,6 +29,15 @@ function addCitations(state: ChatState, used: number[]): ChatState {
 
 function addText(state: ChatState, text: string): ChatState {
   return changeReply(ensureReply(state), (reply) => ({ ...reply, text: reply.text + text }));
+}
+
+function addFileReport(state: ChatState, fileReport?: FileReport): ChatState {
+  return changeReply(ensureReply(state), (reply) => ({ ...reply, fileReport }));
+}
+
+function stopReply(state: ChatState, text: string): ChatState {
+  const stopped = changeReply(ensureReply(state), (reply) => ({ ...reply, text: `${reply.text}\n\n${text}` }));
+  return finishReply(stopped);
 }
 
 function showTool(state: ChatState, message: ServerMessage): ChatState {
@@ -67,6 +77,8 @@ export function readServerMessage(state: ChatState, message: ServerMessage): Cha
   if (message.type === "chat") return { ...state, chatId: message.chatId ?? null };
   if (message.type === "tool") return showTool(state, message);
   if (message.type === "permission") return showPermission(state, message);
+  if (message.type === "files") return addFileReport(state, message.report);
+  if (message.type === "stopped") return stopReply(state, message.text || "");
   if (message.type === "error") return showError(state, message.text || "");
   if (message.type === "done") return finishReply(state);
   return state;

@@ -6,6 +6,8 @@ export type CardControl = { lock: (text: string) => void; close: (text: string) 
 export type CardAction = { label: string; primary?: boolean; run: (card: CardControl) => void };
 export type CardData = { lines: CardLine[]; messages?: WhatsAppMessage[]; actions: CardAction[] };
 
+export type FileReport = { folder: string; names: string[]; more: number; warning: string };
+
 export type UserItem = { kind: "user"; id: string; text: string };
 export type ReplyItem = {
   kind: "reply";
@@ -14,9 +16,9 @@ export type ReplyItem = {
   look: "plain" | "error" | "notice";
   writing: boolean;
   tools: boolean;
-  startedAt: number;
   sources?: Source[];
   used?: number[];
+  fileReport?: FileReport;
 };
 export type ToolItem = { kind: "tool"; id: string; title: string; status: string };
 export type PermissionItem = {
@@ -32,14 +34,15 @@ export type CardItem = { kind: "card"; id: string; card: CardData };
 export type CodeItem = { kind: "code"; id: string };
 export type ChatItem = UserItem | ReplyItem | ToolItem | PermissionItem | CardItem | CodeItem;
 
-export type SavedMessage = { role: "user" | "assistant"; text: string };
+export type SavedMessage = { role: "user" | "assistant"; text: string; fileReport?: FileReport };
 
 export type ChatState = {
   items: ChatItem[];
   replyId: string;
   busy: boolean;
+  loading: boolean;
   chatId: number | null;
   waitingSources: Source[];
 };
 
-export const EMPTY_CHAT: ChatState = { items: [], replyId: "", busy: false, chatId: null, waitingSources: [] };
+export const EMPTY_CHAT: ChatState = { items: [], replyId: "", busy: false, loading: false, chatId: null, waitingSources: [] };

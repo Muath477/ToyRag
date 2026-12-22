@@ -50,3 +50,7 @@ export function isWhatsAppConnect(toolTitle: string) {
 
 export const HEAVY_MODEL_NOTE =
   "هذا الموديل ثقيل على جهازك، وارد النظام يوقفه قبل ما يرد. اختر موديل أصغر من الإعدادات.";
+
+export const OFFLINE_TEXT = "ما فيه اتصال بـ Toyrag الحين. تأكد إنه شغّال وأرسل مرة ثانية.";
+
+export const CHAT_MISSING_TEXT = "ما قدرت أفتح هالمحادثة. يمكن انحذفت، وتقدر تبدأ وحدة جديدة من هنا.";

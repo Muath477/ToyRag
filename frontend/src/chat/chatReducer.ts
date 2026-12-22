@@ -1,9 +1,11 @@
-import type { CardData, ChatItem, ChatState, SavedMessage } from "./chatTypes";
+import { EMPTY_CHAT, type CardData, type ChatItem, type ChatState, type SavedMessage } from "./chatTypes";
 import { changeItem, makeReply, makeSavedItem, newId } from "./chatItems";
 import { readServerMessage, showError, type ServerMessage } from "./serverMessages";
 
 export type ChatAction =
-  | { type: "open"; chatId: number | null; messages: SavedMessage[] }
+  | { type: "open"; chatId: number | null }
+  | { type: "loaded"; chatId: number; messages: SavedMessage[] }
+  | { type: "missing"; chatId: number; text: string }
   | { type: "send"; text: string }
   | { type: "user"; text: string }
   | { type: "say"; id: string; text: string }
@@ -24,6 +26,11 @@ function startReply(state: ChatState, text: string): ChatState {
   return { ...asked, replyId: reply.id, busy: true, waitingSources: [] };
 }
 
+function showSaved(state: ChatState, chatId: number, messages: SavedMessage[]): ChatState {
+  if (state.chatId !== chatId || !state.loading) return state;
+  return { ...state, items: messages.map(makeSavedItem), loading: false };
+}
+
 function answerPermission(state: ChatState, requestId: string, label: string): ChatState {
   const items = state.items.map((item) =>
     item.kind === "permission" && item.requestId === requestId ? { ...item, result: `اخترت: ${label}` } : item,
@@ -36,8 +43,10 @@ function changeText(state: ChatState, id: string, text: string): ChatState {
 }
 
 export function chatReducer(state: ChatState, action: ChatAction): ChatState {
-  if (action.type === "open") {
-    return { items: action.messages.map(makeSavedItem), replyId: "", busy: false, chatId: action.chatId, waitingSources: [] };
+  if (action.type === "open") return { ...EMPTY_CHAT, chatId: action.chatId, loading: action.chatId !== null };
+  if (action.type === "loaded") return showSaved(state, action.chatId, action.messages);
+  if (action.type === "missing") {
+    return state.chatId === action.chatId ? addItems(EMPTY_CHAT, makeReply(action.text, false)) : state;
   }
   if (action.type === "send") return startReply(state, action.text);
   if (action.type === "user") return addItems(state, { kind: "user", id: newId(), text: action.text });

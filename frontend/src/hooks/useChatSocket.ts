@@ -10,23 +10,24 @@ function socketAddress() {
   return `${scheme}://${window.location.host}/ws/chat`;
 }
 
-function keepSocketOpen(socket: RefObject<WebSocket | null>, latest: RefObject<SocketEvents>) {
-  let stopped = false;
-  const open = () => {
-    const next = new WebSocket(socketAddress());
-    next.onmessage = (event) => latest.current.onMessage(JSON.parse(event.data));
-    next.onclose = () => {
-      if (stopped) return;
-      latest.current.onDrop();
-      setTimeout(open, RECONNECT_DELAY);
-    };
-    socket.current = next;
+function dropSocket(socket: RefObject<WebSocket | null>) {
+  const old = socket.current;
+  if (!old) return;
+  old.onmessage = null;
+  old.onclose = null;
+  old.close();
+}
+
+function openSocket(socket: RefObject<WebSocket | null>, latest: RefObject<SocketEvents>) {
+  const next = new WebSocket(socketAddress());
+  next.onmessage = (event) => latest.current.onMessage(JSON.parse(event.data));
+  next.onclose = () => {
+    latest.current.onDrop();
+    setTimeout(() => {
+      if (socket.current === next) openSocket(socket, latest);
+    }, RECONNECT_DELAY);
   };
-  open();
-  return () => {
-    stopped = true;
-    socket.current?.close();
-  };
+  socket.current = next;
 }
 
 export function useChatSocket(events: SocketEvents) {
@@ -35,8 +36,18 @@ export function useChatSocket(events: SocketEvents) {
   useEffect(() => {
     latest.current = events;
   });
-  useEffect(() => keepSocketOpen(socket, latest), []);
-  return socket;
+  useEffect(() => {
+    openSocket(socket, latest);
+    return () => {
+      dropSocket(socket);
+      socket.current = null;
+    };
+  }, []);
+  const restart = () => {
+    dropSocket(socket);
+    openSocket(socket, latest);
+  };
+  return { socket, restart };
 }
 
 export function sendOnSocket(socket: WebSocket | null, payload: object) {

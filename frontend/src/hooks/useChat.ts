@@ -9,6 +9,8 @@ import { useRunMeter } from "./useRunMeter";
 
 export type ModelAsk = { text: string; shown: string; modelId: string; agents: string[]; skill: string };
 
+const TURN_ENDS = ["done", "error", "stopped"];
+
 function makeTalk(dispatch: (action: ChatAction) => void, fillInput: (text: string) => void) {
   return {
     say: (text: string) => {
@@ -28,7 +30,7 @@ function watchStream(meter: ReturnType<typeof useRunMeter>, dispatch: (action: C
   return {
     onMessage: (message: ServerMessage) => {
       if (message.type === "text") meter.grew(message.text ?? "");
-      if (message.type === "done") meter.end();
+      if (TURN_ENDS.includes(message.type)) meter.end();
       dispatch({ type: "server", message });
     },
     onDrop: () => { meter.end(); dispatch({ type: "drop" }); },
@@ -40,10 +42,15 @@ function askModel(socket: RefObject<WebSocket | null>, chatId: number | null, as
   return sendOnSocket(socket.current, { ...payload, skill: ask.skill, chatId });
 }
 
+function leaveTurn(meter: ReturnType<typeof useRunMeter>, restart: () => void) {
+  meter.end();
+  restart();
+}
+
 export function useChat(fillInput: (text: string) => void, modelId: string) {
   const [state, dispatch] = useReducer(chatReducer, EMPTY_CHAT);
   const meter = useRunMeter();
-  const socket = useChatSocket(watchStream(meter, dispatch));
+  const { socket, restart } = useChatSocket(watchStream(meter, dispatch));
   const talk: Talk = useMemo(() => ({ ...makeTalk(dispatch, fillInput), modelId }), [fillInput, modelId]);
   const send = (ask: ModelAsk) => {
     if (!askModel(socket, state.chatId, ask)) return false;
@@ -55,5 +62,7 @@ export function useChat(fillInput: (text: string) => void, modelId: string) {
     sendOnSocket(socket.current, { type: "permission_answer", requestId, optionId });
     dispatch({ type: "answer", requestId, label });
   };
-  return { state, dispatch, talk, send, answer, run: meter.run, ready: () => socket.current?.readyState === WebSocket.OPEN };
+  const stop = () => sendOnSocket(socket.current, { type: "stop" });
+  const leave = () => { if (state.busy) leaveTurn(meter, restart); };
+  return { state, dispatch, talk, send, answer, stop, leave, run: meter.run, ready: () => socket.current?.readyState === WebSocket.OPEN };
 }

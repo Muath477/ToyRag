@@ -8,12 +8,12 @@ export function newId() {
 }
 
 export function makeReply(text: string, tools: boolean): ReplyItem {
-  return { kind: "reply", id: newId(), text, look: "plain", writing: false, tools, startedAt: Date.now() };
+  return { kind: "reply", id: newId(), text, look: "plain", writing: false, tools };
 }
 
 export function makeSavedItem(message: SavedMessage): ChatItem {
   if (message.role === "user") return { kind: "user", id: newId(), text: message.text };
-  return makeReply(message.text, true);
+  return { ...makeReply(message.text, true), fileReport: message.fileReport };
 }
 
 export function changeItem(state: ChatState, id: string, change: (item: ChatItem) => ChatItem): ChatState {
@@ -36,7 +36,7 @@ export function findReply(state: ChatState) {
 
 export function dropEmptyReply(state: ChatState): ChatState {
   const reply = findReply(state);
-  if (!reply || (reply.kind === "reply" && reply.text)) return state;
+  if (!reply || (reply.kind === "reply" && (reply.text || reply.fileReport))) return state;
   return { ...state, items: state.items.filter((item) => item.id !== reply.id), replyId: "" };
 }
 

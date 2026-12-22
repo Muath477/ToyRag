@@ -1,11 +1,11 @@
 import type { RefObject } from "react";
-import Icon from "../shell/Icon";
 import ChosenChips from "./ChosenChips";
 import CommandMenu from "./CommandMenu";
 import FileButton from "./FileButton";
 import FileChips from "./FileChips";
 import ModelNote from "./ModelNote";
 import ModelPicker from "./ModelPicker";
+import SendButton from "./SendButton";
 import VoiceButton from "./VoiceButton";
 import type { MenuRow } from "../../helpers/commandMenu";
 import type { Composer as ComposerState } from "../../hooks/useComposer";
@@ -21,6 +21,7 @@ export type ComposerProps = {
   input: RefObject<HTMLTextAreaElement | null>;
   modelButton: RefObject<HTMLButtonElement | null>;
   onSend: (text: string) => void;
+  onStop: () => void;
 };
 
 function ComposerActions({ props, files }: { props: ComposerProps; files: ReturnType<typeof useChatFiles> }) {
@@ -31,7 +32,7 @@ function ComposerActions({ props, files }: { props: ComposerProps; files: Return
       <ModelPicker model={props.model} button={props.modelButton} />
       <FileButton files={files} />
       <VoiceButton modelId={props.model.chosen?.id ?? ""} onText={addText} />
-      <button id="send-button" className="send-button" type="submit" aria-label="أرسل" disabled={props.busy}><Icon name="send" /></button>
+      <SendButton busy={props.busy} onStop={props.onStop} />
     </div>
   );
 }

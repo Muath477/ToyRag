@@ -3,6 +3,7 @@ import { flushSync } from "react-dom";
 import { useNavigate } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { readChat } from "../api/chat";
+import { CHAT_MISSING_TEXT } from "../words/chatWords";
 import { useChat } from "./useChat";
 import { openChatId } from "./useChatList";
 import { useChosenModel } from "./useChosenModel";
@@ -22,17 +23,23 @@ function useFillInput(setText: (text: string) => void) {
   return { input, fillInput };
 }
 
+function loadChat(chatId: number, chat: ReturnType<typeof useChat>) {
+  readChat(chatId)
+    .then((messages) => chat.dispatch({ type: "loaded", chatId, messages }))
+    .catch(() => chat.dispatch({ type: "missing", chatId, text: CHAT_MISSING_TEXT }));
+}
+
 function useChatFromUrl(chat: ReturnType<typeof useChat>) {
   const urlId = openChatId();
   const asked = useRef<number | null | undefined>(undefined);
   useEffect(() => {
-    if (urlId === chat.state.chatId || asked.current === urlId) return;
+    const alreadyOpen = urlId === chat.state.chatId;
+    if (!alreadyOpen && asked.current === urlId) return;
     asked.current = urlId;
-    if (urlId === null) {
-      chat.dispatch({ type: "open", chatId: null, messages: [] });
-      return;
-    }
-    readChat(urlId).then((messages) => chat.dispatch({ type: "open", chatId: urlId, messages })).catch(() => {});
+    if (alreadyOpen) return;
+    chat.leave();
+    chat.dispatch({ type: "open", chatId: urlId });
+    if (urlId !== null) loadChat(urlId, chat);
   }, [urlId, chat]);
   return urlId;
 }
@@ -46,7 +53,7 @@ function useNewChatUrl(chatId: number | null, urlId: number | null) {
     idBefore.current = chatId;
     if (!justBorn) return;
     queryClient.invalidateQueries({ queryKey: ["chats"] });
-    if (urlId === null) navigate(`/c/${chatId}`, { replace: true });
+    if (urlId !== chatId) navigate(`/c/${chatId}`, { replace: true });
   }, [chatId, urlId, navigate, queryClient]);
 }
 

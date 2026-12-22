@@ -88,12 +88,6 @@
   font-weight: 600;
 }
 
-.bubble.assistant:empty::after {
-  content: attr(data-wait);
-  color: var(--muted);
-  font-size: 14px;
-}
-
 .bubble.error {
   padding: 10px 16px;
   border: 1px solid var(--danger);

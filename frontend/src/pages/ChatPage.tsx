@@ -16,6 +16,8 @@ import "../styles/action-card.css";
 import "../styles/source-chips.css";
 import "../styles/run-meter.css";
 import "../styles/recent-chats.css";
+import "../styles/working-row.css";
+import "../styles/file-report.css";
 
 export default function ChatPage() {
   const page = useChatPage();
@@ -23,8 +25,8 @@ export default function ChatPage() {
   return (
     <AppShell title="المحادثة" mainClass="chat">
       <RunMeter model={page.model} run={page.chat.run} />
-      <MessageList items={state.items} onAnswer={page.chat.answer} onAskAgain={(text) => page.fillInput(text)} />
-      <Composer composer={page.composer} model={page.model} rows={page.rows} busy={state.busy} input={page.input} modelButton={page.modelButton} onSend={page.send} />
+      <MessageList items={state.items} busy={state.busy} loading={state.loading} seconds={page.chat.run.seconds} onAnswer={page.chat.answer} onAskAgain={(text) => page.fillInput(text)} />
+      <Composer composer={page.composer} model={page.model} rows={page.rows} busy={state.busy} input={page.input} modelButton={page.modelButton} onSend={page.send} onStop={page.chat.stop} />
     </AppShell>
   );
 }

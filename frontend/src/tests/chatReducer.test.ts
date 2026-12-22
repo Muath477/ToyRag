@@ -51,3 +51,14 @@ test("an open permission closes when the reply ends", () => {
   );
   expect(state.items[1]).toMatchObject({ result: "انتهى الرد قبل ما تختار." });
 });
+
+test("a file made without any reply text keeps its card", () => {
+  const report = { folder: "work", names: ["a.py"], more: 0, warning: "" };
+  const state = play(
+    { type: "send", text: "سو ملف" },
+    server({ type: "tool", id: "t1", title: "write", status: "completed" }),
+    server({ type: "files", report }),
+    server({ type: "done" }),
+  );
+  expect(state.items.at(-1)).toMatchObject({ kind: "reply", fileReport: report });
+});

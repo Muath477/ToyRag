@@ -16,9 +16,9 @@ export default function RunMeter({ model, run }: { model: ChosenModel; run: Run 
         {chosen.id}
       </span>
       <span className="run-fact">{here ? "على جهازك" : "يخرج للـ API"}</span>
-      {here && engine.data ? <span className="run-fact">{contextLine(engine.data.context)}</span> : null}
+      {here && engine.data ? <span className="run-fact" dir="rtl">{contextLine(engine.data.context)}</span> : null}
       {engine.data ? <span className="run-fact">{engine.data.engine}</span> : null}
-      <span className="run-rate" role="status">{runLine(run)}</span>
+      <span className="run-rate" dir="rtl">{runLine(run)}</span>
     </div>
   );
 }
