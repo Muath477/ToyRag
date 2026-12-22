@@ -21,3 +21,4 @@
 | [017](017-retrieve-before-the-engine.md) | Retrieve in the app before the engine call | proposed |
 | [018](018-chats-belong-to-accounts.md) | Chats belong to accounts | proposed |
 | [019](019-reranker-only-when-measured.md) | Add a reranker only when the numbers ask for it | proposed |
+| [020](020-check-files-instead-of-trusting-the-reply.md) | Check files instead of trusting the reply | accepted |
