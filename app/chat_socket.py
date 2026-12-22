@@ -4,8 +4,9 @@ from fastapi import WebSocket, WebSocketDisconnect
 
 from app import settings
 from app.chat_connection import ChatConnection
+from app.turn_runner import TurnRunner
 from app.unfinished_turn import keep_unfinished_turn
-from app.client_messages import read_client_message, receive_client_text
+from app.client_messages import read_client_message
 from app.chat_problems import CHAT_PROBLEMS
 from app.error_text import explain_problem
 from app.goose_chat import GooseError
@@ -72,9 +73,7 @@ async def run_chat_socket(websocket: WebSocket):
     connection = ChatConnection(websocket)
     connection.account = find_account(websocket.cookies)
     try:
-        while True:
-            message_text = await receive_client_text(websocket)
-            await route_client_message(connection, message_text)
+        await TurnRunner(connection, websocket, route_client_message).run()
     except WebSocketDisconnect:
         pass
     finally:

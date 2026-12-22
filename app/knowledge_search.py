@@ -6,29 +6,37 @@ from app import settings
 from app.arabic_text import pick_search_words
 from app.embedder import EmbedError, embed_question
 from app.knowledge_store import open_knowledge
+from app.past_talk import asks_about_past
 from app.source_budget import pick_sources
 
 LIST_SIZE = 20
 RRF_K = 60
 LONE_RANK_LIMIT = 10
+NO_CHATS = (
+    " AND chunk_id IN (SELECT chunks.id FROM chunks JOIN sources ON sources.id = chunks.source_id"
+    " WHERE sources.kind != 'chat')"
+)
 
 
-def keyword_ranks(connection, account, question):
+def keyword_ranks(connection, account, question, with_chats=True):
     words = pick_search_words(question)
     if not words:
         return []
     rows = connection.execute(
         "SELECT chunks.id FROM chunk_words JOIN chunks ON chunks.id = chunk_words.rowid"
-        " WHERE chunk_words MATCH ? AND chunks.account = ? ORDER BY rank LIMIT ?",
-        (" OR ".join(f'"{word}"*' for word in words), account, LIST_SIZE),
+        " JOIN sources ON sources.id = chunks.source_id"
+        " WHERE chunk_words MATCH ? AND chunks.account = ? AND (? OR sources.kind != 'chat')"
+        " ORDER BY rank LIMIT ?",
+        (" OR ".join(f'"{word}"*' for word in words), account, with_chats, LIST_SIZE),
     ).fetchall()
     return [row["id"] for row in rows]
 
 
-def vector_ranks(connection, account, vector):
+def vector_ranks(connection, account, vector, with_chats=True):
+    chat_filter = "" if with_chats else NO_CHATS
     rows = connection.execute(
         "SELECT chunk_id FROM chunk_vectors WHERE embedding MATCH ? AND k = ? AND account = ?"
-        " ORDER BY distance",
+        f"{chat_filter} ORDER BY distance",
         (sqlite_vec.serialize_float32(vector), LIST_SIZE, account),
     ).fetchall()
     return [row["chunk_id"] for row in rows]
@@ -60,11 +68,11 @@ def load_chunks(connection, chunk_ids):
     return chunks
 
 
-def search_knowledge(knowledge_file, account, question, vector):
+def search_knowledge(knowledge_file, account, question, vector, with_chats=True):
     with closing(open_knowledge(knowledge_file)) as connection:
-        rank_lists = [keyword_ranks(connection, account, question)]
+        rank_lists = [keyword_ranks(connection, account, question, with_chats)]
         if vector is not None:
-            rank_lists.append(vector_ranks(connection, account, vector))
+            rank_lists.append(vector_ranks(connection, account, vector, with_chats))
         return load_chunks(connection, merge_ranks(rank_lists))
 
 
@@ -77,5 +85,6 @@ async def question_vector(question):
 
 async def find_sources(account, question, chat_id):
     vector = await question_vector(question)
-    chunks = search_knowledge(settings.KNOWLEDGE_FILE, account, question, vector)
+    with_chats = asks_about_past(question)
+    chunks = search_knowledge(settings.KNOWLEDGE_FILE, account, question, vector, with_chats)
     return pick_sources(chunks, chat_id)

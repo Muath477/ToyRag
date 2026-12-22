@@ -10,7 +10,7 @@ MIN_TEXT_LENGTH = 12
 MOST_FACTS = 3
 NOTHING_WORDS = ("لا شيء", "لاشيء", "nothing", "none")
 LEARN_PROMPT = (
-    "Read this exchange and write only what is worth remembering about the user in later chats: "
+    "Read this message and write only what is worth remembering about the user in later chats: "
     "his name, his work, his city, the tools he uses, how he likes answers, what he is building. "
     "One short Arabic line for each, three lines at most, no numbering. "
     "Only what he said about himself. Nothing he merely asked about, no guesses, no facts about the world. "
@@ -22,10 +22,8 @@ def worth_learning(user_text):
     return len(" ".join(str(user_text).split())) >= MIN_TEXT_LENGTH
 
 
-def build_learn_prompt(user_text, reply_text):
-    return (
-        f"{LEARN_PROMPT}\n\n<exchange>\nUser: {user_text}\n\nAssistant: {reply_text}\n</exchange>"
-    )
+def build_learn_prompt(user_text):
+    return f"{LEARN_PROMPT}\n\n<message>\n{user_text}\n</message>"
 
 
 def is_nothing(line):
@@ -42,11 +40,11 @@ def read_facts(reply_text):
     return facts[:MOST_FACTS]
 
 
-async def ask_model_to_learn(model, user_text, reply_text):
+async def ask_model_to_learn(model, user_text):
     chat = await start_goose_chat(model, [])
     listener = QuietListener()
     try:
-        await chat.ask(build_learn_prompt(user_text, reply_text), listener)
+        await chat.ask(build_learn_prompt(user_text), listener)
     finally:
         await chat.stop()
     return "".join(listener.reply_parts)
@@ -55,7 +53,7 @@ async def ask_model_to_learn(model, user_text, reply_text):
 async def learn_from_exchange(model, account, user_text, reply_text):
     if not settings.FLASH_MEMORY_ON or not worth_learning(user_text) or not reply_text.strip():
         return []
-    reply = await ask_model_to_learn(model, user_text, reply_text)
+    reply = await ask_model_to_learn(model, user_text)
     saved = []
     for fact in read_facts(reply):
         memory = remember_learned(settings.MEMORY_FILE, account, fact)

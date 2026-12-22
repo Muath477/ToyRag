@@ -2,8 +2,10 @@ import json
 import os
 import re
 import sys
+import time
 
 session_servers = []
+session_folder = "."
 
 
 def send(message):
@@ -33,6 +35,18 @@ def ask_permission(session_id):
     send_chunk(session_id, outcome.get("optionId", outcome["outcome"]))
 
 
+def write_file(session_id, user_text):
+    file_name = user_text.split("write file ")[1]
+    with open(os.path.join(session_folder, file_name), "w", encoding="utf-8") as new_file:
+        new_file.write("hello")
+    send_chunk(session_id, "done")
+
+
+def think_for_long(session_id):
+    send_chunk(session_id, "half ")
+    time.sleep(60)
+
+
 def refuse_unknown(request):
     if "id" in request:
         error = {"code": -32601, "message": "unknown method"}
@@ -48,6 +62,10 @@ def answer_prompt(request):
         send_chunk(session_id, full_text)
     elif user_text.endswith("use a tool"):
         ask_permission(session_id)
+    elif "write file " in user_text:
+        write_file(session_id, user_text)
+    elif user_text.endswith("think for long"):
+        think_for_long(session_id)
     elif user_text.endswith("count servers"):
         send_chunk(session_id, f"servers: {len(session_servers)}")
     else:
@@ -65,6 +83,7 @@ while True:
         send({"jsonrpc": "2.0", "id": request["id"], "result": {"protocolVersion": 1}})
     elif request["method"] == "session/new":
         session_servers = request["params"]["mcpServers"]
+        session_folder = request["params"]["cwd"]
         send({"jsonrpc": "2.0", "id": request["id"], "result": {"sessionId": "fake-session"}})
     elif request["method"] == "session/prompt":
         answer_prompt(request)

@@ -1,6 +1,7 @@
 from app.chat_knowledge import save_reply
 from app.error_text import CONTEXT_FULL_TEXT, EMPTY_REPLY_TEXT, explain_problem, is_context_full, is_trouble_reply
 from app.source_prompt import used_numbers
+from app.turn_files import report_files
 
 
 async def finish_turn(connection, request, question_id):
@@ -17,5 +18,6 @@ async def finish_turn(connection, request, question_id):
     sources = request.get("sources", [])
     if sources:
         await connection.send({"type": "citations", "used": used_numbers(reply_text, sources)})
-    save_reply(request["chat_id"], connection.account, question_id, request["shown_text"], reply_text)
+    report = await report_files(connection, request, reply_text)
+    save_reply(request["chat_id"], connection.account, question_id, request["shown_text"], reply_text, report)
     return reply_text

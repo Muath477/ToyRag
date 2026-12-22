@@ -26,6 +26,7 @@ from app.voice_routes import voice_router
 from app.whatsapp_mcp import whatsapp_mcp_router
 from app.whatsapp_routes import whatsapp_router
 from app.whatsapp_send_routes import whatsapp_send_router
+from app.work_file_routes import work_file_router
 from app.workflow_routes import workflow_router
 
 
@@ -48,6 +49,7 @@ app.include_router(connect_router)
 app.include_router(memory_router)
 app.include_router(agent_router)
 app.include_router(workflow_router)
+app.include_router(work_file_router)
 app.include_router(page_router)
 app.include_router(plugin_router)
 app.include_router(settings_router)

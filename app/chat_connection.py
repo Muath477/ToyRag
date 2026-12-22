@@ -1,3 +1,7 @@
+import asyncio
+
+from fastapi import WebSocketDisconnect
+
 from app import settings
 from app.chat_history import chat_exists, create_chat, messages_before_now
 from app.chat_knowledge import look_up_sources, save_question
@@ -8,27 +12,21 @@ from app.mcp_servers import make_session_servers
 from app.chat_request import read_request, run_request
 from app.chat_problems import CHAT_PROBLEMS
 from app.failed_turn import keep_failed_turn
+from app.turn_files import prepare_files
 from app.turn_finish import finish_turn
 from app.turn_learning import TurnLearning
 from app.source_prompt import shown_sources
-from app.client_messages import read_client_message, receive_client_text
+from app.client_messages import is_answer_for, is_saved_chat_id, read_client_message
 from app.send_failures import send_or_forget
 
-
-def is_answer_for(answer, permission_request):
-    if not answer or answer.get("type") != "permission_answer":
-        return False
-    return answer.get("requestId") == permission_request["requestId"]
-
-
-def is_saved_chat_id(chat_id):
-    return type(chat_id) is int and 0 < chat_id < 2**63
+PAGE_CLOSED = object()
 
 
 class ChatConnection:
     def __init__(self, websocket):
         self.websocket = websocket
         self.account = ""
+        self.inbox = asyncio.Queue()
         self.chat = None
         self.goose_setup = None
         self.reply_parts = []
@@ -49,7 +47,10 @@ class ChatConnection:
     async def on_permission(self, permission_request):
         await self.send({"type": "permission", **permission_request})
         while True:
-            answer = read_client_message(await receive_client_text(self.websocket))
+            message_text = await self.inbox.get()
+            if message_text is PAGE_CLOSED:
+                raise WebSocketDisconnect
+            answer = read_client_message(message_text)
             if is_answer_for(answer, permission_request):
                 return answer.get("optionId")
             await self.send({"type": "notice", "text": "جاوب على طلب الإذن المفتوح أول."})
@@ -105,6 +106,7 @@ class ChatConnection:
         self.reply_parts = []
         self.pending = (request, question_id)
         try:
+            await prepare_files(self, request)
             await run_request(self, model, request)
         except CHAT_PROBLEMS as problem:
             keep_failed_turn(self.account, request, question_id, "".join(self.reply_parts), problem)

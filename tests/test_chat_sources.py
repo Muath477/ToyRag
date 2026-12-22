@@ -32,8 +32,15 @@ def test_sources_come_before_the_reply_and_citations_after(fake_goose):
 def test_saved_exchange_is_found_from_another_chat(fake_goose):
     with TestClient(app).websocket_connect("/ws/chat") as socket:
         ask(socket, "my falcon is named saqr")
-        _, _, events = ask(socket, "falcon name")
+        _, _, events = ask(socket, "what falcon name did i say before")
     assert events[1]["items"][0]["title"] == "محادثة: my falcon is named saqr"
+
+
+def test_an_old_chat_stays_out_when_the_question_is_not_about_the_past(fake_goose):
+    with TestClient(app).websocket_connect("/ws/chat") as socket:
+        ask(socket, "make a python file for my falcon")
+        _, _, events = ask(socket, "make another falcon file")
+    assert [event["type"] for event in events] == ["chat"]
 
 
 def test_prompt_keeps_five_memories_and_search_finds_the_sixth(fake_goose):

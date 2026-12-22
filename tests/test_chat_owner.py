@@ -92,6 +92,6 @@ def test_sources_never_show_another_users_chat(two_users):
     ali, sara = two_users
     start_chat(ali, "my falcon is named saqr")
     with sara.websocket_connect("/ws/chat") as socket:
-        socket.send_json({"text": "falcon name", "modelId": "openai/model-a"})
+        socket.send_json({"text": "falcon name i said before", "modelId": "openai/model-a"})
         _, _, events = read_reply(socket)
     assert [event["type"] for event in events] == ["chat"]

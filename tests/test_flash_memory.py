@@ -20,9 +20,8 @@ def test_nothing_worth_keeping_gives_no_facts():
     assert read_facts("nothing") == []
 
 
-def test_the_exchange_goes_into_the_learn_prompt():
-    prompt = build_learn_prompt("اسمي معاذ", "أهلاً معاذ")
-    assert "اسمي معاذ" in prompt and "أهلاً معاذ" in prompt
+def test_only_the_user_words_go_into_the_learn_prompt():
+    assert "<message>\nاسمي معاذ\n</message>" in build_learn_prompt("اسمي معاذ")
 
 
 def test_a_learned_fact_is_saved_once(tmp_path, monkeypatch):

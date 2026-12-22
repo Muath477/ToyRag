@@ -10,9 +10,10 @@ services:
     environment:
       OLLAMA_HOST: http://ollama:11434
       TOYRAG_BROWSER_MCP_URL: http://browser:8931/mcp
+      TOYRAG_HOST_FOLDER: ${TOYRAG_WORKSPACE:-./workspace}
     volumes:
       - toyrag-data:/data
-      - ./workspace:/workspace
+      - ${TOYRAG_WORKSPACE:-./workspace}:/workspace
     depends_on:
       - ollama
       - browser

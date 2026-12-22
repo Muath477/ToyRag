@@ -1,7 +1,6 @@
 from app import settings
 from app.account_memory import list_memories
 from app.agent_library import list_agents
-from app import settings
 from app.chat_prompt import build_prompt
 from app.mentioned_chats import write_mentioned_chats
 from app.mcp_servers import read_mcp_servers

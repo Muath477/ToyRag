@@ -1,3 +1,5 @@
+import time
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -16,6 +18,16 @@ class Gone:
         raise RuntimeError("the page is closed")
 
 
+def wait_for_saved_reply():
+    for _ in range(100):
+        chats = list_chats(settings.HISTORY_FILE, "")
+        saved = load_messages(settings.HISTORY_FILE, chats[0]["id"], "") if chats else []
+        if len(saved) == 2:
+            return saved
+        time.sleep(0.05)
+    raise AssertionError("the reply was never saved")
+
+
 def test_the_question_stays_when_the_reply_dies_unexpectedly(fake_goose, monkeypatch):
     async def blow_up(connection, model, request):
         raise SuddenStop("the model process vanished")
@@ -26,9 +38,7 @@ def test_the_question_stays_when_the_reply_dies_unexpectedly(fake_goose, monkeyp
     with pytest.raises(SuddenStop):
         with client.websocket_connect("/ws/chat") as socket:
             socket.send_json({"text": "وش أخبارك", "modelId": "openai/model-a"})
-            socket.receive_json()
-    chat_id = list_chats(settings.HISTORY_FILE, "")[0]["id"]
-    saved = load_messages(settings.HISTORY_FILE, chat_id, "")
+            saved = wait_for_saved_reply()
     assert [message["role"] for message in saved] == ["user", "assistant"]
     assert saved[0]["text"] == "وش أخبارك"
     assert "انقطع الرد" in saved[1]["text"]
@@ -44,9 +54,7 @@ def test_a_half_written_reply_is_kept_when_the_page_closes(fake_goose, monkeypat
     with pytest.raises(SuddenStop):
         with client.websocket_connect("/ws/chat") as socket:
             socket.send_json({"text": "اشرح لي", "modelId": "openai/model-a"})
-            socket.receive_json()
-    chat_id = list_chats(settings.HISTORY_FILE, "")[0]["id"]
-    saved = load_messages(settings.HISTORY_FILE, chat_id, "")
+            saved = wait_for_saved_reply()
     assert saved[1]["text"].startswith("بسم الله، الجواب هو")
     assert "انقطع الرد" in saved[1]["text"]
 
@@ -80,9 +88,7 @@ def test_the_reply_finishes_even_after_the_reader_leaves(fake_goose, monkeypatch
     client = TestClient(app)
     with client.websocket_connect("/ws/chat") as socket:
         socket.send_json({"text": "اشرح لي", "modelId": "openai/model-a"})
-        socket.receive_json()
-    chat_id = list_chats(settings.HISTORY_FILE, "")[0]["id"]
-    saved = load_messages(settings.HISTORY_FILE, chat_id, "")
+        saved = wait_for_saved_reply()
     assert saved[0]["text"] == "اشرح لي"
     assert saved[1]["text"] == "أول جزء وبقية الجواب"
 
