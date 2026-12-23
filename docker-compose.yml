@@ -15,8 +15,10 @@ services:
       - toyrag-data:/data
       - ${TOYRAG_WORKSPACE:-./workspace}:/workspace
     depends_on:
-      - ollama
-      - browser
+      ollama:
+        condition: service_healthy
+      browser:
+        condition: service_started
 
   browser:
     image: mcr.microsoft.com/playwright/mcp
@@ -29,10 +31,14 @@ services:
     environment:
       OLLAMA_CONTEXT_LENGTH: ${TOYRAG_OLLAMA_CONTEXT:-16384}
       OLLAMA_KEEP_ALIVE: ${TOYRAG_OLLAMA_KEEP_ALIVE:-1h}
-    ports:
-      - "127.0.0.1:11434:11434"
     volumes:
       - ollama-models:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      timeout: 5s
+      start_period: 10s
+      retries: 12
 
 volumes:
   toyrag-data:

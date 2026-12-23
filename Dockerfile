@@ -4,8 +4,8 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends curl bzip2 ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
-ARG GOOSE_VERSION=
-RUN curl -fsSL "https://github.com/aaif-goose/goose/releases/download/stable/download_cli.sh" \
+ARG GOOSE_VERSION=v1.64.0
+RUN curl -fsSL "https://github.com/aaif-goose/goose/releases/download/${GOOSE_VERSION}/download_cli.sh" \
     | CONFIGURE=false GOOSE_BIN_DIR=/usr/local/bin bash
 
 FROM python:3.14.11-slim-trixie AS hermes-install
@@ -38,7 +38,7 @@ RUN npm run build
 FROM python:3.14.11-slim-trixie
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends ca-certificates libxcb1 \
+    && apt-get install -y --no-install-recommends ca-certificates libxcb1 poppler-utils \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=whatsapp-server /usr/local/bin/node /usr/local/bin/node
@@ -58,7 +58,7 @@ RUN useradd --create-home --uid 1000 toyrag \
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
-COPY goose-config.yaml .
+COPY goose-config.yaml goose-guest-config.yaml ./
 COPY app ./app
 COPY web ./web
 COPY --from=frontend-build /frontend/dist ./frontend/dist
