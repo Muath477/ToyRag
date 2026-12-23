@@ -84,7 +84,7 @@ Memories stop going into every prompt as a list of 40. The 5 newest still go in 
 - Blocks are packed into chunks of about **900 characters**, never more than **1,200**, with **150 characters** of overlap, split at paragraph, then sentence (`. ؟ ! ؛ \n`), then word boundaries.
 - Each chunk keeps `heading` (for example "الفصل 2 › التسجيل") and `page` so the citation can say where it is.
 - Character sizes are a start. The embed response returns `prompt_eval_count`, so task R13 logs real token counts and tunes the sizes to about 300 tokens per chunk.
-- Readers: `pypdf` (BSD) for PDF, `python-docx` (MIT) for Word, plain reads for the rest. PyMuPDF is AGPL and stays out. Arabic PDFs that come out with broken letter order are flagged in the source status, not silently indexed.
+- Readers: the `pdftotext` command (poppler-utils) for PDF, because it was the only one tried that read Arabic pages well, and `docx2txt` (MIT) for Word, plain reads for the rest. PyMuPDF is AGPL and stays out. Arabic PDFs that come out with broken letter order are flagged in the source status, not silently indexed.
 
 ## Arabic normalization
 

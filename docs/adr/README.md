@@ -14,11 +14,13 @@
 | [010](010-origin-check.md) | Refuse requests from other websites | accepted |
 | [011](011-local-hero-theme.md) | local-hero theme and laptop-sized models | accepted |
 | [012](012-hermes-as-second-engine.md) | Hermes as a second engine beside goose | accepted |
-| [013](013-react-vite-frontend.md) | React and Vite for the interface | proposed |
-| [014](014-keep-fastapi.md) | Keep FastAPI as the backend | proposed |
-| [015](015-local-hybrid-search-sqlite-vec.md) | Local hybrid search with sqlite-vec and FTS5 | proposed |
-| [016](016-qwen3-embedding-0-6b.md) | Qwen3-Embedding-0.6B through Ollama | proposed |
-| [017](017-retrieve-before-the-engine.md) | Retrieve in the app before the engine call | proposed |
-| [018](018-chats-belong-to-accounts.md) | Chats belong to accounts | proposed |
-| [019](019-reranker-only-when-measured.md) | Add a reranker only when the numbers ask for it | proposed |
+| [013](013-react-vite-frontend.md) | React and Vite for the interface | accepted |
+| [014](014-keep-fastapi.md) | Keep FastAPI as the backend | accepted |
+| [015](015-local-hybrid-search-sqlite-vec.md) | Local hybrid search with sqlite-vec and FTS5 | accepted |
+| [016](016-qwen3-embedding-0-6b.md) | Qwen3-Embedding-0.6B through Ollama | accepted |
+| [017](017-retrieve-before-the-engine.md) | Retrieve in the app before the engine call | accepted |
+| [018](018-chats-belong-to-accounts.md) | Chats belong to accounts | accepted |
+| [019](019-reranker-only-when-measured.md) | Add a reranker only when the numbers ask for it | accepted |
 | [020](020-check-files-instead-of-trusting-the-reply.md) | Check files instead of trusting the reply | accepted |
+| [021](021-first-account-is-the-owner.md) | The first account is the owner | accepted |
+| [022](022-host-allow-list.md) | Answer only to known host names | accepted |

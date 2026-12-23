@@ -15,4 +15,4 @@ Toyrag runs on localhost and can run shell commands after a permission card. A p
 
 - Other websites can no longer drive the agent or upload plugins.
 - Tools such as curl, which send no Origin, still work.
-- A request with a forged Host header (DNS rebinding) is not covered yet; a Host allowlist is the next step.
+- A request with a forged Host header (DNS rebinding) is not covered here. [ADR 022](022-host-allow-list.md) adds the host allow list that covers it.

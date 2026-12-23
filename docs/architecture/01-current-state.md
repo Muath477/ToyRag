@@ -24,7 +24,7 @@ The app builds the whole prompt as text (`app/account_context.py`, `app/chat_pro
 | Part | Where | How it works |
 |---|---|---|
 | Account memory | `app/account_memory.py`, `memory.db` | Table `memories(id, account, text, created_at)`. The user says "تذكّر …". The newest 40 items, up to 500 characters each, go into every fresh prompt inside `<account>`. |
-| Chat recall | `app/chat_recall.py`, `chats.db` | SQLite FTS5 table `message_search(text)`. The user's message is cut into up to 12 words of 3+ letters, minus a small stop list, joined with `OR` and prefix `*`. The top 4 messages from other chats, 300 characters each, go into `<older_chats_that_may_help>`. |
+| Chat recall (removed since) | `chat_recall.py`, `chats.db` | SQLite FTS5 table `message_search(text)`. The user's message is cut into up to 12 words of 3+ letters, minus a small stop list, joined with `OR` and prefix `*`. The top 4 messages from other chats, 300 characters each, go into `<older_chats_that_may_help>`. |
 | Chat history | `app/chat_history.py`, `app/chat_prompt.py` | When a new engine session starts, the last 12,000 characters of the chat are replayed into the prompt. |
 | Account awareness | `app/account_context.py` | Lists MCP servers, plugins, skills, agents, workflows and WhatsApp state in `<account>`. |
 

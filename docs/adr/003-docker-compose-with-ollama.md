@@ -2,6 +2,8 @@
 
 Status: accepted
 
+Update: there are three services now, with a Playwright browser. Ollama no longer publishes port 11434, so it does not clash with an Ollama already on Windows, and Toyrag waits until it answers.
+
 ## Context
 
 The owner asked for the platform to run inside Docker. The laptop runs Windows 11.

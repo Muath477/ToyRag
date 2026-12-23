@@ -23,7 +23,7 @@ Scores are 1 to 5, weights in brackets, 45 is the most.
 | `chats.account` column, owner checks | Fixes W1 before RAG |
 | Pydantic response models on every route | So `/openapi.json` describes real shapes and the React types are generated, not hand-written |
 | Serve `frontend/dist` with an SPA fallback | React routes like `/plugins/code` load `index.html` |
-| New dependencies | `sqlite-vec` (MIT/Apache-2.0), `pypdf` (BSD), `python-docx` (MIT) |
+| New dependencies | `sqlite-vec` (MIT/Apache-2.0), `docx2txt` (MIT), and the `pdftotext` command from poppler-utils |
 
 The Python image runs CPython 3.14 from the official Docker image, which is built with loadable SQLite extensions. Task R1 checks that `sqlite_vec.load()` works there and on the Windows no-Docker path before anything else is built on it.
 
