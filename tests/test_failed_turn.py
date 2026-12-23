@@ -21,7 +21,8 @@ def test_a_half_written_reply_is_kept_before_the_reason(tmp_path, monkeypatch):
     chat_id = create_chat(settings.HISTORY_FILE, "muath", "تجربة")["id"]
     request = {"chat_id": chat_id, "shown_text": "اشرح لي"}
     question_id = save_question(chat_id, "muath", request["shown_text"])
-    kept = keep_failed_turn("muath", request, question_id, "بدأت أشرح", OSError("connection refused"))
+    keep_failed_turn("muath", request, question_id, "بدأت أشرح", OSError("connection refused"))
+    kept = load_messages(settings.HISTORY_FILE, chat_id, "muath")[1]["text"]
     assert kept.startswith("بدأت أشرح")
     assert "Ollama" in kept
 

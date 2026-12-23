@@ -6,7 +6,7 @@
       "agent": "idea-sharpener",
       "model": "",
       "mcp": [],
-      "task": "Turn the request into one clear post idea: the main point in one sentence, who it is for, and one real example or story from the request. Do not ask questions; if something is missing, assume and say so in one line."
+      "task": "Turn the request into one clear post idea: the main point in one sentence, who it is for, and one real example or story from the request."
     },
     {
       "agent": "linkedin-post-arabic",

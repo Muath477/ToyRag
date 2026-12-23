@@ -48,6 +48,12 @@ def test_fill_by_shared_words_adds_closest_agents():
     assert len(picked) == 2
 
 
+def test_filler_words_do_not_choose_the_agent():
+    namer = {"name": "namer", "category": "design", "description": "يختار أفضل اسم وش ما كان"}
+    tutor = {"name": "tutor", "category": "coding", "description": "يعلمك البايثون"}
+    assert fill_by_shared_words([], [namer, tutor], "وش أفضل طريقة أتعلم بايثون", 1) == ["tutor"]
+
+
 def test_teams_command_picks_agents_and_runs_them(fake_goose):
     folder = fake_goose / "agents" / "research"
     for name in ["checker", "finder", "poet"]:

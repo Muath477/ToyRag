@@ -29,7 +29,7 @@ def test_unknown_model_gives_error(fake_goose):
     with TestClient(app).websocket_connect("/ws/chat") as socket:
         socket.send_json({"text": "hello", "modelId": "openai/missing"})
         _, message, _ = read_reply(socket)
-    assert message == {"type": "error", "text": "النموذج المختار غير موجود."}
+    assert message == {"type": "error", "text": "الموديل اللي اخترته مو موجود. اختر موديل ثاني من تحت الصندوق."}
 
 
 def test_skill_instructions_reach_goose(fake_goose):
@@ -76,7 +76,7 @@ def test_bad_upload_gives_clear_error(fake_goose):
     client = TestClient(app)
     upload = client.post("/api/plugins", files={"plugin_file": ("bad.zip", b"nope", "application/zip")})
     assert upload.status_code == 400
-    assert upload.json()["detail"] == "file is not a zip"
+    assert upload.json()["detail"] == "هذا مو ملف zip. اضغط مجلد البلوقن بصيغة zip وارفعه."
 
 
 def test_message_that_is_not_json_gives_error(fake_goose):
@@ -84,7 +84,7 @@ def test_message_that_is_not_json_gives_error(fake_goose):
     with client.websocket_connect("/ws/chat") as websocket:
         websocket.send_text("hello")
         message = websocket.receive_json()
-    assert message == {"type": "error", "text": "يجب أن تكون الرسالة كائن JSON."}
+    assert message == {"type": "error", "text": "ما قدرت أقرأ رسالتك. حدّث الصفحة وأرسلها مرة ثانية."}
 
 
 def test_goose_that_quits_early_gives_error(fake_goose, monkeypatch):

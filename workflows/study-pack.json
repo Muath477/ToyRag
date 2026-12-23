@@ -6,7 +6,7 @@
       "agent": "concept-explainer",
       "model": "",
       "mcp": [],
-      "task": "Explain the topic in the request in simple words: what it is, why it matters, and one everyday example. Keep it under 200 words. Do not ask questions; if something is missing, assume and say so in one line."
+      "task": "Explain the topic in the request in simple words: what it is, why it matters, and one everyday example. Keep it under 200 words."
     },
     {
       "agent": "flashcard-maker",

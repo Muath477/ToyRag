@@ -65,7 +65,7 @@ def test_deleting_a_collection_removes_its_files_from_search(two_users):
     assert ali.get("/api/knowledge/search", params={"q": "موعد الرحلة"}).json() == []
 
 
-@pytest.mark.parametrize("name, data", [("book.pdf", b"%PDF-1.7"), ("photo.png", b"x"), ("empty.txt", b"  ")])
+@pytest.mark.parametrize("name, data", [("book.pdf", b"%PDF-1.7"), ("old.doc", b"x"), ("photo.png", b"x"), ("empty.txt", b"  ")])
 def test_unreadable_files_are_refused_with_a_reason(two_users, name, data):
     ali, _ = two_users
     collection_id = make_collection(ali)

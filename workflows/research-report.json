@@ -6,7 +6,7 @@
       "agent": "question-breaker",
       "model": "",
       "mcp": [],
-      "task": "Restate the request as one research question, then split it into three to five smaller questions in a sensible order. Do not ask questions; if something is missing, assume and say so in one line."
+      "task": "Restate the request as one research question, then split it into three to five smaller questions in a sensible order."
     },
     {
       "agent": "web-researcher",

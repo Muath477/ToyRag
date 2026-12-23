@@ -6,13 +6,19 @@ SOURCE_RULES = (
     " and never repeat its answer as if you did that work now.\nAfter a sentence that uses a source, write its number"
     " like [1]. If the sources do not answer, say so and answer from what you know."
 )
+BLOCK_TAG_START = re.compile(r"<(?=\s*/?\s*(?:sources|voice|agent|skill|account)\b)", re.IGNORECASE)
 CITATION_MARK = re.compile(r"\[(\d{1,2})\]")
+
+
+def write_source(source):
+    source_text = f"[{source['number']}] {source['title']}\n{source['text']}"
+    return BLOCK_TAG_START.sub("&lt;", source_text)
 
 
 def write_sources_block(sources):
     if not sources:
         return ""
-    blocks = [f"[{source['number']}] {source['title']}\n{source['text']}" for source in sources]
+    blocks = [write_source(source) for source in sources]
     return "<sources>\n" + "\n\n".join(blocks) + "\n</sources>\n" + SOURCE_RULES
 
 

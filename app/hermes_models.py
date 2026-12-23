@@ -43,5 +43,5 @@ async def hermes_model_settings(model):
     if model["provider"] == "ollama":
         return await local_model_settings(model)
     if model["provider"] not in PROVIDERS:
-        raise ValueError("unknown provider")
+        raise ValueError("هذي الشركة ما تشتغل مع Hermes. ارجع لـ goose من الإعدادات.")
     return api_model_settings(model)

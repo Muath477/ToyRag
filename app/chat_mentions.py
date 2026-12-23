@@ -1,6 +1,6 @@
 import re
 
-from app.chat_history import chat_title
+from app.chat_history import chat_exists, chat_title
 
 MENTION_PATTERN = re.compile(r"&(\d{1,18})\b")
 MENTION_LIMIT = 3
@@ -17,9 +17,12 @@ def read_chat_mentions(text):
     return chat_ids[:MENTION_LIMIT], clean_text
 
 
-def name_mentions(history_file, text):
+def name_mentions(history_file, text, account):
     def put_title(found):
-        title = chat_title(history_file, int(found.group(1)))
+        chat_id = int(found.group(1))
+        if not chat_exists(history_file, chat_id, account):
+            return found.group(0)
+        title = chat_title(history_file, chat_id)
         return f"«{title}»" if title else found.group(0)
 
     return MENTION_PATTERN.sub(put_title, text)

@@ -1,6 +1,7 @@
 import httpx
 
-from app.api_keys import ApiKeyError, check_provider, pick_key, read_saved_keys
+from app.api_keys import read_saved_keys
+from app.provider_checks import ApiKeyError, check_provider, pick_key
 from app.provider_list import PROVIDERS
 
 CATALOG_TIMEOUT_SECONDS = 15
@@ -39,18 +40,26 @@ def read_catalog_entry(item):
 
 def read_catalog(answer):
     catalog = []
+    seen_ids = set()
     for item in raw_model_list(answer)[:MAX_CATALOG_SIZE]:
         entry = read_catalog_entry(item)
-        if entry is not None and entry["id"] not in [model["id"] for model in catalog]:
+        if entry is not None and entry["id"] not in seen_ids:
+            seen_ids.add(entry["id"])
             catalog.append(entry)
     catalog.sort(key=lambda model: model["created"], reverse=True)
     return [{"id": model["id"], "name": model["name"]} for model in catalog]
 
 
-def explain_catalog_problem(status_code):
-    if status_code in (401, 403):
+def is_wrong_key(response):
+    if response.status_code in (401, 403):
+        return True
+    return response.status_code == 400 and "api key" in response.text.lower()
+
+
+def explain_catalog_problem(response):
+    if is_wrong_key(response):
         return "الشركة رفضت المفتاح. تأكد إنه صحيح وما انتهى."
-    return f"الشركة ردت بخطأ {status_code}. تقدر تكتب اسم الموديل بنفسك."
+    return f"الشركة ردت بخطأ {response.status_code}. تقدر تكتب اسم الموديل بنفسك."
 
 
 def catalog_headers(keys_file, provider, key):
@@ -76,7 +85,7 @@ async def fetch_catalog(keys_file, provider, key):
     except httpx.HTTPError:
         raise ApiKeyError("ما قدرت أوصل للشركة. تأكد من النت، أو اكتب اسم الموديل بنفسك.")
     if response.status_code != 200:
-        raise ApiKeyError(explain_catalog_problem(response.status_code))
+        raise ApiKeyError(explain_catalog_problem(response))
     try:
         return read_catalog(response.json())
     except ValueError:

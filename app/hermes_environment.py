@@ -5,6 +5,7 @@ import os
 import shlex
 
 from app import settings
+from app.child_environment import make_child_environment
 from app.goose_environment import MESSAGE_SIZE_LIMIT
 from app.hermes_models import hermes_model_settings
 
@@ -33,7 +34,7 @@ def write_hermes_config(home, model_settings):
 async def start_hermes_process(model):
     home = hermes_home(model)
     write_hermes_config(home, await hermes_model_settings(model))
-    hermes_environment = dict(os.environ)
+    hermes_environment = make_child_environment("HERMES_")
     hermes_environment["HERMES_HOME"] = home
     return await asyncio.create_subprocess_exec(
         *shlex.split(settings.HERMES_COMMAND),

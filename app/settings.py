@@ -42,9 +42,11 @@ PROJECT_FOLDER = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB_FOLDER = os.path.join(PROJECT_FOLDER, "web")
 FRONTEND_FOLDER = os.path.join(PROJECT_FOLDER, "frontend", "dist")
 GOOSE_CONFIG_FILE = read_setting("TOYRAG_GOOSE_CONFIG", os.path.join(PROJECT_FOLDER, "goose-config.yaml"))
+GOOSE_GUEST_CONFIG_FILE = read_setting("TOYRAG_GOOSE_GUEST_CONFIG", os.path.join(PROJECT_FOLDER, "goose-guest-config.yaml"))
 LOCAL_THINKING = read_setting("TOYRAG_LOCAL_THINKING", "none")
 LOCAL_MAX_BILLIONS = float(read_setting("TOYRAG_LOCAL_MAX_BILLIONS", "4.5"))
 USERS_FILE = os.path.join(DATA_FOLDER, "users.db")
+ALLOWED_HOSTS = read_setting("TOYRAG_ALLOWED_HOSTS", "")
 LOGIN_ON = read_setting("TOYRAG_LOGIN", "on").lower() != "off"
 FLASH_MEMORY_ON = read_setting("TOYRAG_FLASH_MEMORY", "on").lower() != "off"
 GOOGLE_CLIENT_ID = read_setting("GOOGLE_CLIENT_ID", "")

@@ -6,19 +6,19 @@
       "agent": "error-reader",
       "model": "",
       "mcp": [],
-      "task": "Read the error in the request. Explain in two sentences what it means, then name the most likely cause and the line to check. Do not ask questions; if something is missing, assume and say so in one line."
+      "task": "Read the error in the request. Explain in two sentences what it means, then name the most likely cause and the line to check."
     },
     {
       "agent": "python-debugger",
       "model": "",
       "mcp": [],
-      "task": "Use the explanation in the previous step result. Find the root cause in the user's code and write the smallest fix as one full corrected code block, then one line on why it works. Do not ask questions; if something is missing, assume and say so in one line."
+      "task": "Use the explanation in the previous step result. Find the root cause in the user's code and write the smallest fix as one full corrected code block, then one line on why it works."
     },
     {
       "agent": "test-writer",
       "model": "",
       "mcp": [],
-      "task": "Copy the fixed code from the previous step result. Then write one short pytest test that fails on the old code and passes on the fixed code. Do not ask questions; if something is missing, assume and say so in one line."
+      "task": "Copy the fixed code from the previous step result. Then write one short pytest test that fails on the old code and passes on the fixed code."
     }
   ]
 }

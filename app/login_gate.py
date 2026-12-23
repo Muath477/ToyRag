@@ -1,3 +1,5 @@
+from urllib.parse import quote
+
 from fastapi import Request
 from fastapi.responses import JSONResponse, RedirectResponse
 
@@ -16,11 +18,15 @@ def signed_in_user(cookies):
     return find_session_user(settings.USERS_FILE, cookies.get(SESSION_COOKIE, ""))
 
 
+def needs_login(cookies):
+    return settings.LOGIN_ON and signed_in_user(cookies) is None
+
+
 async def check_login(request: Request, call_next):
-    if not settings.LOGIN_ON or is_open_path(request.url.path):
+    path = request.scope["path"]
+    if is_open_path(path) or not needs_login(request.cookies):
         return await call_next(request)
-    if signed_in_user(request.cookies):
-        return await call_next(request)
-    if request.url.path.startswith("/api/"):
+    if path.startswith("/api/"):
         return JSONResponse({"detail": "سجّل دخولك أول"}, status_code=401)
-    return RedirectResponse("/login", status_code=303)
+    address = "/login" if path == "/" else f"/login?next={quote(path)}"
+    return RedirectResponse(address, status_code=303)

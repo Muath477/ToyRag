@@ -9,7 +9,7 @@ def one_chat_block(history_file, account, chat_id):
     messages = load_messages(history_file, chat_id, account)
     if not messages:
         return ""
-    transcript = write_earlier_messages(messages)[:CHAT_CHARACTER_LIMIT]
+    transcript = write_earlier_messages(messages, CHAT_CHARACTER_LIMIT)
     return f'<chat title="{chat_title(history_file, chat_id)}">\n{transcript}\n</chat>'
 
 

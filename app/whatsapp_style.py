@@ -1,5 +1,5 @@
 from app.model_text import ask_model_for_text
-from app.whatsapp_link import list_chat_messages, list_whatsapp_chats
+from app.whatsapp_messages import list_chat_messages, list_whatsapp_chats
 from app.whatsapp_store import save_whatsapp_settings
 
 CHATS_TO_READ = 30
@@ -35,10 +35,14 @@ def build_style_prompt(my_messages):
     )
 
 
+def has_numbers(text):
+    return any(character.isdigit() for character in text)
+
+
 def pick_examples(my_messages):
     picked = []
     for text in reversed(my_messages):
-        if text not in picked and len(text) <= 120:
+        if text not in picked and len(text) <= 120 and not has_numbers(text):
             picked.append(text)
     return picked[:EXAMPLE_LIMIT]
 

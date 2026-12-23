@@ -80,3 +80,10 @@ def test_merge_puts_shared_results_first_and_drops_weak_lone_ones():
     assert merge_ranks([keyword, vector])[:2] == [11, 1]
     assert 20 in merge_ranks([keyword, vector])
     assert 10 in merge_ranks([keyword]) and 11 not in merge_ranks([keyword])
+
+
+def test_a_word_is_found_whatever_its_prefix():
+    add_text(ALI, "1", "trip", "موعد الرحلة إلى أبها يوم الخميس، يلتزم بسداد المبلغ")
+    for word in ("رحلة", "للرحلة", "بالرحلة", "والخميس", "خميس", "السداد", "سداد", "مبلغ", "لأبها"):
+        assert titles(search_knowledge(settings.KNOWLEDGE_FILE, ALI, word, None)) == ["trip"], word
+    assert search_knowledge(settings.KNOWLEDGE_FILE, ALI, "مطار", None) == []

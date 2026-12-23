@@ -8,9 +8,10 @@ from app import settings
 from app.chat_owner import give_old_chats_to_first_user
 from app.google_login import google_address, google_is_ready, read_google_account
 from app.login_gate import SESSION_COOKIE, signed_in_user
+from app.login_limit import TooManyTries, clear_login_tries, count_login_try
 from app.react_pages import react_page
 from app.user_store import SESSION_SECONDS, UserError, add_user, check_login, end_session
-from app.user_store import find_or_add_user, start_session
+from app.user_store import find_or_add_google_user, start_session
 
 auth_router = APIRouter()
 STATE_COOKIE = "toyrag_google_state"
@@ -23,10 +24,13 @@ class LoginForm(BaseModel):
     name: str = ""
 
 
-def with_session(response, user):
+def with_session(request, response, user):
     token = start_session(settings.USERS_FILE, user["id"])
     give_old_chats_to_first_user()
-    response.set_cookie(SESSION_COOKIE, token, max_age=SESSION_SECONDS, httponly=True, samesite="lax")
+    on_https = request.url.scheme == "https"
+    response.set_cookie(
+        SESSION_COOKIE, token, max_age=SESSION_SECONDS, httponly=True, samesite="lax", secure=on_https
+    )
     return response
 
 
@@ -47,22 +51,27 @@ def login_page(request: Request):
 
 
 @auth_router.post("/api/auth/register")
-def register(form: LoginForm):
+def register(form: LoginForm, request: Request):
     name, email = clean_form(form)
     try:
         user = add_user(settings.USERS_FILE, name, email, form.password)
     except UserError as problem:
         raise HTTPException(status_code=409, detail=str(problem))
-    return with_session(JSONResponse(user), user)
+    return with_session(request, JSONResponse(user), user)
 
 
 @auth_router.post("/api/auth/login")
-def login(form: LoginForm):
+def login(form: LoginForm, request: Request):
+    email = form.email.strip().lower()
     try:
-        user = check_login(settings.USERS_FILE, form.email.strip().lower(), form.password)
+        count_login_try(email)
+        user = check_login(settings.USERS_FILE, email, form.password)
+    except TooManyTries as problem:
+        raise HTTPException(status_code=429, detail=str(problem))
     except UserError as problem:
         raise HTTPException(status_code=401, detail=str(problem))
-    return with_session(JSONResponse(user), user)
+    clear_login_tries(email)
+    return with_session(request, JSONResponse(user), user)
 
 
 @auth_router.post("/api/auth/logout")
@@ -81,6 +90,11 @@ def who_am_i(request: Request):
     return user
 
 
+@auth_router.get("/api/auth/options")
+def login_options():
+    return {"google": google_is_ready()}
+
+
 @auth_router.get("/api/auth/google")
 def start_google():
     if not google_is_ready():
@@ -97,9 +111,9 @@ def finish_google(request: Request, code: str = "", state: str = ""):
         return RedirectResponse("/login?error=google_state", status_code=303)
     try:
         name, email = read_google_account(code)
+        user = find_or_add_google_user(settings.USERS_FILE, name, email)
     except UserError as problem:
         return RedirectResponse(f"/login?error={problem}", status_code=303)
-    user = find_or_add_user(settings.USERS_FILE, name, email)
-    response = with_session(RedirectResponse("/", status_code=303), user)
+    response = with_session(request, RedirectResponse("/", status_code=303), user)
     response.delete_cookie(STATE_COOKIE)
     return response

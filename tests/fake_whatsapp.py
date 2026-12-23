@@ -8,6 +8,12 @@ CHATS = [
      "last_message_preview": "هلا", "last_is_from_me": False},
     {"jid": "333@s.whatsapp.net", "name": "Omar", "is_group": False, "last_message_time": "2026-12-13T20:32:00.000Z",
      "last_message_preview": "تمام", "last_is_from_me": True},
+    {"jid": "status@broadcast", "name": "Status", "is_group": False, "last_message_time": "2026-12-13T20:33:00.000Z",
+     "last_message_preview": "صورة", "last_is_from_me": False},
+    {"jid": "444@newsletter", "name": "Channel", "is_group": False, "last_message_time": "2026-12-13T20:33:00.000Z",
+     "last_message_preview": "خبر", "last_is_from_me": False},
+    {"jid": "555@s.whatsapp.net", "name": "Late", "is_group": False, "last_message_time": "2026-12-13T19:50:00.000Z",
+     "last_message_preview": "صاحي؟", "last_is_from_me": False},
 ]
 MESSAGES = [
     {"content": "هلا والله", "timestamp": "2026-12-13T20:00:00.000Z", "is_from_me": True},

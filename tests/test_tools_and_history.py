@@ -27,7 +27,8 @@ def test_chat_is_saved_and_listed(fake_goose):
         socket.send_json({"text": "first question", "modelId": "openai/model-a"})
         _, _, events = read_reply(socket)
     chat_id = events[0]["chatId"]
-    assert client.get("/api/chats").json() == [{"id": chat_id, "title": "first question"}]
+    chats = client.get("/api/chats").json()
+    assert [(chat["id"], chat["title"]) for chat in chats] == [(chat_id, "first question")]
     saved_messages = client.get(f"/api/chats/{chat_id}/messages").json()
     assert saved_messages == [
         {"role": "user", "text": "first question"},
@@ -86,8 +87,8 @@ def test_message_for_deleted_chat_is_not_saved():
 
 
 def test_long_history_keeps_whole_messages():
-    long_question = {"role": "user", "text": "q" * 12100}
+    long_question = {"role": "user", "text": "q" * 8100}
     short_reply = {"role": "assistant", "text": "ok"}
     assert write_earlier_messages([long_question, short_reply]) == "Assistant: ok"
     transcript = write_earlier_messages([long_question])
-    assert transcript == "User: " + "q" * 12000
+    assert transcript == "User: " + "q" * 8000

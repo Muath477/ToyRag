@@ -2,6 +2,7 @@ from app import settings
 from app.account_memory import list_memories
 from app.agent_library import list_agents
 from app.chat_prompt import build_prompt
+from app.flash_memory import says_nothing
 from app.mentioned_chats import write_mentioned_chats
 from app.mcp_servers import read_mcp_servers
 from app.plugin_library import list_plugins
@@ -50,7 +51,7 @@ def describe_library():
 def pick_memories(account):
     saved = list_memories(settings.MEMORY_FILE, account)
     said = [memory["text"] for memory in saved if memory["source"] == "said"]
-    learned = [memory["text"] for memory in saved if memory["source"] != "said"]
+    learned = [memory["text"] for memory in saved if memory["source"] != "said" and not says_nothing(memory["text"])]
     return (said + learned)[:PROMPT_MEMORY_LIMIT]
 
 
@@ -67,7 +68,8 @@ def describe_account(account):
 
 def build_chat_prompt(request, earlier_messages, fresh):
     agent_name = request["agents"][0] if request["agents"] else ""
-    prompt_text = build_prompt(request["text"], request["skill"], agent_name, earlier_messages)
+    servers = read_mcp_servers(settings.MCP_SERVERS_FILE)
+    prompt_text = build_prompt(request["text"], request["skill"], agent_name, earlier_messages, servers, fresh)
     parts = []
     account = request.get("account", "")
     if fresh:

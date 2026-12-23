@@ -1,15 +1,15 @@
 import asyncio
-from datetime import datetime, timezone
 
 from app import settings
 from app.goose_chat import GooseError
 from app.mcp_client import McpClientError
 from app.model_choices import find_model, list_chat_models
-from app.whatsapp_hours import is_reply_time, local_now
+from app.whatsapp_hours import current_time, is_reply_time, local_now
 from app.whatsapp_link import open_whatsapp
 from app.whatsapp_reply import reply_to_new_messages, utc_text
 from app.whatsapp_store import load_whatsapp_settings
 
+CHECK_PROBLEMS = (McpClientError, GooseError, OSError, ValueError, TypeError, KeyError)
 loop_state = {"last_check": "", "problem": ""}
 
 
@@ -37,7 +37,7 @@ async def keep_checking():
         try:
             await check_once()
             loop_state["problem"] = ""
-        except (McpClientError, GooseError, OSError) as problem:
+        except CHECK_PROBLEMS as problem:
             loop_state["problem"] = str(problem)
-        loop_state["last_check"] = utc_text(datetime.now(timezone.utc))
+        loop_state["last_check"] = utc_text(current_time())
         await asyncio.sleep(settings.WHATSAPP_CHECK_SECONDS)

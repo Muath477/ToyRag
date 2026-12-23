@@ -6,7 +6,7 @@
       "agent": "idea-sharpener",
       "model": "",
       "mcp": [],
-      "task": "Turn the request into one clear idea in three lines: the idea, who it is for, and the main problem it solves. Do not ask questions; if something is missing, assume and say so in one line."
+      "task": "Turn the request into one clear idea in three lines: the idea, who it is for, and the main problem it solves."
     },
     {
       "agent": "mvp-cutter",

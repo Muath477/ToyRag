@@ -1,9 +1,10 @@
+import asyncio
 from contextlib import closing
 
 import sqlite_vec
 
 from app import settings
-from app.arabic_text import pick_search_words
+from app.arabic_text import write_search_query
 from app.embedder import EmbedError, embed_question
 from app.knowledge_store import open_knowledge
 from app.past_talk import asks_about_past
@@ -19,15 +20,15 @@ NO_CHATS = (
 
 
 def keyword_ranks(connection, account, question, with_chats=True):
-    words = pick_search_words(question)
-    if not words:
+    search_query = write_search_query(question)
+    if not search_query:
         return []
     rows = connection.execute(
         "SELECT chunks.id FROM chunk_words JOIN chunks ON chunks.id = chunk_words.rowid"
         " JOIN sources ON sources.id = chunks.source_id"
         " WHERE chunk_words MATCH ? AND chunks.account = ? AND (? OR sources.kind != 'chat')"
         " ORDER BY rank LIMIT ?",
-        (" OR ".join(f'"{word}"*' for word in words), account, with_chats, LIST_SIZE),
+        (search_query, account, with_chats, LIST_SIZE),
     ).fetchall()
     return [row["id"] for row in rows]
 
@@ -83,8 +84,15 @@ async def question_vector(question):
         return None
 
 
-async def find_sources(account, question, chat_id):
+async def find_chunks(account, question, with_chats=True):
     vector = await question_vector(question)
-    with_chats = asks_about_past(question)
-    chunks = search_knowledge(settings.KNOWLEDGE_FILE, account, question, vector, with_chats)
-    return pick_sources(chunks, chat_id)
+    return await asyncio.to_thread(
+        search_knowledge, settings.KNOWLEDGE_FILE, account, question, vector, with_chats
+    )
+
+
+async def find_sources(account, question, chat_id, attached=()):
+    if not question.strip():
+        return list(attached)
+    chunks = await find_chunks(account, question, asks_about_past(question))
+    return pick_sources(chunks, chat_id, attached)

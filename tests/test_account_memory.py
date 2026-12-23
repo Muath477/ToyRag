@@ -1,5 +1,7 @@
 from fastapi.testclient import TestClient
 
+from app import settings
+from app.account_memory import remember_learned
 from app.main import app
 from tests.chat_reader import read_reply
 
@@ -17,6 +19,22 @@ def test_memory_is_saved_listed_and_deleted():
     assert client.get("/api/memories").json() == [saved]
     client.delete(f"/api/memories/{saved['id']}")
     assert client.get("/api/memories").json() == []
+
+
+def test_all_memories_are_listed_and_asked_ones_come_first():
+    client = TestClient(app)
+    asked = client.post("/api/memories", json={"text": "حساسيتي من الفول السوداني"}).json()
+    for number in range(45):
+        remember_learned(settings.MEMORY_FILE, "", f"معلومة {number}")
+    memories = client.get("/api/memories").json()
+    assert len(memories) == 46
+    assert memories[0] == asked
+
+
+def test_deleting_a_missing_memory_says_so():
+    answer = TestClient(app).delete("/api/memories/99")
+    assert answer.status_code == 404
+    assert "ما لقيت" in answer.json()["detail"]
 
 
 def test_empty_memory_is_refused():

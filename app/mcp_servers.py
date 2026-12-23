@@ -1,16 +1,12 @@
 import json
 import os
-import re
-import shlex
 import threading
-from urllib.parse import urlparse
 
-URL_MAX_LENGTH = 500
+from app.mcp_server_checks import McpServerError, check_server_details, check_server_name, split_command
+from app.save_json import save_json
+from app.taken_name import TakenNameError
+
 servers_lock = threading.Lock()
-
-
-class McpServerError(Exception):
-    pass
 
 
 def read_mcp_servers(servers_file):
@@ -33,65 +29,38 @@ def is_saved_server(server):
     return isinstance(server.get("name"), str) and has_address
 
 
-def write_mcp_servers(servers_file, servers):
-    folder = os.path.dirname(servers_file)
-    if folder:
-        os.makedirs(folder, exist_ok=True)
-    unfinished_file = servers_file + ".tmp"
-    with open(unfinished_file, "w", encoding="utf-8") as saved_file:
-        json.dump(servers, saved_file, ensure_ascii=False, indent=2)
-    os.replace(unfinished_file, servers_file)
-
-
-def check_server_name(name):
-    if not re.fullmatch(r"[A-Za-z0-9_-]{1,40}", name):
-        raise McpServerError("name must be English letters, numbers, - or _")
-
-
-def check_server_details(name, url):
-    check_server_name(name)
-    if len(url) > URL_MAX_LENGTH or re.search(r"\s", url):
-        raise McpServerError(f"url must have no spaces and at most {URL_MAX_LENGTH} characters")
-    address = urlparse(url)
-    if address.scheme not in ("http", "https") or not address.hostname:
-        raise McpServerError("url must start with http:// or https://")
-
-
 def is_url_taken(server, new_server):
     same_url = "url" in new_server and server.get("url") == new_server["url"]
     return same_url and server["name"] != new_server["name"]
 
 
-def save_server(servers_file, new_server):
+def save_server(servers_file, new_server, replace):
     with servers_lock:
         servers = []
         for server in read_mcp_servers(servers_file):
             if is_url_taken(server, new_server):
-                raise McpServerError(f"this url is already saved as {server['name']}")
+                raise McpServerError(f"هذا الرابط مضاف عندك باسم {server['name']}.")
             if server["name"] != new_server["name"]:
                 servers.append(server)
+            elif not replace:
+                raise TakenNameError()
         servers.append(new_server)
-        write_mcp_servers(servers_file, servers)
+        save_json(servers_file, servers)
     return new_server
 
 
-def add_mcp_server(servers_file, name, url):
+def add_mcp_server(servers_file, name, url, replace=True):
     name = name.strip()
     url = url.strip()
     check_server_details(name, url)
-    return save_server(servers_file, {"name": name, "url": url})
+    return save_server(servers_file, {"name": name, "url": url}, replace)
 
 
-def add_mcp_command(servers_file, name, command_line):
+def add_mcp_command(servers_file, name, command_line, replace=True):
     name = name.strip()
     check_server_name(name)
-    try:
-        parts = shlex.split(command_line)
-    except ValueError:
-        raise McpServerError("command has a quote that is not closed")
-    if not parts or len(command_line) > URL_MAX_LENGTH:
-        raise McpServerError(f"command must have text and at most {URL_MAX_LENGTH} characters")
-    return save_server(servers_file, {"name": name, "command": parts[0], "args": parts[1:]})
+    parts = split_command(command_line)
+    return save_server(servers_file, {"name": name, "command": parts[0], "args": parts[1:]}, replace)
 
 
 def remove_mcp_server(servers_file, name):
@@ -100,7 +69,7 @@ def remove_mcp_server(servers_file, name):
         for server in read_mcp_servers(servers_file):
             if server["name"] != name:
                 servers.append(server)
-        write_mcp_servers(servers_file, servers)
+        save_json(servers_file, servers)
 
 
 def make_session_server(server):

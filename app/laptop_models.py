@@ -20,7 +20,3 @@ def billions_in_name(model_name):
     if unit == "m":
         billions = billions / 1000
     return billions
-
-
-def fits_laptop(model_name):
-    return billions_in_name(model_name) <= settings.LOCAL_MAX_BILLIONS

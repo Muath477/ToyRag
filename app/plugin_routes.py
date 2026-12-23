@@ -1,4 +1,5 @@
 from fastapi import APIRouter, HTTPException, UploadFile
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
 
 from app import settings
@@ -24,7 +25,8 @@ def get_plugins():
 async def upload_plugin(plugin_file: UploadFile):
     try:
         zip_bytes = await read_upload_bytes(plugin_file)
-        plugin_name = install_plugin(zip_bytes, plugin_file.filename or "", settings.PLUGINS_FOLDER)
+        file_name = plugin_file.filename or ""
+        plugin_name = await run_in_threadpool(install_plugin, zip_bytes, file_name, settings.PLUGINS_FOLDER)
     except PluginError as problem:
         raise HTTPException(status_code=400, detail=str(problem))
     return {"name": plugin_name}

@@ -2,7 +2,7 @@ from fastapi.testclient import TestClient
 
 from app import settings
 from app.main import app
-from app.workflow_run import read_workflow_command
+from app.workflow_run import NO_QUESTIONS, read_workflow_command
 from tests.chat_reader import read_reply
 from tests.test_agent_library import write_agent
 
@@ -39,6 +39,8 @@ def test_each_step_gets_its_model_and_the_previous_result(fake_goose):
     assert second_step.startswith("\nmodel-b: ")
     assert "<previous_step_result>\nmodel-a: " in second_step
     assert "Your part in this workflow: write" in second_step
+    assert reply.count(NO_QUESTIONS) >= 2
+    assert NO_QUESTIONS in second_step
     saved = TestClient(app).get(f"/api/chats/{events[0]['chatId']}/messages").json()
     assert saved[0]["text"] == "#report tea"
 

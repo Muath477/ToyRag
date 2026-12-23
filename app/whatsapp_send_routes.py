@@ -3,7 +3,8 @@ from pydantic import BaseModel
 
 from app.mcp_client import McpClientError
 from app.whatsapp_contacts import find_contacts, is_chat_id, read_last_messages
-from app.whatsapp_link import read_login_state, send_whatsapp_message
+from app.whatsapp_link import read_login_state
+from app.whatsapp_messages import send_whatsapp_message
 
 whatsapp_send_router = APIRouter()
 LONGEST_MESSAGE = 4000

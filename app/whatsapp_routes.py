@@ -10,6 +10,7 @@ from app.mcp_servers import add_mcp_server, read_mcp_servers
 from app.whatsapp_link import open_whatsapp, read_login_state
 from app.whatsapp_loop import loop_state
 from app.whatsapp_mcp import whatsapp_mcp_address
+from app.whatsapp_tools import disconnect_whatsapp
 
 whatsapp_router = APIRouter()
 
@@ -45,3 +46,11 @@ async def connect_whatsapp():
     except (McpClientError, OSError) as problem:
         raise HTTPException(status_code=400, detail=str(problem))
     return {"login": read_login_state(), "tools_added": tools_added}
+
+
+@whatsapp_router.post("/api/whatsapp/disconnect")
+async def unlink_from_page():
+    try:
+        return {"text": await disconnect_whatsapp({})}
+    except OSError:
+        raise HTTPException(status_code=500, detail="ما قدرت أمسح ملفات الربط. أعد تشغيل Toyrag وجرّب مرة ثانية.")

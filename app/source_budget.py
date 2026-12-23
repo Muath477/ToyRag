@@ -12,23 +12,32 @@ def is_current_chat(chunk, chat_id):
     return chunk["kind"] == "chat" and chunk["ref"].startswith(f"{chat_id}:")
 
 
-def can_add(chunk, picked, used_tokens):
+def can_add(chunk, picked, used_tokens, attached_files):
     same_source = [item for item in picked if item["sourceId"] == chunk["source_id"]]
-    if len(same_source) >= PER_SOURCE_LIMIT:
+    if len(same_source) >= PER_SOURCE_LIMIT and chunk["source_id"] not in attached_files:
         return False
     return used_tokens + count_tokens(chunk["text"]) <= TOKEN_BUDGET
 
 
-def pick_sources(chunks, chat_id):
-    picked = []
-    used_tokens = 0
+def write_source(number, chunk):
+    return {
+        "number": number, "title": chunk["title"], "kind": chunk["kind"],
+        "text": chunk["text"], "sourceId": chunk["source_id"], "chunkId": chunk["id"],
+    }
+
+
+def pick_sources(chunks, chat_id, attached=()):
+    picked = list(attached)
+    attached_ids = {source["chunkId"] for source in attached}
+    attached_files = {source["sourceId"] for source in attached}
+    chunks = sorted(chunks, key=lambda chunk: chunk["source_id"] not in attached_files)
+    used_tokens = sum(count_tokens(source["text"]) for source in attached)
     for chunk in chunks:
-        if len(picked) == SOURCE_LIMIT or is_current_chat(chunk, chat_id):
+        if len(picked) >= SOURCE_LIMIT or is_current_chat(chunk, chat_id):
             continue
-        if can_add(chunk, picked, used_tokens):
+        if chunk["id"] in attached_ids:
+            continue
+        if can_add(chunk, picked, used_tokens, attached_files):
             used_tokens += count_tokens(chunk["text"])
-            picked.append({
-                "number": len(picked) + 1, "title": chunk["title"], "kind": chunk["kind"],
-                "text": chunk["text"], "sourceId": chunk["source_id"], "chunkId": chunk["id"],
-            })
+            picked.append(write_source(len(picked) + 1, chunk))
     return picked

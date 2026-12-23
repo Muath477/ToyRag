@@ -1,25 +1,24 @@
 import asyncio
 
-from fastapi import WebSocketDisconnect
-
 from app import settings
 from app.chat_history import chat_exists, create_chat, messages_before_now
 from app.chat_knowledge import look_up_sources, save_question
 from app.account_context import build_chat_prompt
-from app.goose_chat import start_goose_chat
+from app.goose_chat import GooseError, start_goose_chat
 from app.engine_choice import read_engine
-from app.mcp_servers import make_session_servers
+from app.engine_reuse import can_reuse_engine, count_saved_messages
 from app.chat_request import read_request, run_request
 from app.chat_problems import CHAT_PROBLEMS
 from app.failed_turn import keep_failed_turn
 from app.turn_files import prepare_files
 from app.turn_finish import finish_turn
-from app.turn_learning import TurnLearning
+from app.turn_learning import turn_learning
+from app.running_turns import STILL_RUNNING_TEXT, start_running
+from app.permission_wait import wait_for_permission
+from app.session_servers import is_owner, pick_session_servers
 from app.source_prompt import shown_sources
-from app.client_messages import is_answer_for, is_saved_chat_id, read_client_message
+from app.client_messages import is_saved_chat_id
 from app.send_failures import send_or_forget
-
-PAGE_CLOSED = object()
 
 
 class ChatConnection:
@@ -32,7 +31,9 @@ class ChatConnection:
         self.reply_parts = []
         self.pending = None
         self.reader_gone = False
-        self.learning = TurnLearning()
+        self.stop_turn = None
+        self.open_permission = None
+        self.seen_messages = 0
 
     async def send(self, message):
         await send_or_forget(self, message)
@@ -45,23 +46,15 @@ class ChatConnection:
         await self.send({"type": "tool", **tool_update})
 
     async def on_permission(self, permission_request):
-        await self.send({"type": "permission", **permission_request})
-        while True:
-            message_text = await self.inbox.get()
-            if message_text is PAGE_CLOSED:
-                raise WebSocketDisconnect
-            answer = read_client_message(message_text)
-            if is_answer_for(answer, permission_request):
-                return answer.get("optionId")
-            await self.send({"type": "notice", "text": "جاوب على طلب الإذن المفتوح أول."})
+        return await wait_for_permission(self, permission_request)
 
     async def open_goose(self, model, chat_id):
-        mcp_servers = make_session_servers(settings.MCP_SERVERS_FILE)
+        mcp_servers = pick_session_servers(self.account)
         goose_setup = [model["id"], chat_id, mcp_servers, read_engine()]
-        if self.chat is not None and self.goose_setup == goose_setup:
+        if can_reuse_engine(self, goose_setup, chat_id):
             return False
         await self.close()
-        self.chat = await start_goose_chat(model, mcp_servers)
+        self.chat = await start_goose_chat(model, mcp_servers, is_owner(self.account))
         self.goose_setup = goose_setup
         return True
 
@@ -81,7 +74,7 @@ class ChatConnection:
 
     async def ask_fresh(self, model, prompt_text, mcp_servers):
         await self.close()
-        self.chat = await start_goose_chat(model, mcp_servers)
+        self.chat = await start_goose_chat(model, mcp_servers, is_owner(self.account))
         first_part = len(self.reply_parts)
         await self.chat.ask(prompt_text, self)
         return "".join(self.reply_parts[first_part:])
@@ -100,20 +93,28 @@ class ChatConnection:
         return sources
 
     async def answer(self, message, model):
+        turn_learning.cancel(self.account)
         request = read_request(message)
         request["chat_id"] = await self.find_chat(message, request["text"])
-        question_id = save_question(request["chat_id"], self.account, request["shown_text"])
+        if not start_running(request["chat_id"], self):
+            await self.send({"type": "error", "text": STILL_RUNNING_TEXT})
+            return
+        question_id = save_question(request["chat_id"], self.account, request["shown_text"], request["files"])
         self.reply_parts = []
         self.pending = (request, question_id)
         try:
             await prepare_files(self, request)
             await run_request(self, model, request)
         except CHAT_PROBLEMS as problem:
-            keep_failed_turn(self.account, request, question_id, "".join(self.reply_parts), problem)
+            trouble = keep_failed_turn(self.account, request, question_id, "".join(self.reply_parts), problem)
             self.pending = None
-            raise
+            raise GooseError(trouble) from problem
+        await self.end_answer(request, question_id, model)
+
+    async def end_answer(self, request, question_id, model):
         reply_text = await finish_turn(self, request, question_id)
         self.pending = None
-        self.learning.start(model, self.account, request["text"], reply_text)
+        self.seen_messages = count_saved_messages(self, request["chat_id"])
+        if self.reply_parts:
+            turn_learning.start(model, self.account, request["text"], reply_text)
         await self.send({"type": "done"})
-

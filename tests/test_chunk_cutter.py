@@ -29,3 +29,16 @@ def test_one_huge_word_is_cut_hard():
     chunks = cut_text("x" * (CHUNK_SIZE * 2 + 10))
     assert all(len(chunk) <= MAX_SIZE for chunk in chunks)
     assert len(chunks) == 3
+
+
+def test_table_rows_and_code_keep_their_lines():
+    rows = [f"صف {number},قهوة,{number * 3}" for number in range(200)]
+    chunks = cut_text("\n".join(rows))
+    assert len(chunks) > 1
+    for chunk in chunks:
+        assert all(line in rows for line in chunk.split("\n"))
+
+
+def test_code_after_an_empty_line_keeps_its_indent():
+    code = "def pay():\n    price = 3\n\n    return price"
+    assert cut_text(code) == [code]

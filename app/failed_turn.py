@@ -7,4 +7,4 @@ def keep_failed_turn(account, request, question_id, said_so_far, problem):
     said_so_far = said_so_far.strip()
     reply_text = f"{said_so_far}\n\n{trouble}" if said_so_far else trouble
     save_reply(request["chat_id"], account, question_id, request["shown_text"], reply_text)
-    return reply_text
+    return trouble

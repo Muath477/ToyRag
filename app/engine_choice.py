@@ -4,6 +4,7 @@ import shlex
 import shutil
 
 from app import settings
+from app.save_json import save_json
 
 ENGINES = ("goose", "hermes")
 
@@ -28,9 +29,7 @@ def read_engine():
 def save_engine(engine):
     if engine not in ENGINES:
         raise EngineError("المحرّك لازم يكون goose أو hermes")
-    os.makedirs(settings.DATA_FOLDER, exist_ok=True)
-    with open(engine_file(), "w", encoding="utf-8") as saved_file:
-        json.dump({"engine": engine}, saved_file)
+    save_json(engine_file(), {"engine": engine})
 
 
 def is_installed(command):

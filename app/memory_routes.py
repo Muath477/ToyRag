@@ -37,6 +37,7 @@ def save_memory(form: MemoryForm, request: Request):
 @memory_router.delete("/api/memories/{memory_id}")
 def remove_memory(memory_id: int, request: Request):
     account = find_account(request.cookies)
-    delete_memory(settings.MEMORY_FILE, account, memory_id)
     forget_memory(account, memory_id)
+    if not delete_memory(settings.MEMORY_FILE, account, memory_id):
+        raise HTTPException(status_code=404, detail="ما لقيت هذي الذكرى. يمكن إنها محذوفة من قبل.")
     return {"deleted": memory_id}

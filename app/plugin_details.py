@@ -1,23 +1,9 @@
-import json
 import os
 
 from app.front_matter import split_front_matter
 from app.plugin_library import find_plugin_folder, list_plugin_files
+from app.plugin_manifest import read_json_file, read_text_field
 from app.plugin_switch import is_turned_on
-
-
-def read_json_file(file_path):
-    try:
-        with open(file_path, encoding="utf-8-sig", errors="replace") as json_file:
-            content = json.load(json_file)
-    except (OSError, json.JSONDecodeError):
-        return {}
-    return content if isinstance(content, dict) else {}
-
-
-def read_text_field(details, field_name):
-    value = details.get(field_name)
-    return value if isinstance(value, str) else ""
 
 
 def read_keywords(manifest):
@@ -62,6 +48,8 @@ def pick_files(file_paths, root, folder_name, ends_with):
 def read_mcp_names(plugin_folder, root):
     mcp_file = read_json_file(os.path.join(plugin_folder, root, ".mcp.json"))
     servers = mcp_file.get("mcpServers", mcp_file)
+    if not isinstance(servers, dict):
+        return []
     return sorted(name for name in servers if isinstance(servers[name], dict))
 
 

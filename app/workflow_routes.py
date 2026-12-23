@@ -1,4 +1,3 @@
-
 from fastapi import APIRouter, HTTPException
 
 from app import settings
@@ -6,8 +5,9 @@ from app.agent_library import list_agents
 from app.mcp_servers import read_mcp_servers
 from app.model_choices import list_chat_models
 from app.react_pages import react_page
-from app.workflow_library import WorkflowError, clean_workflow, delete_my_workflow
-from app.workflow_library import list_workflows, read_folder_workflows, save_my_workflow
+from app.taken_name import TakenNameError
+from app.workflow_form import WorkflowError, clean_workflow
+from app.workflow_library import delete_my_workflow, list_workflows, read_folder_workflows, save_my_workflow
 
 workflow_router = APIRouter()
 
@@ -39,9 +39,12 @@ async def make_workflow(form: dict):
     known_names = await find_known_names()
     try:
         workflow = clean_workflow(form, known_names)
-        return save_my_workflow(settings.MY_WORKFLOWS_FOLDER, workflow, built_in_names)
+        replace = form.get("replace") is True
+        return save_my_workflow(settings.MY_WORKFLOWS_FOLDER, workflow, built_in_names, replace)
     except WorkflowError as problem:
         raise HTTPException(status_code=400, detail=str(problem))
+    except TakenNameError as problem:
+        raise HTTPException(status_code=409, detail=str(problem))
 
 
 @workflow_router.delete("/api/workflows/{workflow_name}")

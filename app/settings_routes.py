@@ -3,10 +3,11 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 from app import settings
-from app.api_keys import ApiKeyError, add_model, delete_provider, list_providers, remove_model
+from app.api_keys import add_model, delete_provider, list_providers, remove_model
 from app.local_catalog import read_local_catalog
 from app.ollama_models import OllamaError, check_pull_name, read_ollama_state, stream_pull
 from app.provider_catalog import fetch_catalog
+from app.provider_checks import ApiKeyError
 from app.react_pages import react_page
 
 settings_router = APIRouter()

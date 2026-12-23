@@ -6,7 +6,7 @@
       "agent": "ui-reviewer",
       "model": "",
       "mcp": [],
-      "task": "Review the interface in the request. List up to six design problems, each with one short fix. Do not ask questions; if something is missing, assume and say so in one line."
+      "task": "Review the interface in the request. List up to six design problems, each with one short fix."
     },
     {
       "agent": "accessibility-checker",

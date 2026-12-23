@@ -4,6 +4,7 @@ import secrets
 import threading
 
 from app import settings
+from app.save_json import save_json
 
 REPORT_LIMIT = 300
 store_lock = threading.Lock()
@@ -38,11 +39,7 @@ def read_json_file(file_name, default):
 
 
 def write_json_file(file_name, value):
-    os.makedirs(settings.WHATSAPP_FOLDER, exist_ok=True)
-    path = store_path(file_name)
-    with open(path + ".tmp", "w", encoding="utf-8") as saved_file:
-        json.dump(value, saved_file, ensure_ascii=False, indent=2)
-    os.replace(path + ".tmp", path)
+    save_json(store_path(file_name), value)
 
 
 def load_whatsapp_settings():

@@ -6,7 +6,7 @@
       "agent": "job-post-reader",
       "model": "",
       "mcp": [],
-      "task": "Read the job post in the request. List the five most important requirements, marked must-have or nice-to-have. Do not ask questions; if something is missing, assume and say so in one line."
+      "task": "Read the job post in the request. List the five most important requirements, marked must-have or nice-to-have."
     },
     {
       "agent": "cv-bullet-writer",

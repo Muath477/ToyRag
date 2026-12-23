@@ -4,6 +4,7 @@ from app.chat_connection import ChatConnection
 from app.goose_chat import GooseError
 from app.main import app
 from app.chat_request import read_agent_names
+from app.voice_rules import VOICE_RULES
 from tests.chat_reader import read_reply
 from tests.test_agent_library import write_agent
 
@@ -32,6 +33,21 @@ def test_team_answers_one_by_one_then_merges(fake_goose):
     assert "Check the facts." in merge_part
     saved = TestClient(app).get(f"/api/chats/{events[0]['chatId']}/messages").json()
     assert saved[0]["text"] == "@finder @checker hello"
+
+
+def test_each_agent_and_the_merge_get_the_voice_rules(fake_goose, monkeypatch):
+    write_team(fake_goose)
+    prompts = []
+
+    async def keep_prompt(connection, model, prompt_text, mcp_servers):
+        prompts.append(prompt_text)
+        return "answer"
+
+    monkeypatch.setattr(ChatConnection, "ask_fresh", keep_prompt)
+    with TestClient(app).websocket_connect("/ws/chat") as socket:
+        run_team_message(socket, "hello")
+    assert len(prompts) == 3
+    assert all(VOICE_RULES in prompt for prompt in prompts)
 
 
 def make_finder_fail(monkeypatch):

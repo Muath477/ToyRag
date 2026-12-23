@@ -1,7 +1,8 @@
 import os
 
-from app.plugin_details import find_part_roots, read_json_file, read_text_field
-from app.plugin_library import find_plugin_folder, list_plugin_files, list_plugins
+from app.plugin_details import find_part_roots
+from app.plugin_library import PluginError, find_plugin_folder, list_plugin_files, list_plugins
+from app.plugin_manifest import read_json_file, read_text_field
 
 
 def make_part_card(plugin, plugin_folder, root):
@@ -22,5 +23,8 @@ def expand_plugin(plugins_folder, plugin):
 def list_plugin_cards(plugins_folder):
     cards = []
     for plugin in list_plugins(plugins_folder):
-        cards.extend(expand_plugin(plugins_folder, plugin))
+        try:
+            cards.extend(expand_plugin(plugins_folder, plugin))
+        except PluginError:
+            continue
     return cards

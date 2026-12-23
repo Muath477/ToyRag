@@ -1,13 +1,17 @@
 import asyncio
-from datetime import datetime, timezone
 
-from app.whatsapp_link import close_whatsapp, open_whatsapp, read_login_state
+from app.whatsapp_hours import current_time, write_reply_hours
+from app.whatsapp_link import open_whatsapp, read_login_state, unlink_whatsapp
 from app.whatsapp_loop import find_chosen_model, loop_state
 from app.whatsapp_reply import utc_text
 from app.whatsapp_store import load_report, load_whatsapp_settings, save_whatsapp_settings
 from app.whatsapp_style import learn_my_style
 
 CODE_WAIT_SECONDS = 20
+UNLINKED = (
+    "فصلت الواتساب من Toyrag ووقفت الرد الآلي. "
+    "عشان يختفي من جوالك: افتح واتساب، ثم الأجهزة المرتبطة، واحذف الجهاز."
+)
 SETTING_NAMES = ("enabled", "start_hour", "end_hour", "model", "instructions", "say_it_is_automatic", "automatic_note")
 
 
@@ -25,8 +29,8 @@ async def connect_whatsapp(arguments):
 
 async def disconnect_whatsapp(arguments):
     save_whatsapp_settings({"enabled": False})
-    await close_whatsapp()
-    return "فصلت الواتساب ووقفت الرد الآلي."
+    await unlink_whatsapp()
+    return UNLINKED
 
 
 async def learn_whatsapp_style(arguments):
@@ -52,14 +56,14 @@ def read_setting_changes(arguments):
         if name in changes:
             changes[name] = str(changes[name])[:3000]
     if changes.get("enabled") and not load_whatsapp_settings()["enabled"]:
-        changes["enabled_at"] = utc_text(datetime.now(timezone.utc))
+        changes["enabled_at"] = utc_text(current_time())
     return changes
 
 
 def describe_settings(whatsapp_settings):
     lines = [
         "الرد الآلي: " + ("شغّال" if whatsapp_settings["enabled"] else "طافي"),
-        f"الساعات: من {whatsapp_settings['start_hour']} إلى {whatsapp_settings['end_hour']} بتوقيت الرياض",
+        f"الساعات: {write_reply_hours(whatsapp_settings)} بتوقيت الرياض",
         "الموديل: " + (whatsapp_settings["model"] or whatsapp_settings["chat_model"] or "ما انختار"),
         "ملاحظة الرد الآلي: " + (whatsapp_settings["automatic_note"] if whatsapp_settings["say_it_is_automatic"] else "طافية"),
         "تعليماتك: " + (whatsapp_settings["instructions"] or "ما فيه"),

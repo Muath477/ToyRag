@@ -61,7 +61,7 @@ def test_local_model_runs_on_its_64k_copy(fake_hermes, monkeypatch):
 
 
 def test_hermes_refusing_the_model_gives_hermes_error(fake_hermes, monkeypatch):
-    with pytest.raises(GooseError, match="hermes could not start a chat session"):
+    with pytest.raises(GooseError, match="Hermes ما قدر يبدأ المحادثة"):
         asyncio.run(chat_once({"provider": "openai", "model": "tiny-model"}, "hi"))
 
 

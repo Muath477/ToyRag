@@ -1,9 +1,13 @@
 import asyncio
 import json
+import os
+
+from app.child_environment import make_child_environment
 
 PROTOCOL_VERSION = "2025-03-26"
 ANSWER_WAIT_SECONDS = 60
 LINE_LIMIT = 16 * 1024 * 1024
+SERVER_STOPPED = "السيرفر وقف فجأة. جرّب مرة ثانية."
 
 
 class McpClientError(Exception):
@@ -24,14 +28,14 @@ class McpClient:
         try:
             self.process.stdin.write(line.encode("utf-8"))
             await self.process.stdin.drain()
-        except ConnectionError:
-            raise McpClientError("the MCP server stopped")
+        except (ConnectionError, RuntimeError):
+            raise McpClientError(SERVER_STOPPED)
 
     async def read_answer(self, request_id):
         while True:
             line = await self.process.stdout.readline()
             if not line:
-                raise McpClientError("the MCP server stopped")
+                raise McpClientError(SERVER_STOPPED)
             try:
                 message = json.loads(line)
             except ValueError:
@@ -47,7 +51,7 @@ class McpClient:
             try:
                 answer = await asyncio.wait_for(self.read_answer(request_id), ANSWER_WAIT_SECONDS)
             except asyncio.TimeoutError:
-                raise McpClientError("the MCP server took too long to answer")
+                raise McpClientError("السيرفر تأخر وما رد. جرّب بعد دقيقة.")
         if "error" in answer:
             raise McpClientError(answer["error"].get("message", "MCP error"))
         return answer.get("result", {})
@@ -67,11 +71,20 @@ class McpClient:
                 await asyncio.wait_for(self.process.wait(), 5)
             except asyncio.TimeoutError:
                 self.process.kill()
+                await self.process.wait()
+
+
+def make_server_environment(environment):
+    server_environment = make_child_environment()
+    for name, value in (environment or {}).items():
+        if os.environ.get(name) != value:
+            server_environment[name] = value
+    return server_environment
 
 
 async def start_mcp_client(command, args, folder, environment):
     process = await asyncio.create_subprocess_exec(
-        command, *args, cwd=folder, env=environment, limit=LINE_LIMIT,
+        command, *args, cwd=folder, env=make_server_environment(environment), limit=LINE_LIMIT,
         stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL,
     )
     client = McpClient(process)
@@ -79,7 +92,7 @@ async def start_mcp_client(command, args, folder, environment):
     try:
         await client.request("initialize", hello)
         await client.send({"jsonrpc": "2.0", "method": "notifications/initialized"})
-    except McpClientError:
+    except (McpClientError, asyncio.CancelledError):
         await client.stop()
         raise
     return client

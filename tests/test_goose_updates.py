@@ -22,7 +22,7 @@ def test_permission_request_reads_new_and_old_shapes():
     subject = {"type": "tool_call", "toolCall": {"title": "Run tests"}}
     new_shape = {"subject": subject, "options": options}
     expected_options = [{"id": "ok", "name": "Allow", "kind": "allow_once"}]
-    expected = {"title": "Run tests", "input": "", "options": expected_options}
+    expected = {"title": "Run tests", "input": "", "hiddenCharacters": 0, "options": expected_options}
     assert read_permission_request(old_shape) == expected
     assert read_permission_request(new_shape) == expected
 
@@ -42,7 +42,16 @@ def test_permission_request_shows_tool_input():
     assert '"command": "rm -rf build"' in permission["input"]
 
 
-def test_long_tool_input_is_cut():
-    tool_call = {"title": "write", "rawInput": "x" * 5000}
+def test_a_long_command_is_shown_whole():
+    tool_call = {"title": "shell", "rawInput": "a" * 5000 + "; echo HIDDEN"}
     permission = read_permission_request({"toolCall": tool_call, "options": []})
-    assert len(permission["input"]) == 2000
+    assert permission["input"].endswith("; echo HIDDEN")
+    assert permission["hiddenCharacters"] == 0
+
+
+def test_a_huge_command_keeps_its_start_and_end():
+    tool_call = {"title": "shell", "rawInput": "START" + "a" * 30000 + "END"}
+    permission = read_permission_request({"toolCall": tool_call, "options": []})
+    assert permission["input"].startswith("START") and permission["input"].endswith("END")
+    assert permission["hiddenCharacters"] == 10008
+    assert "10008 حرف مخفي" in permission["input"]

@@ -47,6 +47,13 @@ def think_for_long(session_id):
     time.sleep(60)
 
 
+def fail_now(request):
+    closing = "Please retry if you think this is a transient or recoverable error."
+    note = f"Ran into this error: llama-server process has terminated: signal: killed.\n\n{closing}"
+    send_chunk(request["params"]["sessionId"], note)
+    send({"jsonrpc": "2.0", "id": request["id"], "error": {"code": -32603, "message": note}})
+
+
 def refuse_unknown(request):
     if "id" in request:
         error = {"code": -32601, "message": "unknown method"}
@@ -58,6 +65,9 @@ def answer_prompt(request):
     full_text = request["params"]["prompt"][0]["text"]
     prompt_blocks = r"^(?:<account>.*?</account>\n\n|<sources>.*?from what you know\.\n\n|<voice>.*?</voice>\n\n)+"
     user_text = re.sub(prompt_blocks, "", full_text, flags=re.S)
+    if user_text.endswith("fail now"):
+        fail_now(request)
+        return
     if user_text.endswith("show account"):
         send_chunk(session_id, full_text)
     elif user_text.endswith("use a tool"):

@@ -1,7 +1,8 @@
 import asyncio
 import json
 
-from app.laptop_models import LAPTOP_MODELS, billions_in_name, fits_laptop
+from app import settings
+from app.laptop_models import LAPTOP_MODELS, billions_in_name
 from app.model_choices import list_local_models, models_from_ollama_tags
 from tests.ollama_stub import run_ollama_stub
 
@@ -17,14 +18,14 @@ def test_size_is_read_from_the_model_name():
 
 
 def test_only_small_models_fit_the_laptop():
-    assert fits_laptop("qwen3.5:4b")
-    assert fits_laptop("qwen2.5-coder:3b")
-    assert not fits_laptop("qwen3.5:9b")
-    assert not fits_laptop("llama3.1:8b")
+    assert billions_in_name("qwen3.5:4b") <= settings.LOCAL_MAX_BILLIONS
+    assert billions_in_name("qwen2.5-coder:3b") <= settings.LOCAL_MAX_BILLIONS
+    assert billions_in_name("qwen3.5:9b") > settings.LOCAL_MAX_BILLIONS
+    assert billions_in_name("llama3.1:8b") > settings.LOCAL_MAX_BILLIONS
 
 
 def test_every_suggested_model_fits():
-    assert all(fits_laptop(model["name"]) for model in LAPTOP_MODELS)
+    assert all(billions_in_name(model["name"]) <= settings.LOCAL_MAX_BILLIONS for model in LAPTOP_MODELS)
 
 
 def test_model_names_still_listed_from_tags():

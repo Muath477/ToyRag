@@ -1,7 +1,7 @@
 from app import settings
 from app.account_context import build_chat_prompt
 from app.chat_history import create_chat, save_message
-from app.chat_mentions import name_mentions, read_chat_mentions
+from app.chat_mentions import read_chat_mentions
 from app.chat_request import read_request
 
 
@@ -38,8 +38,18 @@ def test_the_mentioned_chat_lands_in_the_prompt(data_folder):
     assert "جدة حلوة" in prompt_text
 
 
+def test_a_long_mentioned_chat_keeps_its_newest_messages(data_folder):
+    chat_id = make_chat("قاعدة البيانات", "البداية " + "س" * 3000, "ج" * 3000)
+    save_message(settings.HISTORY_FILE, chat_id, "user", "القرار النهائي: نستخدم بوستقرس")
+    request = read_request({"text": f"وش قررنا في &{chat_id}", "account": "muath"})
+    prompt_text = build_chat_prompt(request, [], True)
+    assert "القرار النهائي: نستخدم بوستقرس" in prompt_text
+    assert "البداية" not in prompt_text
+
+
 def test_another_persons_chat_never_leaks(data_folder):
     chat_id = make_chat("سر", "كلمة السر", "لا تقولها")
     request = read_request({"text": f"وش في &{chat_id}", "account": "sara"})
     prompt_text = build_chat_prompt(request, [], True)
     assert "لا تقولها" not in prompt_text
+    assert "سر»" not in request["shown_text"]

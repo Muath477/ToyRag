@@ -1,5 +1,6 @@
 import os
 
+from app.agent_tools import write_tool_rule
 from app.front_matter import split_front_matter
 from app.plugin_switch import read_turned_off
 
@@ -62,7 +63,7 @@ def find_plugin_agents(plugins_folder):
         return agents
     turned_off = read_turned_off(plugins_folder)
     for plugin_name in sorted(os.listdir(plugins_folder)):
-        if plugin_name in turned_off:
+        if plugin_name in turned_off or plugin_name.startswith("."):
             continue
         plugin_folder = os.path.join(plugins_folder, plugin_name)
         for current_folder, _, _ in sorted(os.walk(plugin_folder)):
@@ -97,21 +98,9 @@ def load_agent(agents_folder, plugins_folder, agent_name, my_agents_folder=""):
     return None
 
 
-def write_tool_rule(tool_names):
-    if tool_names == ["any"]:
-        return "You may use the tools you have, only when the task needs them."
-    if tool_names == ["none"]:
-        return "Do not call any tool. Answer from the conversation only."
-    names_text = ", ".join(tool_names)
-    return (
-        f"Use only these tools, and only when the task needs them: {names_text}. "
-        "If one of them is not available, say so and answer without it."
-    )
-
-
-def add_agent_to_prompt(agent, prompt_text):
+def add_agent_to_prompt(agent, prompt_text, mcp_servers=()):
     return (
         f"Act as the agent '{agent['name']}' for this message.\n\n"
-        f"<agent>\n{agent['instructions']}\n\n{write_tool_rule(agent['tools'])}\n</agent>\n\n"
+        f"<agent>\n{agent['instructions']}\n\n{write_tool_rule(agent['tools'], mcp_servers)}\n</agent>\n\n"
         f"{prompt_text}"
     )

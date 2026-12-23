@@ -1,11 +1,21 @@
+import time
+from contextlib import closing
+
 from app import settings
-from app.knowledge_collections import add_collection, list_collections
+from app.knowledge_store import open_knowledge
 
 CHAT_FILES_NAME = "ملفات المحادثة"
 
 
 def chat_files_collection(account):
-    for collection in list_collections(settings.KNOWLEDGE_FILE, account):
-        if collection["name"] == CHAT_FILES_NAME:
-            return collection["id"]
-    return add_collection(settings.KNOWLEDGE_FILE, account, CHAT_FILES_NAME)["id"]
+    with closing(open_knowledge(settings.KNOWLEDGE_FILE)) as connection, connection:
+        connection.execute(
+            "INSERT INTO collections (account, name, created_at) SELECT ?, ?, ? WHERE NOT EXISTS"
+            " (SELECT id FROM collections WHERE account = ? AND name = ?)",
+            (account, CHAT_FILES_NAME, time.time(), account, CHAT_FILES_NAME),
+        )
+        row = connection.execute(
+            "SELECT MIN(id) AS id FROM collections WHERE account = ? AND name = ?",
+            (account, CHAT_FILES_NAME),
+        ).fetchone()
+    return row["id"]

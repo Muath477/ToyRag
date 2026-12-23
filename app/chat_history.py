@@ -1,40 +1,11 @@
 import json
-import os
-import sqlite3
 import time
 from contextlib import closing
 
+from app.chat_tables import open_history
+
 TITLE_LENGTH = 40
-
-
-def add_account_column(connection):
-    columns = [row["name"] for row in connection.execute("PRAGMA table_info(chats)")]
-    if "account" not in columns:
-        connection.execute("ALTER TABLE chats ADD COLUMN account TEXT NOT NULL DEFAULT ''")
-
-
-def add_file_report_column(connection):
-    columns = [row["name"] for row in connection.execute("PRAGMA table_info(messages)")]
-    if "file_report" not in columns:
-        connection.execute("ALTER TABLE messages ADD COLUMN file_report TEXT")
-
-
-def open_history(history_file):
-    folder = os.path.dirname(history_file)
-    if folder:
-        os.makedirs(folder, exist_ok=True)
-    connection = sqlite3.connect(history_file)
-    connection.row_factory = sqlite3.Row
-    connection.execute(
-        "CREATE TABLE IF NOT EXISTS chats (id INTEGER PRIMARY KEY, title TEXT, created_at REAL)"
-    )
-    add_account_column(connection)
-    connection.execute(
-        "CREATE TABLE IF NOT EXISTS messages (id INTEGER PRIMARY KEY, chat_id INTEGER,"
-        " role TEXT, text TEXT, created_at REAL)"
-    )
-    add_file_report_column(connection)
-    return connection
+BIGGEST_CHAT_ID = 2**63 - 1
 
 
 def give_old_chats(history_file, account):
@@ -55,12 +26,19 @@ def create_chat(history_file, account, first_text):
 def list_chats(history_file, account):
     with closing(open_history(history_file)) as connection:
         rows = connection.execute(
-            "SELECT id, title FROM chats WHERE account = ? ORDER BY id DESC", (account,)
+            "SELECT id, title, COALESCE((SELECT MAX(created_at) FROM messages"
+            " WHERE chat_id = chats.id), created_at, 0) AS updated_at"
+            " FROM chats WHERE account = ? ORDER BY updated_at DESC, id DESC",
+            (account,),
         ).fetchall()
-    return [{"id": row["id"], "title": row["title"]} for row in rows]
+    return [
+        {"id": row["id"], "title": row["title"], "updatedAt": int(row["updated_at"])} for row in rows
+    ]
 
 
 def chat_exists(history_file, chat_id, account):
+    if abs(chat_id) > BIGGEST_CHAT_ID:
+        return False
     with closing(open_history(history_file)) as connection:
         row = connection.execute(
             "SELECT id FROM chats WHERE id = ? AND account = ?", (chat_id, account)
@@ -74,13 +52,16 @@ def chat_title(history_file, chat_id):
     return row["title"] if row else ""
 
 
-def save_message(history_file, chat_id, role, text, file_report=None):
-    report_text = json.dumps(file_report, ensure_ascii=False) if file_report else None
+def write_json(value):
+    return json.dumps(value, ensure_ascii=False) if value else None
+
+
+def save_message(history_file, chat_id, role, text, file_report=None, files=None):
     with closing(open_history(history_file)) as connection, connection:
         cursor = connection.execute(
-            "INSERT INTO messages (chat_id, role, text, created_at, file_report) SELECT ?, ?, ?, ?, ?"
+            "INSERT INTO messages (chat_id, role, text, created_at, file_report, files) SELECT ?, ?, ?, ?, ?, ?"
             " WHERE EXISTS (SELECT id FROM chats WHERE id = ?)",
-            (chat_id, role, text, time.time(), report_text, chat_id),
+            (chat_id, role, text, time.time(), write_json(file_report), write_json(files), chat_id),
         )
     return cursor.lastrowid
 
@@ -89,13 +70,15 @@ def read_message_row(row):
     message = {"role": row["role"], "text": row["text"]}
     if row["file_report"]:
         message["fileReport"] = json.loads(row["file_report"])
+    if row["files"]:
+        message["files"] = json.loads(row["files"])
     return message
 
 
 def load_messages(history_file, chat_id, account):
     with closing(open_history(history_file)) as connection:
         rows = connection.execute(
-            "SELECT messages.role, messages.text, messages.file_report FROM messages"
+            "SELECT messages.role, messages.text, messages.file_report, messages.files FROM messages"
             " JOIN chats ON chats.id = messages.chat_id"
             " WHERE messages.chat_id = ? AND chats.account = ? ORDER BY messages.id",
             (chat_id, account),
@@ -103,7 +86,19 @@ def load_messages(history_file, chat_id, account):
     return [read_message_row(row) for row in rows]
 
 
+def rename_chat(history_file, chat_id, account, title):
+    if not chat_exists(history_file, chat_id, account):
+        return False
+    with closing(open_history(history_file)) as connection, connection:
+        connection.execute(
+            "UPDATE chats SET title = ? WHERE id = ? AND account = ?", (title, chat_id, account)
+        )
+    return True
+
+
 def delete_chat(history_file, chat_id, account):
+    if not chat_exists(history_file, chat_id, account):
+        return False
     with closing(open_history(history_file)) as connection, connection:
         cursor = connection.execute(
             "DELETE FROM chats WHERE id = ? AND account = ?", (chat_id, account)

@@ -7,6 +7,8 @@ import pytest
 
 from app import settings
 
+pytest_plugins = ["tests.live_server"]
+
 FAKE_GOOSE_FILE = os.path.join(os.path.dirname(__file__), "fake_goose.py")
 FAKE_GOOSE = f"{sys.executable} {FAKE_GOOSE_FILE}"
 PROCESS_WAIT_SECONDS = 2
@@ -61,6 +63,7 @@ def data_folder(monkeypatch, tmp_path_factory):
     monkeypatch.setattr(settings, "MY_WORKFLOWS_FOLDER", str(folder / "workflows"))
     monkeypatch.setattr(settings, "USERS_FILE", str(folder / "users.db"))
     monkeypatch.setattr(settings, "LOGIN_ON", False)
+    monkeypatch.setattr(settings, "ALLOWED_HOSTS", "testserver", raising=False)
     react_folder = folder / "frontend"
     react_folder.mkdir()
     (react_folder / "index.html").write_text(FAKE_REACT_PAGE, encoding="utf-8")

@@ -3,9 +3,11 @@ import sys
 
 from app import settings
 from app.agent_library import list_agents
+from app.arabic_text import normalize_text, pick_search_words
 from app.goose_chat import start_goose_chat
 
 SHORTLIST_SIZE = 30
+FILLER_WORDS = {"افضل", "احسن", "طريقه", "ممكن", "سوي", "اكتب", "لي", "best", "please", "want"}
 TEAM_COMMAND = re.compile(r"^@teams?\s+agents\s*=\s*(\d+)(?:\s+|$)", re.IGNORECASE)
 
 
@@ -64,10 +66,15 @@ def read_picked_names(reply_text, agent_cards, picked_names):
     return picked_names
 
 
+def drop_article(word):
+    return word.removeprefix("ال") if len(word) > 4 else word
+
+
 def count_shared_words(card, user_text):
-    request_words = set(re.findall(r"\w+", user_text.lower()))
-    card_text = f"{card['name']} {card['category']} {card['description']}".lower()
-    return len(request_words & set(re.findall(r"\w+", card_text)))
+    request_words = {drop_article(word) for word in pick_search_words(user_text)} - FILLER_WORDS
+    card_text = normalize_text(f"{card['name']} {card['category']} {card['description']}")
+    card_words = {drop_article(word) for word in re.findall(r"\w+", card_text)}
+    return len(request_words & card_words)
 
 
 def rank_by_shared_words(agent_cards, user_text):

@@ -1,3 +1,5 @@
+import re
+
 from app import settings
 from app.account_memory import remember_learned
 from app.goose_chat import GooseError, start_goose_chat
@@ -8,13 +10,19 @@ LEARN_PROBLEMS = (GooseError, McpClientError, OSError, ValueError, TypeError, Ke
 
 MIN_TEXT_LENGTH = 12
 MOST_FACTS = 3
-NOTHING_WORDS = ("لا شيء", "لاشيء", "nothing", "none")
+FACT_LINE = re.compile(r"^[\W\d]*معلوم[ةه]\s*\d*\s*[:：]\W*(.+)$")
+NOTHING_LINE = re.compile(
+    r"(?:لا ?(?:شيء|شي|يوجد|توجد|تتوفر|معلومات)|ما فيه? ?(?:شيء|شي|معلومات)|ليس هناك|"
+    r"لم يذكر|ما ذكر|غير (?:معروف|مذكور)|المستخدم سأل|سأل عن|do not|error|sorry)\b",
+    re.IGNORECASE,
+)
 LEARN_PROMPT = (
     "Read this message and write only what is worth remembering about the user in later chats: "
     "his name, his work, his city, the tools he uses, how he likes answers, what he is building. "
-    "One short Arabic line for each, three lines at most, no numbering. "
+    "One short Arabic line for each, three lines at most. Start every line with «معلومة:», "
+    "like «معلومة: يشتغل محاسب». "
     "Only what he said about himself. Nothing he merely asked about, no guesses, no facts about the world. "
-    "Write «لا شيء» on its own line if there is nothing worth keeping. Do not call any tool."
+    "Write only «لا شيء» if there is nothing worth keeping. Do not call any tool."
 )
 
 
@@ -26,17 +34,22 @@ def build_learn_prompt(user_text):
     return f"{LEARN_PROMPT}\n\n<message>\n{user_text}\n</message>"
 
 
-def is_nothing(line):
-    lowered = line.casefold()
-    return any(word in lowered for word in NOTHING_WORDS)
+def says_nothing(fact):
+    return fact.endswith(":") or NOTHING_LINE.match(fact) is not None
+
+
+def is_junk(fact):
+    has_arabic = re.search("[ء-ي]", fact) is not None
+    return not has_arabic or says_nothing(fact)
 
 
 def read_facts(reply_text):
     facts = []
     for line in str(reply_text).splitlines():
-        line = line.strip().lstrip("-•*0123456789. ").strip()
-        if line and not is_nothing(line) and line not in facts:
-            facts.append(line)
+        found = FACT_LINE.match(line.strip())
+        fact = found.group(1).strip("*» ") if found else ""
+        if fact and not is_junk(fact) and fact not in facts:
+            facts.append(fact)
     return facts[:MOST_FACTS]
 
 

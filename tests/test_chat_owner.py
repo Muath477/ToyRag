@@ -5,7 +5,6 @@ from fastapi.testclient import TestClient
 
 from app import settings
 from app.chat_history import create_chat, give_old_chats, list_chats, load_messages, save_message
-from app.chat_recall import find_related_messages
 from app.main import app
 from tests.chat_reader import read_reply
 
@@ -38,7 +37,7 @@ def test_other_user_cannot_see_or_delete_my_chat(two_users):
     assert sara.get("/api/chats").json() == []
     assert sara.get(f"/api/chats/{chat_id}/messages").status_code == 404
     assert sara.delete(f"/api/chats/{chat_id}").status_code == 404
-    assert ali.get("/api/chats").json() == [{"id": chat_id, "title": "ali secret plan"}]
+    assert [chat["title"] for chat in ali.get("/api/chats").json()] == ["ali secret plan"]
     assert len(ali.get(f"/api/chats/{chat_id}/messages").json()) == 2
 
 
@@ -53,16 +52,6 @@ def test_other_user_cannot_write_into_my_chat(two_users):
     assert "sara words" not in texts
 
 
-def test_recall_only_searches_my_chats():
-    ali_chat = create_chat(settings.HISTORY_FILE, ALI["email"], "mud wall")
-    save_message(settings.HISTORY_FILE, ali_chat["id"], "user", "the mudwall sensor plan")
-    sara_chat = create_chat(settings.HISTORY_FILE, SARA["email"], "hello")
-    found = find_related_messages(settings.HISTORY_FILE, "mudwall sensor", sara_chat["id"], SARA["email"])
-    assert found == []
-    found = find_related_messages(settings.HISTORY_FILE, "mudwall sensor", 0, ALI["email"])
-    assert found[0]["text"] == "the mudwall sensor plan"
-
-
 def test_history_of_another_account_is_empty():
     chat = create_chat(settings.HISTORY_FILE, ALI["email"], "plan")
     save_message(settings.HISTORY_FILE, chat["id"], "user", "plan text")
@@ -75,7 +64,7 @@ def test_old_chats_go_to_the_first_user():
         connection.execute("CREATE TABLE chats (id INTEGER PRIMARY KEY, title TEXT, created_at REAL)")
         connection.execute("INSERT INTO chats (title, created_at) VALUES ('old chat', 0)")
     give_old_chats(settings.HISTORY_FILE, ALI["email"])
-    assert list_chats(settings.HISTORY_FILE, ALI["email"]) == [{"id": 1, "title": "old chat"}]
+    assert list_chats(settings.HISTORY_FILE, ALI["email"]) == [{"id": 1, "title": "old chat", "updatedAt": 0}]
     assert list_chats(settings.HISTORY_FILE, SARA["email"]) == []
 
 

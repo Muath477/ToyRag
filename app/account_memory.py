@@ -3,7 +3,6 @@ import sqlite3
 import time
 from contextlib import closing
 
-MEMORY_LIMIT = 40
 TEXT_LIMIT = 500
 
 
@@ -56,12 +55,13 @@ def remember_learned(memory_file, account, text):
 def list_memories(memory_file, account):
     with closing(open_memory(memory_file)) as connection:
         rows = connection.execute(
-            "SELECT id, text, source FROM memories WHERE account = ? ORDER BY id DESC LIMIT ?",
-            (account, MEMORY_LIMIT),
+            "SELECT id, text, source FROM memories WHERE account = ? ORDER BY source = 'learned', id DESC",
+            (account,),
         ).fetchall()
     return [{"id": row["id"], "text": row["text"], "source": row["source"] or "said"} for row in rows]
 
 
 def delete_memory(memory_file, account, memory_id):
     with closing(open_memory(memory_file)) as connection, connection:
-        connection.execute("DELETE FROM memories WHERE id = ? AND account = ?", (memory_id, account))
+        cursor = connection.execute("DELETE FROM memories WHERE id = ? AND account = ?", (memory_id, account))
+    return cursor.rowcount > 0

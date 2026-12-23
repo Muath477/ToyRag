@@ -46,7 +46,7 @@ def test_notification_gets_no_answer(client):
 def test_settings_tool_saves_hours(client):
     result = call(client, "set_whatsapp_auto_reply", {"start_hour": 23, "end_hour": 6, "instructions": "قل إني بالدوام"})
     assert not result["isError"]
-    assert "من 23 إلى 6" in result["content"][0]["text"]
+    assert "من 11 مساءً إلى 6 صباحاً" in result["content"][0]["text"]
     assert load_whatsapp_settings()["instructions"] == "قل إني بالدوام"
 
 

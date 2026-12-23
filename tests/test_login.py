@@ -17,7 +17,7 @@ def client(monkeypatch):
 def test_pages_send_stranger_to_login(client):
     answer = client.get("/plugins", follow_redirects=False)
     assert answer.status_code == 303
-    assert answer.headers["location"] == "/login"
+    assert answer.headers["location"] == "/login?next=/plugins"
     assert client.get("/api/plugins").status_code == 401
     assert client.get("/login").status_code == 200
     assert client.get("/static/styles/tokens.css").status_code == 200

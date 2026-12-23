@@ -1,10 +1,13 @@
 import re
 
-from app.whatsapp_link import list_chat_messages, list_whatsapp_chats, open_whatsapp, read_json_list
+from app.arabic_text import normalize_text
+from app.whatsapp_link import open_whatsapp
+from app.whatsapp_messages import list_chat_messages, list_whatsapp_chats, read_json_list
 
 ARABIC_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
 NUMBER_SIGNS = re.compile(r"[\s+\-()]")
-CHAT_ENDINGS = ("@s.whatsapp.net", "@g.us")
+PERSON_ENDING = "@s.whatsapp.net"
+CHAT_ENDINGS = (PERSON_ENDING, "@g.us")
 MOST_CONTACTS = 5
 
 
@@ -15,12 +18,29 @@ def read_phone_number(text):
     if plain.startswith("00"):
         plain = plain[2:]
     if plain.startswith("05") and len(plain) == 10:
-        plain = "966" + plain[1:]
-    return plain
+        plain = plain[1:]
+    if plain.startswith("5") and len(plain) == 9:
+        plain = "966" + plain
+    return "" if plain.startswith("0") else plain
 
 
 def make_contact(jid, name):
-    return {"jid": jid, "name": name or jid.split("@")[0]}
+    account = jid.split("@")[0]
+    number = account if jid.endswith(PERSON_ENDING) else ""
+    shown_name = account if not name or name == jid else name
+    return {"jid": jid, "name": shown_name, "number": number}
+
+
+def write_contact_label(contact):
+    if not contact["number"]:
+        return f"{contact['name']} (قروب)"
+    if contact["name"] == contact["number"]:
+        return contact["number"]
+    return f"{contact['name']} ({contact['number']})"
+
+
+def same_name(one, other):
+    return " ".join(normalize_text(one).split()) == " ".join(normalize_text(other).split())
 
 
 async def search_saved_contacts(name):
@@ -30,9 +50,17 @@ async def search_saved_contacts(name):
 
 
 async def search_recent_chats(name):
-    chats = await list_whatsapp_chats(100)
-    matches = [chat for chat in chats if name in (chat.get("name") or "")]
-    return [make_contact(chat["jid"], chat.get("name")) for chat in matches if is_chat_id(chat.get("jid", ""))]
+    chats = [chat for chat in await list_whatsapp_chats(100) if is_chat_id(chat.get("jid", ""))]
+    wanted = normalize_text(name)
+    return [make_contact(chat["jid"], chat.get("name")) for chat in chats if wanted in normalize_text(chat.get("name") or "")]
+
+
+async def search_both_lists(name):
+    contacts = []
+    for contact in await search_saved_contacts(name) + await search_recent_chats(name):
+        if contact["jid"] not in [other["jid"] for other in contacts]:
+            contacts.append(contact)
+    return contacts
 
 
 async def find_contacts(name):
@@ -41,9 +69,10 @@ async def find_contacts(name):
         return []
     number = read_phone_number(name)
     if number:
-        return [make_contact(number + "@s.whatsapp.net", name)]
-    contacts = await search_saved_contacts(name) or await search_recent_chats(name)
-    return contacts[:MOST_CONTACTS]
+        return [make_contact(number + PERSON_ENDING, "")]
+    contacts = await search_both_lists(name)
+    exact = [contact for contact in contacts if same_name(contact["name"], name)]
+    return (exact or contacts)[:MOST_CONTACTS]
 
 
 def is_chat_id(jid):

@@ -63,6 +63,13 @@ def test_catalog_route_returns_models_and_explains_a_bad_key(monkeypatch):
     assert "المفتاح" in refused.json()["detail"]
 
 
+def test_a_bad_key_answered_with_400_is_explained_too(monkeypatch):
+    answer = {"error": {"message": "API key not valid. Please pass a valid API key."}}
+    monkeypatch.setattr(provider_catalog.httpx, "AsyncClient", fake_client(400, answer))
+    refused = TestClient(app).post("/api/providers/google/catalog", json={"key": "bad"})
+    assert "رفضت المفتاح" in refused.json()["detail"]
+
+
 def test_catalog_needs_a_key_except_for_openrouter():
     client = TestClient(app)
     assert client.post("/api/providers/anthropic/catalog", json={"key": ""}).status_code == 400

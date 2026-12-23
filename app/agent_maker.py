@@ -1,11 +1,17 @@
 import os
 import re
+import threading
 
 import yaml
+
+from app.agent_library import MY_CATEGORY, read_agent_file
+from app.save_json import save_text
+from app.taken_name import TakenNameError
 
 TOOL_KINDS = ("none", "files", "shell", "web", "any")
 NAME_PATTERN = r"[a-z0-9][a-z0-9-]{1,39}"
 INSTRUCTIONS_LIMIT = 4000
+agents_lock = threading.Lock()
 
 
 class AgentMakerError(Exception):
@@ -14,21 +20,21 @@ class AgentMakerError(Exception):
 
 def check_agent_form(form, taken_names):
     if not re.fullmatch(NAME_PATTERN, form["name"]):
-        raise AgentMakerError("name must be 2 to 40 small English letters, numbers or -")
+        raise AgentMakerError("اكتب الاسم بحروف إنجليزية صغيرة وأرقام و - من 2 إلى 40 حرف، مثل trip-planner.")
     if form["name"] in taken_names:
-        raise AgentMakerError("a built-in or plugin agent already has this name")
+        raise AgentMakerError("فيه وكيل جاهز بهذا الاسم. اختر اسم ثاني.")
     if not form["description"] or not form["instructions"]:
-        raise AgentMakerError("description and instructions are needed")
+        raise AgentMakerError("اكتب وش يسوي الوكيل، واكتب تعليماته.")
     if len(form["instructions"]) > INSTRUCTIONS_LIMIT:
-        raise AgentMakerError(f"instructions must be under {INSTRUCTIONS_LIMIT} characters")
+        raise AgentMakerError(f"التعليمات طويلة. الحد {INSTRUCTIONS_LIMIT} حرف.")
     check_tool_kinds(form["tools"])
 
 
 def check_tool_kinds(tools):
     if not tools or any(tool not in TOOL_KINDS for tool in tools):
-        raise AgentMakerError("tools must be none, files, shell, web or any")
+        raise AgentMakerError("اختر أدوات الوكيل من القائمة.")
     if len(tools) > 1 and ("none" in tools or "any" in tools):
-        raise AgentMakerError("none and any cannot be mixed with other tools")
+        raise AgentMakerError("«بدون أدوات» و«أي أداة» ما تنجمع مع أدوات ثانية.")
 
 
 def write_agent_text(form):
@@ -57,12 +63,17 @@ def clean_agent_form(name, description, tools, instructions):
     }
 
 
-def save_my_agent(my_agents_folder, form, taken_names):
+def is_saved_agent(agent_path):
+    return os.path.isfile(agent_path) and read_agent_file(agent_path, MY_CATEGORY) is not None
+
+
+def save_my_agent(my_agents_folder, form, taken_names, replace):
     check_agent_form(form, taken_names)
-    os.makedirs(my_agents_folder, exist_ok=True)
     agent_path = os.path.join(my_agents_folder, f"{form['name']}.md")
-    with open(agent_path, "w", encoding="utf-8") as agent_file:
-        agent_file.write(write_agent_text(form))
+    with agents_lock:
+        if not replace and is_saved_agent(agent_path):
+            raise TakenNameError()
+        save_text(agent_path, write_agent_text(form))
     return {"name": form["name"]}
 
 

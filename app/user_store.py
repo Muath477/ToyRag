@@ -7,6 +7,7 @@ from contextlib import closing
 from app.password_hash import hash_password, password_matches
 
 SESSION_SECONDS = 30 * 86400
+EMAIL_TAKEN_TEXT = "هذا البريد مسجّل من قبل"
 
 
 class UserError(Exception):
@@ -37,15 +38,21 @@ def find_user_row(connection, email):
     return connection.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
 
 
+def insert_user(connection, user_values):
+    try:
+        connection.execute(
+            "INSERT INTO users (name, email, password_hash, created_at) VALUES (?, ?, ?, ?)", user_values
+        )
+    except sqlite3.IntegrityError as problem:
+        raise UserError(EMAIL_TAKEN_TEXT) from problem
+
+
 def add_user(users_file, name, email, password):
     with closing(open_users(users_file)) as connection, connection:
         if find_user_row(connection, email):
-            raise UserError("هذا البريد مسجّل من قبل")
+            raise UserError(EMAIL_TAKEN_TEXT)
         password_hash = hash_password(password) if password else ""
-        connection.execute(
-            "INSERT INTO users (name, email, password_hash, created_at) VALUES (?, ?, ?, ?)",
-            (name, email, password_hash, time.time()),
-        )
+        insert_user(connection, (name, email, password_hash, time.time()))
         return public_user(find_user_row(connection, email))
 
 
@@ -57,10 +64,14 @@ def check_login(users_file, email, password):
     return public_user(row)
 
 
-def find_or_add_user(users_file, name, email):
+def find_or_add_google_user(users_file, name, email):
     with closing(open_users(users_file)) as connection:
         row = find_user_row(connection, email)
-    return public_user(row) if row else add_user(users_file, name, email, "")
+    if row is None:
+        return add_user(users_file, name, email, "")
+    if row["password_hash"]:
+        raise UserError("google_password_account")
+    return public_user(row)
 
 
 def start_session(users_file, user_id):

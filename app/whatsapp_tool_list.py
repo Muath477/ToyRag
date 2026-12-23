@@ -2,10 +2,14 @@ from app import whatsapp_chat_tools, whatsapp_tools
 
 NO_INPUT = {"type": "object", "properties": {}}
 REPORT_INPUT = {"type": "object", "properties": {"limit": {"type": "integer", "minimum": 1, "maximum": 50}}}
+SEND_TO = (
+    "Phone number, or the exact 'name (number)' or 'group (قروب)' text a former answer gave. "
+    "A bare name sends nothing: it answers with the matches to pick from."
+)
 SEND_INPUT = {
     "type": "object",
     "properties": {
-        "to": {"type": "string", "description": "Contact name or phone number"},
+        "to": {"type": "string", "description": SEND_TO},
         "text": {"type": "string", "description": "Message text, written as the user asked"},
     },
     "required": ["to", "text"],

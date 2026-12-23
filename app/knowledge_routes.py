@@ -1,3 +1,5 @@
+import asyncio
+
 from fastapi import APIRouter, HTTPException, Request, UploadFile
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
@@ -7,7 +9,7 @@ from app.chat_files import chat_files_collection
 from app.file_readers import FileReadError, read_file_text
 from app.knowledge_collections import CollectionError, add_collection, delete_collection, list_collections
 from app.knowledge_files import add_file, delete_file, list_files
-from app.knowledge_search import question_vector, search_knowledge
+from app.knowledge_search import find_chunks
 from app.memory_routes import find_account
 from app.react_pages import react_page
 
@@ -65,20 +67,26 @@ def get_files(request: Request, collection_id: int):
         raise HTTPException(status_code=404, detail=str(problem))
 
 
+def save_upload(account, collection_id, name, file_bytes):
+    upload = {"name": name, "text": read_file_text(name, file_bytes), "size": len(file_bytes)}
+    return add_file(settings.KNOWLEDGE_FILE, account, collection_id, upload)
+
+
 @knowledge_router.post("/api/chat-files")
 async def upload_chat_file(request: Request, file: UploadFile):
     account = find_account(request.cookies)
-    return await upload_file(request, chat_files_collection(account), file)
+    collection_id = await asyncio.to_thread(chat_files_collection, account)
+    return await upload_file(request, collection_id, file)
 
 
 @knowledge_router.post("/api/collections/{collection_id}/files")
 async def upload_file(request: Request, collection_id: int, file: UploadFile):
     account = find_account(request.cookies)
     try:
-        name = file.filename or "ملف"
-        data = await read_small_upload(file)
-        upload = {"name": name, "text": read_file_text(name, data), "size": len(data)}
-        saved, is_new = add_file(settings.KNOWLEDGE_FILE, account, collection_id, upload)
+        file_bytes = await read_small_upload(file)
+        saved, is_new = await asyncio.to_thread(
+            save_upload, account, collection_id, file.filename or "ملف", file_bytes
+        )
     except FileReadError as problem:
         raise HTTPException(status_code=400, detail=str(problem))
     except CollectionError as problem:
@@ -97,7 +105,6 @@ def remove_file(request: Request, file_id: int):
 async def search(request: Request, q: str = ""):
     if not q.strip():
         return []
-    vector = await question_vector(q)
-    chunks = search_knowledge(settings.KNOWLEDGE_FILE, find_account(request.cookies), q, vector)
+    chunks = await find_chunks(find_account(request.cookies), q)
     return [{"chunkId": chunk["id"], "title": chunk["title"], "kind": chunk["kind"], "text": chunk["text"]}
             for chunk in chunks[:SEARCH_RESULTS]]

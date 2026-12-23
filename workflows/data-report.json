@@ -6,7 +6,7 @@
       "agent": "data-summarizer",
       "model": "",
       "mcp": [],
-      "task": "Summarize the data in the request: number of rows, the columns, and the five most important numbers. Do not ask questions; if something is missing, assume and say so in one line."
+      "task": "Summarize the data in the request: number of rows, the columns, and the five most important numbers."
     },
     {
       "agent": "stats-explainer",

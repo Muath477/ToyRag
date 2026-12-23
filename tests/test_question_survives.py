@@ -93,21 +93,28 @@ def test_the_reply_finishes_even_after_the_reader_leaves(fake_goose, monkeypatch
     assert saved[1]["text"] == "أول جزء وبقية الجواب"
 
 
-def test_an_engine_error_is_shown_in_arabic(fake_goose, monkeypatch):
-    raw = "API call failed after 3 retries: HTTP 500: llama-server process has terminated: signal: killed"
+def read_until_end(socket):
+    seen = []
+    while not seen or seen[-1]["type"] not in ("done", "error"):
+        seen.append(socket.receive_json())
+    return seen
 
-    async def stream_the_error(connection, model, request):
-        await connection.on_text(raw)
 
-    monkeypatch.setattr("app.chat_connection.run_request", stream_the_error)
-    client = TestClient(app)
-    with client.websocket_connect("/ws/chat") as socket:
-        socket.send_json({"text": "سل", "modelId": "openai/model-a"})
-        seen = []
-        while not seen or seen[-1].get("type") != "done":
-            seen.append(socket.receive_json())
+def test_an_engine_error_is_shown_in_arabic(fake_goose):
+    with TestClient(app).websocket_connect("/ws/chat") as socket:
+        socket.send_json({"text": "fail now", "modelId": "openai/model-a"})
+        seen = read_until_end(socket)
+    saved = wait_for_saved_reply()
+    assert seen[-1]["type"] == "error" and "ذاكرة جهازك خلصت" in seen[-1]["text"]
+    assert saved[1]["text"] == seen[-1]["text"]
+    assert not any("llama-server" in str(event) for event in seen)
+
+
+def test_an_answer_about_errors_is_never_replaced(fake_goose):
+    question = "رمز 401 و rate limit و context window و connection refused"
+    with TestClient(app).websocket_connect("/ws/chat") as socket:
+        socket.send_json({"text": question, "modelId": "openai/model-a"})
+        seen = read_until_end(socket)
+    assert seen[-1]["type"] == "done"
     chat_id = list_chats(settings.HISTORY_FILE, "")[0]["id"]
-    saved = load_messages(settings.HISTORY_FILE, chat_id, "")
-    assert "ذاكرة جهازك خلصت" in saved[1]["text"]
-    assert "llama-server" not in saved[1]["text"]
-    assert "qwen2.5:3b" in saved[1]["text"]
+    assert load_messages(settings.HISTORY_FILE, chat_id, "")[1]["text"] == f"model-a: {question}"

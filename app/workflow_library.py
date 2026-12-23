@@ -1,13 +1,14 @@
 import json
 import os
 import re
+import threading
 
-NAME_PATTERN = r"[a-z0-9][a-z0-9-]{1,39}"
+from app.save_json import save_json
+from app.taken_name import TakenNameError
+from app.workflow_form import NAME_PATTERN, WorkflowError
+
 STEP_TEXT_FIELDS = ("agent", "model", "task")
-
-
-class WorkflowError(Exception):
-    pass
+workflows_lock = threading.Lock()
 
 
 def is_saved_step(step):
@@ -56,56 +57,14 @@ def list_workflows(workflows_folder, my_workflows_folder):
     return built_in + read_folder_workflows(my_workflows_folder, True)
 
 
-def read_text_field(form, field):
-    value = form.get(field, "")
-    if not isinstance(value, str):
-        raise WorkflowError(f"{field} must be text")
-    return value.strip()
-
-
-def read_step_servers(step, known_servers):
-    servers = step.get("mcp", [])
-    if not isinstance(servers, list) or not all(isinstance(name, str) for name in servers):
-        raise WorkflowError("mcp must be a list of server names")
-    server_names = [name.strip() for name in servers]
-    for server_name in server_names:
-        if server_name not in known_servers:
-            raise WorkflowError(f"خادم MCP غير موجود: {server_name}")
-    return server_names
-
-
-def clean_step(step, known_names):
-    if not isinstance(step, dict):
-        raise WorkflowError("each step must be an object")
-    agent = read_text_field(step, "agent")
-    if agent not in known_names["agents"]:
-        raise WorkflowError(f"الوكيل غير موجود: {agent or '-'}")
-    servers = read_step_servers(step, known_names["servers"])
-    model = read_text_field(step, "model")
-    if model and model not in known_names["models"]:
-        raise WorkflowError(f"الموديل غير موجود: {model}")
-    return {"agent": agent, "model": model, "mcp": servers, "task": read_text_field(step, "task")}
-
-
-def clean_workflow(form, known_names):
-    name = read_text_field(form, "name")
-    if not re.fullmatch(NAME_PATTERN, name):
-        raise WorkflowError("name must be 2 to 40 small English letters, numbers or -")
-    steps = form.get("steps")
-    if not isinstance(steps, list) or not steps:
-        raise WorkflowError("a workflow needs at least one step")
-    cleaned_steps = [clean_step(step, known_names) for step in steps]
-    description = " ".join(read_text_field(form, "description").split())
-    return {"name": name, "description": description, "steps": cleaned_steps}
-
-
-def save_my_workflow(my_workflows_folder, workflow, built_in_names):
+def save_my_workflow(my_workflows_folder, workflow, built_in_names, replace):
     if workflow["name"] in built_in_names:
-        raise WorkflowError("a built-in workflow already has this name")
-    os.makedirs(my_workflows_folder, exist_ok=True)
+        raise WorkflowError("فيه ورك فلو جاهز بهذا الاسم. اختر اسم ثاني.")
     workflow_path = os.path.join(my_workflows_folder, f"{workflow['name']}.json")
-    with open(workflow_path, "w", encoding="utf-8") as workflow_file:
-        json.dump(workflow, workflow_file, ensure_ascii=False, indent=2)
+    with workflows_lock:
+        if not replace and read_workflow_file(workflow_path, True):
+            raise TakenNameError()
+        save_json(workflow_path, workflow)
     return {"name": workflow["name"]}
 
 

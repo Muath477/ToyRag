@@ -1,4 +1,3 @@
-
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
@@ -6,6 +5,7 @@ from app import settings
 from app.agent_library import find_my_agents, list_agents
 from app.agent_maker import AgentMakerError, clean_agent_form, delete_my_agent, save_my_agent
 from app.react_pages import react_page
+from app.taken_name import TakenNameError
 
 agent_router = APIRouter()
 
@@ -15,6 +15,7 @@ class AgentForm(BaseModel):
     description: str
     tools: list[str]
     instructions: str
+    replace: bool = False
 
 
 def find_taken_names():
@@ -36,9 +37,11 @@ def get_my_agents():
 def make_agent(form: AgentForm):
     agent_form = clean_agent_form(form.name, form.description, form.tools, form.instructions)
     try:
-        return save_my_agent(settings.MY_AGENTS_FOLDER, agent_form, find_taken_names())
+        return save_my_agent(settings.MY_AGENTS_FOLDER, agent_form, find_taken_names(), form.replace)
     except AgentMakerError as problem:
         raise HTTPException(status_code=400, detail=str(problem))
+    except TakenNameError as problem:
+        raise HTTPException(status_code=409, detail=str(problem))
 
 
 @agent_router.delete("/api/agents/{agent_name}")
