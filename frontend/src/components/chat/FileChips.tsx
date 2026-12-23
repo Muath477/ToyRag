@@ -1,13 +1,16 @@
-import type { useChatFiles } from "../../hooks/useChatFiles";
+import type { ChatFiles } from "../../hooks/useChatFiles";
 
-export default function FileChips({ files }: { files: ReturnType<typeof useChatFiles> }) {
-  if (files.added.length === 0 && !files.trouble) return null;
+export default function FileChips({ files }: { files: ChatFiles }) {
+  if (files.added.length === 0 && !files.trouble && !files.sending) return null;
   return (
     <div className="file-chips">
       {files.added.map((file) => (
-        <span key={file.id} className="file-chip">{file.name}</span>
+        <button key={file.id} type="button" className="file-chip" aria-label={`شيل ${file.name}`} title={file.name} onClick={() => files.remove(file.id)}>
+          <bdi>{file.name}</bdi> ×
+        </button>
       ))}
-      {files.trouble && <span className="file-chip bad" role="status">{files.trouble}</span>}
+      {files.sending && <span className="file-chip" role="status">أرفع <bdi>{files.sending}</bdi>...</span>}
+      {files.trouble && <span className="file-chip bad" role="alert">{files.trouble}</span>}
     </div>
   );
 }

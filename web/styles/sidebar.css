@@ -6,10 +6,9 @@
   flex-direction: column;
   gap: 4px;
   border-inline-end: 1px solid var(--line);
-  block-size: 100vh;
+  block-size: 100dvh;
   position: sticky;
   inset-block-start: 0;
-  overflow-y: auto;
   background: var(--sidebar);
 }
 
@@ -25,8 +24,14 @@
   padding: 4px 4px 12px;
 }
 
+.sidebar-middle {
+  flex: 1;
+  min-block-size: 0;
+  display: flex;
+  flex-direction: column;
+}
+
 .sidebar-bottom {
-  margin-block-start: auto;
   padding-block-start: 12px;
   border-block-start: 1px solid var(--line);
 }

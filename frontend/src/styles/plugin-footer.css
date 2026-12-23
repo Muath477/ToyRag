@@ -45,8 +45,12 @@
   background: var(--surface);
 }
 
-.try-button {
+.plugin-footer .switch-box {
   margin-inline-start: auto;
+}
+
+.try-button {
+  order: 1;
   padding: 9px 18px;
   border: 1px solid var(--line);
   border-radius: var(--radius-pill);
@@ -57,4 +61,9 @@
 
 .try-button:hover {
   background: var(--raised);
+}
+
+.try-button:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
 }

@@ -1,4 +1,18 @@
 #root {
   flex: 1;
+  min-inline-size: 0;
   display: flex;
+}
+
+@media (pointer: coarse), (max-width: 860px) {
+  .icon-button {
+    inline-size: 44px;
+    block-size: 44px;
+  }
+
+  .block-button,
+  .quiet-button,
+  .theme-option {
+    min-block-size: 44px;
+  }
 }

@@ -1,3 +1,5 @@
+import type { KnowledgeFile } from "../api/knowledge";
+
 export type Source = { number: number; title: string; text: string };
 export type PermissionOption = { id: string; kind: string; name: string };
 export type WhatsAppMessage = { fromMe: boolean; text: string };
@@ -8,12 +10,13 @@ export type CardData = { lines: CardLine[]; messages?: WhatsAppMessage[]; action
 
 export type FileReport = { folder: string; names: string[]; more: number; warning: string };
 
-export type UserItem = { kind: "user"; id: string; text: string };
+export type UserItem = { kind: "user"; id: string; text: string; files?: KnowledgeFile[] };
 export type ReplyItem = {
   kind: "reply";
   id: string;
   text: string;
-  look: "plain" | "error" | "notice";
+  look: "plain" | "notice";
+  problem?: string;
   writing: boolean;
   tools: boolean;
   sources?: Source[];
@@ -27,6 +30,7 @@ export type PermissionItem = {
   requestId: string;
   title: string;
   input: string;
+  hiddenCharacters: number;
   options: PermissionOption[];
   result: string;
 };
@@ -34,15 +38,16 @@ export type CardItem = { kind: "card"; id: string; card: CardData };
 export type CodeItem = { kind: "code"; id: string };
 export type ChatItem = UserItem | ReplyItem | ToolItem | PermissionItem | CardItem | CodeItem;
 
-export type SavedMessage = { role: "user" | "assistant"; text: string; fileReport?: FileReport };
+export type SavedMessage = { role: "user" | "assistant"; text: string; fileReport?: FileReport; files?: KnowledgeFile[] };
 
 export type ChatState = {
   items: ChatItem[];
   replyId: string;
   busy: boolean;
+  away: boolean;
   loading: boolean;
   chatId: number | null;
   waitingSources: Source[];
 };
 
-export const EMPTY_CHAT: ChatState = { items: [], replyId: "", busy: false, loading: false, chatId: null, waitingSources: [] };
+export const EMPTY_CHAT: ChatState = { items: [], replyId: "", busy: false, away: false, loading: false, chatId: null, waitingSources: [] };

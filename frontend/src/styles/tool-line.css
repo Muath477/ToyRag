@@ -1,0 +1,43 @@
+.tool-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-inline-size: 100%;
+  margin: 0;
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  inline-size: fit-content;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.tool-line::before {
+  content: "";
+  flex: none;
+  inline-size: 7px;
+  block-size: 7px;
+  border-radius: 50%;
+  background: var(--orange);
+}
+
+.tool-line[data-status="completed"]::before {
+  background: var(--green);
+}
+
+.tool-line[data-status="failed"]::before {
+  background: var(--danger);
+}
+
+.tool-name {
+  min-inline-size: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.tool-state {
+  flex: none;
+}

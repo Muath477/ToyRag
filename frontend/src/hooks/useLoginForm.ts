@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { sendLogin } from "../api/auth";
+import { readNextPage } from "../api/loginAddress";
+import { openPage } from "../api/openPage";
 import { GOOGLE_ERRORS, GOOGLE_FALLBACK, type LoginMode } from "../words/loginWords";
 
 function googleProblem() {
@@ -20,13 +22,15 @@ export function useLoginForm() {
     setMode(mode === "login" ? "register" : "login");
     setProblem("");
   };
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
+  const showProblem = (refused: Error) => {
+    setProblem(refused.message);
+    setSending(false);
+  };
+  const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setSending(true);
-    const answer = await sendLogin(mode, readFields(event.currentTarget));
-    setSending(false);
-    setProblem(answer);
-    if (!answer) window.location.assign("/");
+    setProblem("");
+    return sendLogin(mode, readFields(event.currentTarget)).then(() => openPage(readNextPage()), showProblem);
   };
   return { mode, problem, sending, switchMode, submit };
 }

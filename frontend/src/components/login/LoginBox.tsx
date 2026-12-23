@@ -1,8 +1,10 @@
 import { useEffect } from "react";
 import GoogleButton from "./GoogleButton";
 import LoginForm from "./LoginForm";
+import { useLoginOptions } from "../../hooks/useLoginOptions";
 
 export default function LoginBox() {
+  const { google } = useLoginOptions();
   useEffect(() => {
     document.title = "تسجيل الدخول · Toyrag";
   }, []);
@@ -13,9 +15,9 @@ export default function LoginBox() {
         <span className="wordmark" dir="ltr">toyrag<span className="slash">/</span></span>
       </p>
       <h1 className="login-greeting">ذكاء اصطناعي…<br />يبقى عندك</h1>
-      <p className="login-lead">بلا إنترنت، بلا سحابة، بلا تنازل عن خصوصيتك.</p>
-      <GoogleButton />
-      <p className="login-or"><span>أو</span></p>
+      <p className="login-lead">يشتغل على جهازك، وأنت تقرر متى تستخدم موديل من الإنترنت.</p>
+      {google && <GoogleButton />}
+      {google && <p className="login-or"><span>أو</span></p>}
       <LoginForm />
     </div>
   );

@@ -2,15 +2,16 @@ import { useCallback, useEffect, useRef } from "react";
 import { flushSync } from "react-dom";
 import { useNavigate } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { readChat } from "../api/chat";
-import { CHAT_MISSING_TEXT } from "../words/chatWords";
+import { useAskAgain } from "./useAskAgain";
 import { useChat } from "./useChat";
 import { openChatId } from "./useChatList";
 import { useChosenModel } from "./useChosenModel";
 import { useComposer } from "./useComposer";
 import { useCommandMenu } from "./useCommandMenu";
 import { useChatStart } from "./useChatStart";
-import { useSendMessage } from "./useSendMessage";
+import { useChatFiles } from "./useChatFiles";
+import { loadChat, useCatchUp } from "./useSavedChat";
+import { useSendAsk, useSendMessage } from "./useSendMessage";
 
 function useFillInput(setText: (text: string) => void) {
   const input = useRef<HTMLTextAreaElement>(null);
@@ -23,12 +24,6 @@ function useFillInput(setText: (text: string) => void) {
   return { input, fillInput };
 }
 
-function loadChat(chatId: number, chat: ReturnType<typeof useChat>) {
-  readChat(chatId)
-    .then((messages) => chat.dispatch({ type: "loaded", chatId, messages }))
-    .catch(() => chat.dispatch({ type: "missing", chatId, text: CHAT_MISSING_TEXT }));
-}
-
 function useChatFromUrl(chat: ReturnType<typeof useChat>) {
   const urlId = openChatId();
   const asked = useRef<number | null | undefined>(undefined);
@@ -39,7 +34,7 @@ function useChatFromUrl(chat: ReturnType<typeof useChat>) {
     if (alreadyOpen) return;
     chat.leave();
     chat.dispatch({ type: "open", chatId: urlId });
-    if (urlId !== null) loadChat(urlId, chat);
+    if (urlId !== null) loadChat(urlId, chat.dispatch);
   }, [urlId, chat]);
   return urlId;
 }
@@ -57,16 +52,30 @@ function useNewChatUrl(chatId: number | null, urlId: number | null) {
   }, [chatId, urlId, navigate, queryClient]);
 }
 
+function useFreshChatList(busy: boolean) {
+  const queryClient = useQueryClient();
+  const busyBefore = useRef(busy);
+  useEffect(() => {
+    if (busyBefore.current && !busy) queryClient.invalidateQueries({ queryKey: ["chats"] });
+    busyBefore.current = busy;
+  }, [busy, queryClient]);
+}
+
 export function useChatPage() {
   const composer = useComposer();
+  const files = useChatFiles();
   const model = useChosenModel();
   const modelButton = useRef<HTMLButtonElement>(null);
   const { input, fillInput } = useFillInput(composer.setText);
   const chat = useChat(fillInput, model.chosen?.id || "");
   const urlId = useChatFromUrl(chat);
   useNewChatUrl(chat.state.chatId, urlId);
+  useCatchUp(chat.state.chatId, chat.state.away, chat.dispatch);
+  useFreshChatList(chat.state.busy);
   const rows = useCommandMenu(composer);
-  const send = useSendMessage(composer, model, chat, modelButton);
+  const sendAsk = useSendAsk(model, chat, modelButton);
+  const send = useSendMessage(composer, files, chat.locked, sendAsk);
+  const again = useAskAgain(chat.state.items, sendAsk);
   useChatStart(composer, input);
-  return { composer, model, modelButton, input, chat, rows, send, fillInput };
+  return { composer, model, modelButton, input, chat, files, rows, send, ...again };
 }

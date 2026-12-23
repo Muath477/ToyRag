@@ -1,27 +1,24 @@
+import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { listServers, removeServer, serverTarget, type McpServer } from "../../api/mcpServers";
+import LoadState from "../knowledge/LoadState";
+import ServerRows from "./ServerRows";
+import { listServers, removeServer } from "../../api/mcpServers";
 
-function ServerRow({ server, onRemove }: { server: McpServer; onRemove: () => void }) {
-  return (
-    <li>
-      <div><strong>{server.name}</strong><span className="server-url" dir="ltr">{serverTarget(server)}</span></div>
-      <button type="button" className="remove-button" onClick={onRemove}>شيله</button>
-    </li>
-  );
-}
-
-export default function ServerList({ setStatus }: { setStatus: (text: string) => void }) {
+export default function ServerList() {
   const queryClient = useQueryClient();
-  const { data: servers = [], isPending } = useQuery({ queryKey: ["mcp-servers"], queryFn: listServers });
+  const [status, setStatus] = useState("");
+  const { data: servers, error, refetch } = useQuery({ queryKey: ["mcp-servers"], queryFn: listServers });
   const remove = async (name: string) => {
-    await removeServer(name).catch(() => null);
-    setStatus(`شلت ${name}.`);
+    await removeServer(name).then(() => setStatus(`شلت ${name}.`), (problem: Error) => setStatus(`ما انشال ${name}: ${problem.message}`));
     queryClient.invalidateQueries({ queryKey: ["mcp-servers"] });
   };
   return (
-    <>
-      <ul className="server-list">{servers.map((server) => <ServerRow key={server.name} server={server} onRemove={() => remove(server.name)} />)}</ul>
-      {!isPending && servers.length === 0 && <p className="mcp-status">ما أضفت أي سيرفر للحين.</p>}
-    </>
+    <section className="saved-servers" aria-labelledby="saved-servers-title">
+      <h2 id="saved-servers-title">سيرفراتك</h2>
+      <p className="mcp-status" role="status">{status}</p>
+      {!servers && <LoadState problem={error} onRetry={refetch} />}
+      {servers && servers.length === 0 && <p className="mcp-status">ما أضفت أي سيرفر للحين. ابدأ من المتصفح فوق، أو الصق رابط سيرفر.</p>}
+      <ServerRows servers={servers || []} onRemove={remove} />
+    </section>
   );
 }

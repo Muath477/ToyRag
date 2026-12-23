@@ -12,6 +12,7 @@ export type ServerMessage = {
   status?: string;
   requestId?: string;
   input?: string;
+  hiddenCharacters?: number;
   options?: PermissionOption[];
   report?: FileReport;
 };
@@ -58,6 +59,7 @@ function showPermission(state: ChatState, message: ServerMessage): ChatState {
     requestId: message.requestId || "",
     title: message.title || "",
     input: message.input || "",
+    hiddenCharacters: message.hiddenCharacters || 0,
     options: message.options || [],
     result: "",
   };
@@ -65,7 +67,7 @@ function showPermission(state: ChatState, message: ServerMessage): ChatState {
 }
 
 export function showError(state: ChatState, text: string): ChatState {
-  const failed = changeReply(ensureReply(state), (reply) => ({ ...reply, look: "error", text: `صار خطأ: ${text}` }));
+  const failed = changeReply(ensureReply(state), (reply) => ({ ...reply, problem: `صار خطأ: ${text}` }));
   return finishReply(failed);
 }
 

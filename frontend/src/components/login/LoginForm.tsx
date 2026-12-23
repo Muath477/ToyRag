@@ -10,11 +10,11 @@ export default function LoginForm() {
       <form className="login-form" onSubmit={submit}>
         <LoginFields mode={mode} />
         <p className="login-error" role="alert">{problem}</p>
-        <button className="login-submit" type="submit" disabled={sending}>{words.submit}</button>
+        <button className="login-submit" type="submit" disabled={sending}>{sending ? words.sending : words.submit}</button>
       </form>
       <p className="login-switch">
-        <span>{words.question}</span>
-        <button type="button" onClick={switchMode}>{words.other}</button>
+        <span>{words.question}</span>{" "}
+        <button type="button" onClick={switchMode} disabled={sending}>{words.other}</button>
       </p>
     </>
   );

@@ -1,6 +1,8 @@
 import type { ChatAgent, SavedChat, Skill } from "../api/chat";
 import type { Workflow } from "../api/workflows";
+import { categoryName } from "../words/agentWords";
 import { describeStepCount, readableName } from "../words/chatWords";
+import { searchAgents } from "./agentSearch";
 
 export type MenuRow = { key: string; icon: string; name: string; command: string; description: string; group?: string; pick: () => void };
 export type MenuData = { skills: Skill[]; agents: ChatAgent[]; workflows: Workflow[]; chats: SavedChat[] };
@@ -31,22 +33,20 @@ export function isTeamStart(text: string) {
 }
 
 function teamRow(picks: MenuPicks): MenuRow {
-  const description = "team · اكتب عدد الوكلاء بعد = والتطبيق يختارهم لموضوعك";
+  const description = "اكتب عدد الوكلاء بعد = والتطبيق يختارهم لموضوعك";
   return { key: "teams", icon: "agent", name: "فريق وكلاء يختاره التطبيق", command: "@teams agents=", description, pick: picks.team };
 }
 
-function agentRows(text: string, agents: ChatAgent[], picks: MenuPicks): MenuRow[] {
-  const typed = text.slice(1).toLowerCase();
-  const matches = agents.filter((agent) => agent.name.toLowerCase().includes(typed) || agent.category.toLowerCase().startsWith(typed));
-  const rows = matches.map((agent) => ({
+function agentRows(typed: string, agents: ChatAgent[], picks: MenuPicks): MenuRow[] {
+  return searchAgents(agents, typed).map((agent) => ({
     key: agent.name,
     icon: "agent",
     name: readableName(agent.name),
     command: `@${agent.name}`,
-    description: `${agent.category} · ${agent.description}`,
+    description: agent.description,
+    group: typed ? undefined : categoryName(agent.category),
     pick: () => picks.agent(agent.name),
   }));
-  return isTeamStart(text) ? [teamRow(picks), ...rows] : rows;
 }
 
 function workflowRows(typed: string, workflows: Workflow[], picks: MenuPicks): MenuRow[] {
@@ -76,13 +76,20 @@ export function lastWord(text: string) {
   return text.split(/\s+/).pop() || "";
 }
 
+export function dropLastWord(text: string) {
+  return text.slice(0, text.length - lastWord(text).length);
+}
+
 export function menuRows(text: string, data: MenuData, picks: MenuPicks): MenuRow[] {
   const word = lastWord(text);
   if (word.startsWith("&")) return chatRows(word.slice(1).toLowerCase(), data.chats, picks);
+  if (word.startsWith("@")) {
+    const rows = agentRows(word.slice(1), data.agents, picks);
+    return isTeamStart(text) ? [teamRow(picks), ...rows] : rows;
+  }
   if (!text || text.includes(" ")) return [];
   const typed = text.slice(1).toLowerCase();
   if (text.startsWith("/")) return skillRows(typed, data.skills, picks);
-  if (text.startsWith("@")) return agentRows(text, data.agents, picks);
   if (text.startsWith("#")) return workflowRows(typed, data.workflows, picks);
   return [];
 }

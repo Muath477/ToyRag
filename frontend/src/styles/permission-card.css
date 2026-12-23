@@ -1,53 +1,14 @@
-.tool-line {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  max-inline-size: 100%;
-  margin: -12px 0 0;
-  padding: 4px 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
-  inline-size: fit-content;
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.tool-line::before {
-  content: "";
-  flex: none;
-  inline-size: 7px;
-  block-size: 7px;
-  border-radius: 50%;
-  background: var(--orange);
-}
-
-.tool-line[data-status="completed"]::before {
-  background: var(--green);
-}
-
-.tool-line[data-status="failed"]::before {
-  background: var(--danger);
-}
-
-.tool-name {
-  min-inline-size: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  font-family: var(--font-mono);
-  font-size: 12px;
-}
-
-.tool-state {
-  flex: none;
-}
-
 .permission-card {
   padding: 12px 14px;
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   background: var(--surface);
-  font-size: 14px;
+  font-size: var(--text-body);
+}
+
+.permission-card:focus {
+  outline: 2px solid var(--line-strong);
+  outline-offset: 2px;
 }
 
 .permission-title {
@@ -56,6 +17,7 @@
 }
 
 .permission-title code {
+  overflow-wrap: anywhere;
   font-family: var(--font-mono);
   font-size: 13px;
 }
@@ -66,8 +28,14 @@
   gap: 8px;
 }
 
+.permission-hidden {
+  margin: 0 0 10px;
+  color: var(--remote);
+}
+
 .permission-options button {
-  padding: 6px 14px;
+  min-block-size: 40px;
+  padding: 6px 16px;
   border: 1px solid var(--line);
   border-radius: var(--radius-pill);
   background: transparent;
@@ -76,7 +44,7 @@
   cursor: pointer;
 }
 
-.permission-options .allow-button:first-child {
+.permission-options [data-kind="allow_once"] {
   border-color: var(--text);
   background: var(--text);
   color: var(--bg);
@@ -98,14 +66,15 @@
 }
 
 .permission-input {
-  max-block-size: 8rem;
+  max-block-size: 16rem;
   overflow: auto;
   margin: 0 0 10px;
   padding: 8px 10px;
   border-radius: var(--radius-sm);
   background: var(--raised);
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--text-label);
+  line-height: 1.6;
   text-align: start;
   white-space: pre-wrap;
   overflow-wrap: anywhere;

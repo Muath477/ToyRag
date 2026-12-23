@@ -2,7 +2,7 @@
   position: absolute;
   inset-block-end: 100%;
   inset-inline: 16px;
-  max-block-size: 320px;
+  max-block-size: min(360px, 50dvh);
   overflow-y: auto;
   margin: 0 0 8px;
   padding: 6px;
@@ -18,7 +18,7 @@
 .menu-row {
   inline-size: 100%;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 10px;
   min-block-size: 36px;
   padding: 6px 10px;
@@ -46,7 +46,32 @@
   flex: none;
   inline-size: 16px;
   block-size: 16px;
+  margin-block-start: 4px;
   color: var(--muted);
+}
+
+.row-text {
+  flex: 1;
+  min-inline-size: 0;
+  display: grid;
+}
+
+.row-line {
+  min-inline-size: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.row-help {
+  color: var(--muted);
+  font-size: var(--text-micro);
+  line-height: 1.6;
+  text-align: start;
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .row-name {
@@ -68,6 +93,18 @@
   color: var(--muted);
   font-family: var(--font-mono);
   font-size: 12px;
+}
+
+@media (max-width: 640px) {
+  .row-help {
+    white-space: normal;
+  }
+}
+
+@media (pointer: coarse) {
+  .menu-row {
+    min-block-size: 44px;
+  }
 }
 
 .model-note {

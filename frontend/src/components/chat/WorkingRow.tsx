@@ -11,7 +11,7 @@ export default function WorkingRow({ items, seconds }: WorkingRowProps) {
     <div className="working-row" data-testid="working-row">
       <span className="working-dots" aria-hidden="true"><i /><i /><i /></span>
       <span role="status">{text}</span>
-      <span aria-hidden="true">{whole} ث</span>
+      {whole > 0 && <span aria-hidden="true">{whole} ث</span>}
       {whole >= SLOW_SECONDS && <span className="working-slow">{SLOW_NOTE}</span>}
     </div>
   );

@@ -1,27 +1,34 @@
 import { useState } from "react";
 import AppShell from "../components/shell/AppShell";
 import AgentForm from "../components/agents/AgentForm";
+import AgentGallery from "../components/agents/AgentGallery";
 import AgentList from "../components/agents/AgentList";
-import BuilderDrawer from "../components/builder/BuilderDrawer";
+import PageStatus from "../components/builder/PageStatus";
+import { useBuilderForm } from "../hooks/useBuilderForm";
 import { EMPTY_AGENT } from "../words/agentWords";
 import type { MyAgent } from "../api/myAgents";
+import "../styles/page-frame.css";
 import "../styles/builder.css";
+import "../styles/builder-list.css";
+import "../styles/builder-states.css";
+import "../styles/load-state.css";
 import "../styles/builder-steps.css";
+import "../styles/builder-gallery.css";
 
 export default function AgentsPage() {
   const [status, setStatus] = useState("");
-  const [drawer, setDrawer] = useState({ open: false, draft: EMPTY_AGENT as MyAgent, round: 0 });
-  const edit = (agent: MyAgent) => setDrawer({ open: true, draft: agent, round: drawer.round + 1 });
-  const saved = () => setDrawer({ open: true, draft: EMPTY_AGENT, round: drawer.round + 1 });
+  const form = useBuilderForm<MyAgent>(EMPTY_AGENT);
   return (
-    <AppShell title="وكلائي">
-      <div className="page-body">
-        <header className="page-header"><div><h1>وكلائي</h1><p>اكتب وكيلك الخاص بوظيفة واحدة واضحة. يطلع لك في قائمة <code dir="ltr">@</code> وفي خطوات الورك فلو، جنب الوكلاء الجاهزين اللي تلقاهم لما تكتب <code dir="ltr">@</code> في المحادثة.</p></div></header>
-        <BuilderDrawer label="وكيل جديد" open={drawer.open} setOpen={(open) => setDrawer({ ...drawer, open })}>
-          <AgentForm key={drawer.round} draft={drawer.draft} setStatus={setStatus} onSaved={saved} />
-        </BuilderDrawer>
-        <p className="builder-status" role="status">{status}</p>
-        <AgentList onEdit={edit} setStatus={setStatus} />
+    <AppShell title="الوكلاء">
+      <div className="page-frame">
+        <header className="page-header">
+          <div><h1>الوكلاء</h1><p>كل وكيل له وظيفة وحدة. جرّب واحد جاهز، أو اكتب وكيلك الخاص ويطلع لك في قائمة <code dir="ltr">@</code> وفي خطوات الورك فلو.</p></div>
+          {!form.open && <button type="button" className="block-button" onClick={form.startNew}>وكيل جديد</button>}
+        </header>
+        {form.open && <AgentForm key={`${form.editing}/${form.draft.name}`} draft={form.draft} editing={form.editing} setStatus={setStatus} onClose={form.close} />}
+        <AgentList onEdit={form.startEdit} setStatus={setStatus} />
+        <AgentGallery />
+        <PageStatus text={status} onClose={() => setStatus("")} />
       </div>
     </AppShell>
   );

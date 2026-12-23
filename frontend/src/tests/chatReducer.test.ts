@@ -39,8 +39,23 @@ test("sources stick to the reply that cites them", () => {
 test("a dropped connection mid reply shows an error and frees the composer", () => {
   const state = play({ type: "send", text: "هلا" }, { type: "drop" });
   expect(state.busy).toBe(false);
-  expect(state.items[1]).toMatchObject({ look: "error" });
+  expect(state.items[1]).toMatchObject({ text: "", problem: expect.stringContaining("انقطع الاتصال") });
   expect(play({ type: "drop" }).items).toEqual([]);
+});
+
+test("a dropped connection keeps the text that already arrived", () => {
+  const state = play({ type: "send", text: "هلا" }, server({ type: "text", text: "نص وصل" }), { type: "drop" });
+  expect(state.items[1]).toMatchObject({ text: "نص وصل", writing: false, problem: expect.stringContaining("انقطع الاتصال") });
+});
+
+test("a chat that is still answering waits, then adds only the new messages", () => {
+  const asked = { role: "user" as const, text: "سؤال" };
+  const waiting = play({ type: "open", chatId: 3 }, { type: "loaded", chatId: 3, messages: [asked], running: true });
+  expect(waiting.away).toBe(true);
+  const done = chatReducer(waiting, { type: "caughtUp", chatId: 3, messages: [asked, { role: "assistant", text: "الجواب" }] });
+  expect(done.away).toBe(false);
+  expect(done.items[0]).toBe(waiting.items[0]);
+  expect(done.items[1]).toMatchObject({ kind: "reply", text: "الجواب" });
 });
 
 test("an open permission closes when the reply ends", () => {

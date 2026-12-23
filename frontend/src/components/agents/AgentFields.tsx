@@ -1,11 +1,11 @@
+import NameField from "../builder/NameField";
 import { TOOL_CHOICES } from "../../words/agentWords";
 import type { MyAgent } from "../../api/myAgents";
 
-export default function AgentFields({ draft }: { draft: MyAgent }) {
+export default function AgentFields({ draft, editing, nameProblem }: { draft: MyAgent; editing: boolean; nameProblem: string }) {
   return (
     <>
-      <label htmlFor="agent-name">الاسم</label>
-      <input id="agent-name" name="name" dir="ltr" required pattern="[a-z0-9][a-z0-9\-]{1,39}" placeholder="trip-planner" defaultValue={draft.name} autoFocus={Boolean(draft.name)} />
+      <NameField id="agent-name" startName={draft.name} example="trip-planner" fixed={editing} problem={nameProblem} />
       <label htmlFor="agent-description">وش يسوي</label>
       <input id="agent-description" name="description" required placeholder="يرتب لي رحلة يوم بيوم" defaultValue={draft.description} />
       <span className="field-label">الأدوات</span>
@@ -15,8 +15,7 @@ export default function AgentFields({ draft }: { draft: MyAgent }) {
         ))}
       </div>
       <label htmlFor="agent-instructions">التعليمات</label>
-      <textarea id="agent-instructions" name="instructions" rows={8} required placeholder="You are a trip planner. ..." defaultValue={draft.instructions} />
-      <button className="block-button" type="submit">احفظ الوكيل</button>
+      <textarea id="agent-instructions" name="instructions" dir="auto" rows={8} required placeholder="أنت مخطط رحلات. اسأل عن المدينة والميزانية، ثم رتّب كل يوم." defaultValue={draft.instructions} />
     </>
   );
 }

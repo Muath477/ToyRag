@@ -25,5 +25,6 @@ export function useRunMeter() {
   useTicker(run.running, () => read(true), setRun);
   const begin = () => { startedAt.current = Date.now(); letters.current = 0; setRun({ ...EMPTY, running: true }); };
   const grew = (text: string) => { letters.current += text.length; };
-  return { run, begin, grew, end: () => setRun(read(false)) };
+  const end = () => setRun((old) => (old.running ? read(false) : old));
+  return { run, begin, grew, end, clear: () => setRun(EMPTY) };
 }

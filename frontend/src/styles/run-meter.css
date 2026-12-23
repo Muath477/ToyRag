@@ -12,9 +12,21 @@
 
 .run-where {
   display: inline-flex;
+  min-inline-size: 0;
   align-items: center;
   gap: 7px;
   color: var(--text);
+}
+
+.run-where bdi {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-sidebar="closed"] .run-meter {
+  min-block-size: 52px;
+  padding-inline-end: 60px;
 }
 
 .run-mark {
@@ -43,6 +55,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 @media (max-width: 760px) {
@@ -51,7 +64,12 @@
     padding: 9px 16px;
   }
 
-  .run-fact:last-of-type {
+  .run-fact ~ .run-fact,
+  .run-meter:has(.run-rate:not(:empty)) .run-fact {
     display: none;
+  }
+
+  .run-rate {
+    flex: none;
   }
 }

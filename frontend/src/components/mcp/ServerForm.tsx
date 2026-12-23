@@ -1,27 +1,31 @@
-import { useState, type FormEvent } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useRef, useState, type FormEvent } from "react";
+import SaveActions from "./SaveActions";
 import ServerFields from "./ServerFields";
 import { addServer } from "../../api/mcpServers";
-import { addedText } from "../../words/mcpWords";
+import { useSaveServer } from "../../hooks/useSaveServer";
 
 function readForm(form: HTMLFormElement, kind: string) {
   const data = new FormData(form);
-  const name = String(data.get("name"));
-  return kind === "command" ? { name, command: String(data.get("command")) } : { name, url: String(data.get("url")) };
+  return { name: String(data.get("name")), [kind]: String(data.get(kind)) };
 }
 
-export default function ServerForm({ setStatus }: { setStatus: (text: string) => void }) {
-  const queryClient = useQueryClient();
+export default function ServerForm() {
+  const formBox = useRef<HTMLFormElement>(null);
   const [kind, setKind] = useState("url");
-  const save = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const saved = await addServer(readForm(form, kind)).then((answer) => answer.name, (problem: Error) => { setStatus(`ما انضاف: ${problem.message}`); return ""; });
-    if (!saved) return;
-    setStatus(addedText(saved));
-    form.reset();
-    setKind("url");
-    queryClient.invalidateQueries({ queryKey: ["mcp-servers"] });
+  const refused = useRef({ name: "" });
+  const { saving, result, save } = useSaveServer();
+  const send = async (replace: boolean) => {
+    const fields = replace ? refused.current : readForm(formBox.current!, kind);
+    refused.current = fields;
+    const saved = await save(addServer(replace ? { ...fields, replace } : fields));
+    if (saved) formBox.current?.reset();
   };
-  return <form className="mcp-form" onSubmit={save}><ServerFields kind={kind} setKind={setKind} /></form>;
+  const submit = (event: FormEvent) => { event.preventDefault(); send(false); };
+  return (
+    <form ref={formBox} className="mcp-form" onSubmit={submit} aria-labelledby="add-server">
+      <h2 id="add-server">أضف سيرفر ثاني</h2>
+      <ServerFields kind={kind} setKind={setKind} />
+      <SaveActions saving={saving} result={result} onReplace={() => send(true)} />
+    </form>
+  );
 }

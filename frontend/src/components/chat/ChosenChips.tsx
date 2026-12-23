@@ -6,12 +6,12 @@ export default function ChosenChips({ composer }: { composer: Composer }) {
       {composer.agents.length > 0 && (
         <div id="agent-chips" className="agent-chips">
           {composer.agents.map((name) => (
-            <button key={name} type="button" className="skill-chip agent-chip" aria-label={`شيل ${name}`} onClick={() => composer.removeAgent(name)}>@{name} ×</button>
+            <button key={name} type="button" className="skill-chip agent-chip" aria-label={`شيل ${name}`} onClick={() => composer.removeAgent(name)}><bdi dir="ltr">@{name}</bdi> ×</button>
           ))}
         </div>
       )}
       {composer.skill && (
-        <button id="skill-chip" type="button" className="skill-chip" aria-label="شيل السكل" onClick={() => composer.setSkill("")}>/{composer.skill} ×</button>
+        <button id="skill-chip" type="button" className="skill-chip" aria-label="شيل السكل" onClick={() => composer.setSkill("")}><bdi dir="ltr">/{composer.skill}</bdi> ×</button>
       )}
     </>
   );

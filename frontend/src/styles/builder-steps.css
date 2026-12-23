@@ -1,4 +1,5 @@
 .step-list {
+  inline-size: 100%;
   margin: 0;
   padding-inline-start: 20px;
   display: flex;
@@ -25,28 +26,4 @@
 
 .step-row .remove-button {
   justify-self: start;
-}
-
-.small-button,
-.remove-button {
-  padding: 6px 12px;
-  border: var(--border-chunky);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  cursor: pointer;
-}
-
-.remove-button {
-  color: var(--danger);
-}
-
-.builder-form input:focus-visible,
-.builder-form select:focus-visible,
-.builder-form textarea:focus-visible,
-.small-button:focus-visible,
-.remove-button:focus-visible {
-  outline: 3px solid var(--blue);
-  outline-offset: 2px;
 }

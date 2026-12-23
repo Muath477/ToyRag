@@ -1,20 +1,13 @@
-import { SEND_FALLBACK, type LoginMode } from "../words/loginWords";
+import type { LoginMode } from "../words/loginWords";
+import { getJson, sendJson } from "./client";
 
 export type LoginFields = { name: string; email: string; password: string };
+export type LoginOptions = { google: boolean };
 
-async function readProblem(response: Response | null) {
-  const answer = response ? await response.json().catch(() => ({})) : {};
-  return typeof answer.detail === "string" ? answer.detail : SEND_FALLBACK;
+export function sendLogin(mode: LoginMode, fields: LoginFields) {
+  return sendJson(`/api/auth/${mode}`, "POST", fields);
 }
 
-export async function sendLogin(mode: LoginMode, fields: LoginFields) {
-  const response = await fetch(`/api/auth/${mode}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(fields),
-  }).catch(() => null);
-  if (response && response.ok) {
-    return "";
-  }
-  return readProblem(response);
+export function getLoginOptions() {
+  return getJson<LoginOptions>("/api/auth/options");
 }

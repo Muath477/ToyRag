@@ -1,6 +1,8 @@
 import type { FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import FormPanel from "../builder/FormPanel";
 import AgentFields from "./AgentFields";
+import { useDraftSave } from "../../hooks/useDraftSave";
 import { saveAgent, type MyAgent } from "../../api/myAgents";
 import { pickTools } from "../../words/agentWords";
 
@@ -10,17 +12,22 @@ function readAgent(form: HTMLFormElement): MyAgent {
   return { name: String(data.get("name")), description: String(data.get("description")), tools, instructions: String(data.get("instructions")) };
 }
 
-type AgentFormProps = { draft: MyAgent; setStatus: (text: string) => void; onSaved: () => void };
+type AgentFormProps = { draft: MyAgent; editing: boolean; setStatus: (text: string) => void; onClose: () => void };
 
-export default function AgentForm({ draft, setStatus, onSaved }: AgentFormProps) {
+export default function AgentForm({ draft, editing, setStatus, onClose }: AgentFormProps) {
   const queryClient = useQueryClient();
-  const save = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const answer = await saveAgent(readAgent(event.currentTarget)).then((saved) => saved.name, (problem: Error) => { setStatus(`ما انحفظ: ${problem.message}`); return ""; });
-    if (!answer) return;
-    setStatus(`حفظت @${answer}. تلقاه في قائمة @ بالمحادثة.`);
+  const { saving, problem, save } = useDraftSave((name) => {
+    setStatus(`حفظت @${name}. تلقاه في قائمة @ بالمحادثة.`);
     queryClient.invalidateQueries({ queryKey: ["my-agents"] });
-    onSaved();
+    onClose();
+  });
+  const send = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    save(saveAgent(readAgent(event.currentTarget), editing));
   };
-  return <form className="builder-form" onSubmit={save}><AgentFields draft={draft} /></form>;
+  return (
+    <FormPanel title={editing ? `تعدّل ${draft.name}` : "وكيل جديد"} saveLabel="احفظ الوكيل" saving={saving} problem={problem.other} onSave={send} onCancel={onClose}>
+      <AgentFields draft={draft} editing={editing} nameProblem={problem.name} />
+    </FormPanel>
+  );
 }

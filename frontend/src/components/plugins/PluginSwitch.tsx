@@ -2,19 +2,23 @@ import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { switchPlugin } from "../../api/plugins";
 
-export default function PluginSwitch({ name, startOn }: { name: string; startOn: boolean }) {
+type PluginSwitchProps = { name: string; turnedOn: boolean; setStatus: (text: string) => void };
+
+export default function PluginSwitch({ name, turnedOn, setStatus }: PluginSwitchProps) {
   const queryClient = useQueryClient();
-  const [turnedOn, setTurnedOn] = useState(startOn);
+  const [sending, setSending] = useState(false);
   const flip = async () => {
-    const sent = await switchPlugin(name, !turnedOn).then(() => true, () => false);
-    if (!sent) return;
-    setTurnedOn(!turnedOn);
+    setSending(true);
+    const problem = await switchPlugin(name, !turnedOn).then(() => "", (failure: Error) => `ما تغيّر ${name}: ${failure.message}`);
+    setStatus(problem);
     queryClient.invalidateQueries({ queryKey: ["plugins"] });
+    await queryClient.invalidateQueries({ queryKey: ["plugin", name] });
+    setSending(false);
   };
   return (
     <div className="switch-box">
       <span className="switch-status">{turnedOn ? "شغّال" : "مطفي"}</span>
-      <button type="button" className="switch" role="switch" aria-label="شغّل البلوقن" aria-checked={turnedOn} onClick={flip} />
+      <button type="button" className="switch" role="switch" aria-label="شغّل البلوقن" aria-checked={turnedOn} disabled={sending} onClick={flip} />
     </div>
   );
 }

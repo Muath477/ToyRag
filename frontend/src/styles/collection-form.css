@@ -1,0 +1,61 @@
+.knowledge-status {
+  color: var(--muted);
+}
+
+.knowledge-status {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.knowledge-status:empty,
+.form-problem:empty {
+  display: none;
+}
+
+.form-problem {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--danger);
+  font-size: var(--text-label);
+}
+
+.collection-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block-start: 12px;
+}
+
+.collection-form input {
+  flex: 1 1 0;
+  inline-size: 0;
+  min-inline-size: 0;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--muted) 65%, var(--line));
+  border-radius: var(--radius-sm);
+  background: var(--raised);
+  color: var(--text);
+  font: inherit;
+}
+
+.collection-form input:focus-visible,
+.collection-button:focus-visible,
+.file-drop:focus-within {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.found-list {
+  margin-block-start: var(--space-4);
+}
+
+.found-list li + li {
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--line);
+}
+
+.found-list p {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}

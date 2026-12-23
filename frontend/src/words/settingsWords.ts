@@ -4,7 +4,7 @@ export const SETTINGS_SECTIONS: { id: SettingsSection; name: string; about: stri
   { id: "engine", name: "المحرّك", about: "goose أو Hermes، واللي تختاره يشتغل من أول رسالة بعده." },
   { id: "local", name: "على جهازك", about: "الموديلات اللي تنزّلها وتشتغل بدون إنترنت." },
   { id: "api", name: "مزوّدو API", about: "مفاتيحك والموديلات اللي توصلها عن طريق الإنترنت." },
-  { id: "appearance", name: "المظهر", about: "الوضع الفاتح والغامق، ولون الواجهة." },
+  { id: "appearance", name: "المظهر", about: "الوضع الفاتح والداكن، ولون الواجهة." },
 ];
 
 export function readSection(name: string): SettingsSection {

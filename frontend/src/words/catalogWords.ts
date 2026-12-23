@@ -17,9 +17,10 @@ export function catalogCountText(shown: ModelFamily[], all: ModelFamily[]) {
   return shown.length ? `${shown.length} من ${all.length} موديل` : "ما لقيت موديل بهالبحث. جرّب كلمة ثانية أو اختر كل الأنواع.";
 }
 
-export function ollamaStatusText(state: OllamaState | undefined) {
+export function ollamaStatusText(state: OllamaState | undefined, failed: boolean) {
+  if (failed) return "Toyrag ما رد. تأكد إنه شغال.";
   if (!state) return "أشيك على Ollama...";
-  if (!state.running) return "Ollama مو شغال. شغّل Toyrag بـ docker compose up وارجع لهالصفحة.";
+  if (!state.running) return "Ollama مو شغال. شغّل Toyrag بـ docker compose up، وموديلاتك تطلع هنا لحالها.";
   if (state.models.length) return "Ollama شغال. هذي الموديلات اللي عندك:";
   return "Ollama شغال، بس ما نزّلت أي موديل للحين. ابدأ بواحد من تحت.";
 }

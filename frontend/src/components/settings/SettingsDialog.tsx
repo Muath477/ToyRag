@@ -1,24 +1,12 @@
-import { useEffect, type ReactNode } from "react";
-import { useNavigate } from "react-router";
+import type { ReactNode } from "react";
 import Icon from "../shell/Icon";
-
-function useEscape(close: () => void) {
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") close();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [close]);
-}
+import { useSettingsDialog } from "../../hooks/useSettingsDialog";
 
 export default function SettingsDialog({ children }: { children: ReactNode }) {
-  const navigate = useNavigate();
-  const close = () => navigate("/");
-  useEscape(close);
+  const { dialog, close } = useSettingsDialog();
   return (
     <div className="settings-backdrop" onClick={close}>
-      <div className="settings-dialog" role="dialog" aria-modal="true" aria-label="الإعدادات"
+      <div ref={dialog} tabIndex={-1} className="settings-dialog" role="dialog" aria-modal="true" aria-label="الإعدادات"
         onClick={(event) => event.stopPropagation()}>
         <header className="settings-dialog-top">
           <h1>الإعدادات</h1>

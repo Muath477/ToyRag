@@ -1,15 +1,11 @@
-.page-body.wide {
-  max-inline-size: 1100px;
-}
-
 .block-button:has(input:focus-visible) {
   outline: 3px solid var(--blue);
   outline-offset: 2px;
 }
 
-.page-body:has(#plugin-detail:not([hidden])) .page-header,
-.page-body:has(#plugin-detail:not([hidden])) #upload-status {
-  display: none;
+.block-button:has(input:disabled) {
+  opacity: 0.5;
+  cursor: progress;
 }
 
 .plugin-grid {
@@ -17,7 +13,7 @@
   padding: 0;
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
   gap: 12px;
 }
 

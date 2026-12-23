@@ -1,0 +1,40 @@
+.upload-box {
+  margin-block-end: var(--space-4);
+}
+
+.upload-box > p {
+  margin: 0 0 var(--space-2);
+}
+
+.upload-box progress {
+  inline-size: 100%;
+  margin-block-end: var(--space-2);
+  accent-color: var(--primary);
+}
+
+.upload-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.upload-row[data-state="failed"] {
+  border-color: var(--danger);
+}
+
+.upload-state {
+  color: var(--muted);
+}
+
+.upload-row[data-state="failed"] .upload-state {
+  color: var(--danger);
+}
+
+.upload-reason {
+  flex-basis: 100%;
+  margin: 0;
+}

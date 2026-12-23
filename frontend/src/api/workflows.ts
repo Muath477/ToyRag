@@ -8,8 +8,8 @@ export function listWorkflows() {
   return getJson<Workflow[]>("/api/workflows");
 }
 
-export function saveWorkflow(workflow: Workflow) {
-  return sendJson<{ name: string }>("/api/workflows", "POST", workflow);
+export function saveWorkflow(workflow: Workflow, replace: boolean) {
+  return sendJson<{ name: string }>("/api/workflows", "POST", { ...workflow, replace });
 }
 
 export function removeWorkflow(name: string) {
@@ -18,7 +18,7 @@ export function removeWorkflow(name: string) {
 
 export async function listStepChoices(): Promise<StepChoices> {
   const [agents, models, servers] = await Promise.all([
-    getJson<StepChoices["agents"]>("/api/agents").catch(() => []),
+    getJson<StepChoices["agents"]>("/api/agents"),
     getJson<StepChoices["models"]>("/api/models").catch(() => []),
     getJson<StepChoices["servers"]>("/api/mcp-servers").catch(() => []),
   ]);

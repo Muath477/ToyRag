@@ -3,6 +3,7 @@ import { callServer } from "../asks/askTools";
 
 const CHECK_EVERY_MS = 3000;
 const CHECK_LIMIT = 60;
+const TOO_LATE = "طوّل الربط وانتهى الكود. اكتب: اربط الواتساب، ويطلع لك كود جديد.";
 const SCAN_STEPS = "افتح واتساب في جوالك، ثم الأجهزة المرتبطة، ثم ربط جهاز، وامسح الكود.";
 
 type Login = { connected?: boolean; code?: string };
@@ -32,6 +33,7 @@ async function watchLogin(show: Show, stopped: () => boolean) {
     if (result.ok && showLogin((result.answer.login || {}) as Login, show)) return;
     await new Promise((done) => setTimeout(done, CHECK_EVERY_MS));
   }
+  show(() => ({ caption: TOO_LATE, picture: "" }));
 }
 
 export function useWhatsAppLogin(link: boolean) {

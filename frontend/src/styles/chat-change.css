@@ -1,0 +1,92 @@
+.chat-rename-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  flex: 1;
+  min-inline-size: 0;
+  padding: 3px;
+}
+
+.chat-rename-form input {
+  flex: 1;
+  min-inline-size: 0;
+  min-block-size: 36px;
+  padding-inline: var(--space-2);
+  border: 1px solid var(--crimson);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.chat-rename-form input:focus-visible {
+  outline: 2px solid var(--blue);
+}
+
+.chat-delete-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  flex: 1;
+  min-inline-size: 0;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+.chat-delete-question {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: var(--text-label);
+  overflow-wrap: anywhere;
+}
+
+.chat-delete-yes,
+.chat-delete-no {
+  min-block-size: 36px;
+  padding-inline: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  font: inherit;
+  font-size: var(--text-label);
+  cursor: pointer;
+}
+
+.chat-delete-yes {
+  background: var(--danger);
+  color: var(--on-danger);
+}
+
+.chat-delete-yes:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.chat-delete-no {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.chat-delete-no:hover {
+  border-color: var(--muted);
+}
+
+.chat-change-error {
+  flex-basis: 100%;
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  color: var(--danger);
+  font-size: var(--text-label);
+}
+
+@media (pointer: coarse), (max-width: 860px) {
+  .chat-delete-yes,
+  .chat-delete-no,
+  .chat-rename-form input {
+    min-block-size: 44px;
+  }
+
+  .chat-rename-form input {
+    font-size: 16px;
+  }
+}

@@ -6,8 +6,10 @@ import type { Talk } from "../asks/askTools";
 import { sendOnSocket, useChatSocket } from "./useChatSocket";
 import type { ServerMessage } from "../chat/serverMessages";
 import { useRunMeter } from "./useRunMeter";
+import type { Ask } from "./useSendMessage";
+import { useSteady } from "./useSteady";
 
-export type ModelAsk = { text: string; shown: string; modelId: string; agents: string[]; skill: string };
+export type ModelAsk = Ask & { shown: string; modelId: string };
 
 const TURN_ENDS = ["done", "error", "stopped"];
 
@@ -38,13 +40,8 @@ function watchStream(meter: ReturnType<typeof useRunMeter>, dispatch: (action: C
 }
 
 function askModel(socket: RefObject<WebSocket | null>, chatId: number | null, ask: ModelAsk) {
-  const payload = { type: "message", text: ask.text, modelId: ask.modelId, agents: ask.agents };
-  return sendOnSocket(socket.current, { ...payload, skill: ask.skill, chatId });
-}
-
-function leaveTurn(meter: ReturnType<typeof useRunMeter>, restart: () => void) {
-  meter.end();
-  restart();
+  const payload = { type: "message", text: ask.text, modelId: ask.modelId, agents: ask.agents, skill: ask.skill };
+  return sendOnSocket(socket.current, { ...payload, files: ask.files.map((file) => file.id), chatId });
 }
 
 export function useChat(fillInput: (text: string) => void, modelId: string) {
@@ -55,14 +52,15 @@ export function useChat(fillInput: (text: string) => void, modelId: string) {
   const send = (ask: ModelAsk) => {
     if (!askModel(socket, state.chatId, ask)) return false;
     meter.begin();
-    dispatch({ type: "send", text: ask.shown });
+    dispatch({ type: "send", text: ask.shown, files: ask.files });
     return true;
   };
-  const answer = (requestId: string, optionId: string, label: string) => {
-    sendOnSocket(socket.current, { type: "permission_answer", requestId, optionId });
+  const answer = useSteady((requestId: string, optionId: string, label: string) => {
+    sendOnSocket(socket.current, { type: "permission_answer", requestId, optionId, chatId: state.chatId });
     dispatch({ type: "answer", requestId, label });
-  };
-  const stop = () => sendOnSocket(socket.current, { type: "stop" });
-  const leave = () => { if (state.busy) leaveTurn(meter, restart); };
-  return { state, dispatch, talk, send, answer, stop, leave, run: meter.run, ready: () => socket.current?.readyState === WebSocket.OPEN };
+  });
+  const stop = () => sendOnSocket(socket.current, { type: "stop", chatId: state.chatId });
+  const leave = () => { meter.clear(); if (state.busy) restart(); };
+  const locked = state.busy || state.loading || state.away;
+  return { state, dispatch, talk, send, answer, stop, leave, locked, run: meter.run, ready: () => socket.current?.readyState === WebSocket.OPEN };
 }

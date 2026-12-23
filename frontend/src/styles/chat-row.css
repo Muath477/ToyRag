@@ -1,0 +1,106 @@
+.chat-day li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-radius: var(--radius-sm);
+}
+
+.chat-day li:hover,
+.chat-day li:focus-within,
+.chat-day li:has([aria-current="page"]) {
+  background: var(--raised);
+}
+
+.chat-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-inline-size: 0;
+  min-block-size: 40px;
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.chat-title span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.chat-title::before {
+  content: "";
+  flex: none;
+  inline-size: 6px;
+  block-size: 6px;
+  border-radius: 50%;
+  background: var(--line-strong);
+}
+
+.chat-title[aria-current="page"] {
+  font-weight: 600;
+}
+
+.chat-title[aria-current="page"]::before {
+  background: var(--crimson);
+}
+
+.row-icon {
+  inline-size: 17px;
+  block-size: 17px;
+  flex: none;
+}
+
+:is(.chat-rename, .chat-delete, .chat-rename-save, .chat-rename-cancel) {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 32px;
+  block-size: 32px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+:is(.chat-rename, .chat-rename-save, .chat-rename-cancel):hover {
+  color: var(--text);
+}
+
+.chat-delete:hover {
+  color: var(--danger);
+}
+
+.chat-rename-save:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.chat-day :is(a, button):focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) and (min-width: 861px) {
+  .chat-day li:not(:hover, :focus-within) :is(.chat-rename, .chat-delete) {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+@media (pointer: coarse), (max-width: 860px) {
+  .chat-title,
+  :is(.chat-rename, .chat-delete, .chat-rename-save, .chat-rename-cancel) {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
+
+  .chat-title {
+    padding-inline-end: 0;
+  }
+}

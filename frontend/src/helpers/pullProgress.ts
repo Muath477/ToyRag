@@ -1,8 +1,12 @@
 export type PullLine = { status?: string; total?: number; completed?: number; error?: string };
-export type PullNote = { text: string; percent?: number };
+export type PullNote = { text: string; percent?: number; resume?: string };
+
+export function brokenPull(modelName: string): PullNote {
+  return { text: `انقطع تنزيل ${modelName}. كمّله ويبدأ من وين وقف.`, resume: modelName };
+}
 
 export function describePull(line: PullLine, modelName: string): PullNote {
-  if (line.error) return { text: `ما نزل ${modelName}: ${line.error}` };
+  if (line.error) return { text: `ما نزل ${modelName}. ${line.error}`, resume: modelName };
   if (line.status === "success") return { text: `نزل ${modelName}، وتقدر تختاره من قائمة الموديلات في المحادثة.` };
   if (line.total) {
     const percent = Math.round(((line.completed || 0) / line.total) * 100);

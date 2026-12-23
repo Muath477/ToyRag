@@ -1,7 +1,7 @@
 import { getJson, sendForm, sendJson } from "./client";
 
 export type Collection = { id: number; name: string; fileCount: number };
-export type KnowledgeFile = { id: number; name: string; size: number; status: "ready" | "indexing" };
+export type KnowledgeFile = { id: number; name: string; size: number; status: "ready" | "words" | "indexing"; reason?: string };
 export type Found = { chunkId: number; title: string; kind: string; text: string };
 
 export const listCollections = () => getJson<Collection[]>("/api/collections");

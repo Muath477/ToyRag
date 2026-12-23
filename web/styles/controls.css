@@ -72,7 +72,7 @@
 .panel select {
   padding: 10px 14px;
   min-block-size: 40px;
-  border: 1px solid var(--line);
+  border: 1px solid color-mix(in srgb, var(--muted) 65%, var(--line));
   border-radius: var(--radius-sm);
   background: var(--raised);
   color: var(--text);
@@ -80,7 +80,7 @@
   font-size: var(--text-body);
 }
 
-.panel input::placeholder,
-.panel textarea::placeholder {
+::placeholder {
   color: var(--muted);
+  opacity: 1;
 }

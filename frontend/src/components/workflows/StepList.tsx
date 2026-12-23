@@ -9,7 +9,7 @@ export default function StepList({ steps, choices, setSteps }: StepListProps) {
   const removeStep = (place: number) => setSteps(steps.filter((_, index) => index !== place));
   return (
     <ol className="step-list">
-      {steps.map((step, index) => <StepRow key={index} step={{ ...step, agent: step.agent || firstAgent }} choices={choices} onChange={(changed) => changeStep(index, changed)} onRemove={() => removeStep(index)} />)}
+      {steps.map((step, index) => <StepRow key={index} step={{ ...step, agent: step.agent || firstAgent }} choices={choices} onChange={(changed) => changeStep(index, changed)} onRemove={steps.length > 1 ? () => removeStep(index) : undefined} />)}
     </ol>
   );
 }

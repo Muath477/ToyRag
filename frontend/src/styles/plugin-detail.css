@@ -3,15 +3,17 @@
   flex-direction: column;
   gap: 18px;
   inline-size: 100%;
-  max-inline-size: 960px;
   min-block-size: calc(100dvh - 72px);
-  margin-inline: auto;
 }
 
 .plugin-detail > *,
 .part-view > *,
 .tab-holder {
   min-inline-size: 0;
+}
+
+.plugin-detail ~ .page-status {
+  inset-block-end: 84px;
 }
 
 .back-button {

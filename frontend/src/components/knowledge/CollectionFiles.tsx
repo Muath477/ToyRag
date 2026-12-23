@@ -1,24 +1,28 @@
-import { useQueryClient } from "@tanstack/react-query";
+import DeleteCollection from "./DeleteCollection";
 import FileDrop from "./FileDrop";
 import FileList from "./FileList";
-import { deleteCollection, type Collection } from "../../api/knowledge";
+import UploadList from "./UploadList";
+import type { Collection } from "../../api/knowledge";
+import type { Upload } from "../../hooks/useUploads";
 
-type CollectionFilesProps = { collection: Collection; setStatus: (text: string) => void; onDeleted: () => void };
+type CollectionFilesProps = {
+  collection: Collection;
+  uploads: Upload[];
+  onFiles: (files: File[]) => void;
+  setStatus: (text: string) => void;
+  onDeleted: () => void;
+};
 
-export default function CollectionFiles({ collection, setStatus, onDeleted }: CollectionFilesProps) {
-  const queryClient = useQueryClient();
-  const remove = () => deleteCollection(collection.id).then(() => {
-    queryClient.invalidateQueries({ queryKey: ["collections"] });
-    onDeleted();
-  });
+export default function CollectionFiles({ collection, uploads, onFiles, setStatus, onDeleted }: CollectionFilesProps) {
   return (
     <section className="panel collection-files" aria-labelledby="files-title">
-      <div className="panel-title">
-        <h2 id="files-title">{collection.name}</h2>
-        <button type="button" className="quiet-button danger-button" onClick={remove}>احذف المجموعة</button>
+      <div className="files-title">
+        <h2 id="files-title" dir="auto">{collection.name}</h2>
+        <DeleteCollection collection={collection} setStatus={setStatus} onDeleted={onDeleted} />
       </div>
-      <FileDrop collectionId={collection.id} setStatus={setStatus} />
-      <FileList collectionId={collection.id} />
+      <FileDrop onFiles={onFiles} />
+      <UploadList uploads={uploads} />
+      <FileList collectionId={collection.id} setStatus={setStatus} />
     </section>
   );
 }

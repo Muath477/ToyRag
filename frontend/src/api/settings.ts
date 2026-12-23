@@ -12,9 +12,9 @@ export const readEngine = () => getJson<EngineState>("/api/engine");
 
 export const chooseEngine = (engine: EngineName) => sendJson<EngineState>("/api/engine", "PUT", { engine });
 
-export const readOllama = () => getJson<OllamaState>("/api/ollama").catch(() => ({ running: false, models: [], suggested: [] }));
+export const readOllama = () => getJson<OllamaState>("/api/ollama");
 
-export const readLocalCatalog = () => getJson<ModelFamily[]>("/api/ollama/catalog").catch(() => []);
+export const readLocalCatalog = () => getJson<ModelFamily[]>("/api/ollama/catalog");
 
 export function startPull(name: string) {
   const headers = { "Content-Type": "application/json" };
@@ -23,5 +23,5 @@ export function startPull(name: string) {
 
 export async function pullRefusal(response: Response | null) {
   const answer = response ? await response.json().catch(() => ({})) : {};
-  return typeof answer.detail === "string" ? answer.detail : "اسم الموديل غلط.";
+  return typeof answer.detail === "string" ? answer.detail : "Toyrag ما رد. تأكد إنه شغال وجرّب مرة ثانية.";
 }

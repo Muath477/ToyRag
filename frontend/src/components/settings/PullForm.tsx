@@ -9,7 +9,7 @@ export default function PullForm({ modelPull }: { modelPull: ModelPull }) {
   return (
     <form className="pull-form" onSubmit={send}>
       <label htmlFor="pull-name">موديل مو بالقائمة؟ اكتب اسمه من مكتبة Ollama</label>
-      <input id="pull-name" name="name" dir="ltr" required placeholder="qwen2.5:3b" pattern="[a-z0-9][a-z0-9._:/\-]{0,99}" />
+      <input id="pull-name" name="name" dir="ltr" required placeholder="qwen2.5:3b" pattern="[A-Za-z0-9][A-Za-z0-9._:\/\-]{0,199}" title="انسخ الاسم من مكتبة Ollama مثل ما هو، بدون مسافات" />
       <button className="quiet-button" type="submit" disabled={modelPull.busy}>نزّله</button>
     </form>
   );

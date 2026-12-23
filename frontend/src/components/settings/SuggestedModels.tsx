@@ -13,7 +13,7 @@ export default function SuggestedModels({ suggested, installed, modelPull }: Sug
           <li key={model.name}>
             <code dir="ltr">{model.name}</code>
             <span>{model.use}</span>
-            <button type="button" className="quiet-button" disabled={installed.includes(model.name) || modelPull.busy} onClick={() => modelPull.pull(model.name)}>{installed.includes(model.name) ? "عندك" : "نزّله"}</button>
+            <button type="button" className="quiet-button" aria-label={installed.includes(model.name) ? undefined : `نزّله ${model.name}`} disabled={installed.includes(model.name) || modelPull.busy} onClick={() => modelPull.pull(model.name)}>{installed.includes(model.name) ? "عندك" : "نزّله"}</button>
           </li>
         ))}
       </ul>

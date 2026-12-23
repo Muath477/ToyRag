@@ -1,0 +1,32 @@
+.sure-question {
+  inline-size: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.sure-question p {
+  flex: 1 1 200px;
+  margin: 0;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.list-loading {
+  min-block-size: 220px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .list-loading {
+    animation: list-wait 900ms ease-in-out infinite alternate;
+  }
+}
+
+@keyframes list-wait {
+  to {
+    opacity: 0.5;
+  }
+}

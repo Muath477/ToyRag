@@ -22,6 +22,10 @@
   overflow: hidden;
 }
 
+.settings-dialog:focus {
+  outline: none;
+}
+
 .settings-dialog-top {
   display: flex;
   align-items: center;

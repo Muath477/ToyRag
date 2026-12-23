@@ -5,7 +5,7 @@ export default function SourceChips({ sources, used }: { sources: Source[]; used
     <div className="source-chips">
       {sources.map((source) => (
         <span key={source.number} className={used.includes(source.number) ? "source-chip used" : "source-chip"} title={source.text}>
-          [{source.number}] {source.title}
+          [{source.number}] <bdi>{source.title}</bdi>
         </span>
       ))}
     </div>

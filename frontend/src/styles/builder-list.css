@@ -1,0 +1,115 @@
+.builder-list,
+.step-path {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.builder-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.builder-list > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.row-about {
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+
+.row-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-label);
+}
+
+.row-actions {
+  flex: none;
+  display: flex;
+  gap: var(--space-2);
+}
+
+.step-path {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--space-2);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+}
+
+.step-path li + li::after {
+  content: " ←";
+}
+
+.small-button,
+.remove-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 36px;
+  padding: 6px 12px;
+  border: var(--border-chunky);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-label);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.remove-button {
+  color: var(--danger);
+}
+
+:is(.row-actions, .sure-question, .step-row) .remove-button {
+  font-size: var(--text-label);
+}
+
+:is(.small-button, .remove-button):hover:not(:disabled) {
+  background: var(--raised);
+  border-color: var(--muted);
+}
+
+:is(.small-button, .remove-button):focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+:is(.small-button, .remove-button):disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 640px) {
+  .builder-list > li {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .row-actions > * {
+    flex: 1;
+  }
+}
+
+@media (pointer: coarse) {
+  .small-button,
+  .remove-button {
+    min-block-size: 44px;
+  }
+}

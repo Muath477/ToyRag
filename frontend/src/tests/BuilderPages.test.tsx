@@ -22,7 +22,7 @@ test("editing an agent fills the form with its details", async () => {
 });
 
 test("a new agent with no tools is saved with none", async () => {
-  const calls = fakeServer({ "/api/my-agents": [], "/api/agents": { name: "helper" } });
+  const calls = fakeServer({ "/api/my-agents": [], "/api/agents": [], "POST /api/agents": { name: "helper" } });
   const user = userEvent.setup();
   renderPage(<AgentsPage />, "/agents");
   await user.click(screen.getByText("وكيل جديد"));

@@ -1,0 +1,95 @@
+.user-turn {
+  align-self: flex-end;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-1);
+  max-inline-size: 72%;
+}
+
+.user-turn:not(:first-child) {
+  margin-block-start: var(--space-6);
+}
+
+.user-turn .icon {
+  inline-size: 16px;
+  block-size: 16px;
+  margin-inline-end: var(--space-1);
+}
+
+.message-list .reply-tools {
+  margin-block-start: calc(var(--space-2) * -1);
+}
+
+.message-list :is(.reply-tools .action-button, .edit-button) {
+  min-block-size: 32px;
+  padding: 2px 12px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--text-label);
+}
+
+.message-list :is(.reply-tools .action-button, .edit-button):hover {
+  border-color: var(--line);
+  color: var(--text);
+}
+
+.message-list .action-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.edit-message {
+  inline-size: min(100%, 560px);
+  max-inline-size: 100%;
+  align-items: stretch;
+  gap: var(--space-2);
+}
+
+.edit-message textarea {
+  field-sizing: content;
+  min-block-size: 72px;
+  max-block-size: 224px;
+  padding: var(--space-3) var(--space-4);
+  resize: none;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  line-height: var(--leading-body);
+}
+
+.edit-message textarea:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 1px;
+}
+
+.edit-message small {
+  color: var(--muted);
+  font-size: var(--text-micro);
+}
+
+.edit-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+@media (max-width: 760px) {
+  .user-turn {
+    max-inline-size: 86%;
+  }
+}
+
+@media (pointer: coarse) {
+  .composer :is(.icon-button, .send-button, .voice-button) {
+    inline-size: 44px;
+    block-size: 44px;
+  }
+
+  .message-list :is(.reply-tools .action-button, .edit-button, .permission-options button),
+  .composer .file-chip {
+    min-block-size: 44px;
+  }
+}

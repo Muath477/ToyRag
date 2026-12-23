@@ -1,10 +1,8 @@
-.bubble.assistant > :first-child,
-.markdown-body > :first-child {
+:is(.bubble.assistant, .bubble.assistant > div, .markdown-body, .markdown-body > div) > :first-child {
   margin-block-start: 0;
 }
 
-.bubble.assistant > :last-child,
-.markdown-body > :last-child {
+:is(.bubble.assistant, .bubble.assistant > div, .markdown-body, .markdown-body > div) > :last-child {
   margin-block-end: 0;
 }
 
@@ -13,11 +11,21 @@
   margin: 0 0 12px;
 }
 
-.bubble.assistant h3,
-.markdown-body h3 {
+:is(.bubble.assistant, .markdown-body) :is(h1, h2, h3, h4) {
   margin: 20px 0 8px;
   font-size: 17px;
   line-height: 1.5;
+}
+
+:is(.bubble.assistant, .markdown-body) :is(h1, h2) {
+  font-size: var(--text-title);
+}
+
+:is(.bubble.assistant, .markdown-body) blockquote {
+  margin: 0 0 12px;
+  padding-inline-start: 14px;
+  border-inline-start: 1px solid var(--line-strong);
+  color: var(--muted);
 }
 
 .bubble.assistant ul,
@@ -49,10 +57,11 @@
   background: var(--raised);
   font-family: var(--font-mono);
   font-size: 0.88em;
+  direction: ltr;
+  unicode-bidi: isolate;
 }
 
-.bubble.assistant pre,
-.markdown-body pre {
+.markdown-body > pre {
   margin: 0 0 12px;
   padding: 12px 14px;
   overflow-x: auto;
@@ -61,11 +70,4 @@
   background: var(--sidebar);
   text-align: start;
   line-height: 1.6;
-}
-
-.bubble.assistant pre code,
-.markdown-body pre code {
-  padding: 0;
-  background: none;
-  white-space: pre;
 }

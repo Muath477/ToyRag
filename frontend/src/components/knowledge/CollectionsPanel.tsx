@@ -2,13 +2,14 @@ import CollectionForm from "./CollectionForm";
 import CollectionList from "./CollectionList";
 import type { Collection } from "../../api/knowledge";
 
-type CollectionsPanelProps = { collections: Collection[]; chosenId: number | null; onChoose: (id: number) => void; setStatus: (text: string) => void };
+type CollectionsPanelProps = { collections: Collection[]; chosenId: number | null; onChoose: (id: number) => void };
 
-export default function CollectionsPanel({ collections, chosenId, onChoose, setStatus }: CollectionsPanelProps) {
+export default function CollectionsPanel({ collections, chosenId, onChoose }: CollectionsPanelProps) {
   return (
-    <aside className="panel collections-panel" aria-label="المجموعات">
+    <section className="panel collections-panel" aria-labelledby="collections-title">
+      <h2 id="collections-title">مجموعاتك</h2>
       <CollectionList collections={collections} chosenId={chosenId} onChoose={onChoose} />
-      <CollectionForm onAdded={(collection) => onChoose(collection.id)} setStatus={setStatus} />
-    </aside>
+      <CollectionForm onAdded={(collection) => onChoose(collection.id)} />
+    </section>
   );
 }

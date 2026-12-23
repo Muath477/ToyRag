@@ -1,8 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { listChatAgents, listSkills } from "../api/chat";
 import { listWorkflows } from "../api/workflows";
-import { lastWord, menuRows, TEAM_COMMAND } from "../helpers/commandMenu";
+import { dropLastWord, menuRows, TEAM_COMMAND } from "../helpers/commandMenu";
 import { useChatList } from "./useChatList";
+import { useSkillStart } from "./useSkillStart";
 import type { Composer } from "./useComposer";
 
 function menuPicks(composer: Composer) {
@@ -13,18 +14,16 @@ function menuPicks(composer: Composer) {
     },
     agent: (name: string) => {
       composer.addAgent(name);
-      composer.setText("");
+      composer.setText(dropLastWord(composer.text));
     },
     team: () => composer.setText(TEAM_COMMAND),
     workflow: (name: string) => composer.setText(`#${name} `),
-    chat: (chatId: number) => {
-      const typed = lastWord(composer.text);
-      composer.setText(`${composer.text.slice(0, composer.text.length - typed.length)}&${chatId} `);
-    },
+    chat: (chatId: number) => composer.setText(`${dropLastWord(composer.text)}&${chatId} `),
   };
 }
 
 export function useCommandMenu(composer: Composer) {
+  useSkillStart(composer);
   const skills = useQuery({ queryKey: ["skills"], queryFn: listSkills });
   const agents = useQuery({ queryKey: ["chat-agents"], queryFn: listChatAgents });
   const workflows = useQuery({ queryKey: ["workflows"], queryFn: listWorkflows });

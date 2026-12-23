@@ -29,6 +29,7 @@
 
 .panel-title .add-model-button {
   margin-inline-start: auto;
+  white-space: nowrap;
 }
 
 .key-state {

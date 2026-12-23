@@ -22,3 +22,10 @@ export function describeMeta(part: PluginPart, ageText: string) {
   const pieces = [part.author && `من ${part.author}`, part.version, `${part.skills.length} سكل`, ageText];
   return pieces.filter(Boolean) as string[];
 }
+
+export function chatCommand(details: PluginDetails) {
+  if (!details.turnedOn) return "";
+  const part = mainPart(details);
+  if (part.skills[0]) return `/${details.name}:${part.skills[0].name}`;
+  return part.agents[0] ? `@${details.name}:${part.agents[0].name}` : "";
+}

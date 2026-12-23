@@ -12,7 +12,7 @@ export const TOOL_STATUS_NAMES: Record<string, string> = {
 
 export const OPTION_LABELS: Record<string, string> = {
   allow_once: "اسمح هالمرة",
-  allow_always: "اسمح دايماً",
+  allow_always: "اسمح دايماً في كل المحادثات",
   reject_once: "ارفض",
   reject_always: "ارفض دايماً",
 };
@@ -22,7 +22,7 @@ export function providerName(provider: string) {
 }
 
 export function modelNoteText(where: string, provider: string) {
-  if (where === "local") return "لوكل: رسالتك ما تطلع من جهازك إلا للأدوات اللي تربطها.";
+  if (where === "local") return "على جهازك: رسالتك ما تطلع إلا للأدوات اللي تربطها.";
   return `API: رسالتك وسجل المحادثة يروحون لـ ${providerName(provider)}.`;
 }
 
@@ -53,4 +53,25 @@ export const HEAVY_MODEL_NOTE =
 
 export const OFFLINE_TEXT = "ما فيه اتصال بـ Toyrag الحين. تأكد إنه شغّال وأرسل مرة ثانية.";
 
-export const CHAT_MISSING_TEXT = "ما قدرت أفتح هالمحادثة. يمكن انحذفت، وتقدر تبدأ وحدة جديدة من هنا.";
+export const CHAT_MISSING_TEXT = "ما قدرت أفتح هالمحادثة. حدّث الصفحة، ولو انحذفت ابدأ وحدة جديدة من هنا.";
+
+export const DROPPED_TEXT = "انقطع الاتصال بـ Toyrag. تأكد إنه شغّال، ثم حدّث الصفحة وشف وين وصل الرد.";
+
+export const NO_MODEL_TEXT = "ما عندك موديل جاهز. نزّل واحد من الإعدادات وأرسل رسالتك مرة ثانية.";
+
+export const FILE_SENDING_TEXT = "الملف لسه ينرفع. انتظره يخلص وأرسل.";
+
+export function hiddenText(count: number) {
+  return `فيه ${count} حرف من النص ما ينعرض هنا لأنه طويل. إذا ما تعرف وش يسوي، ارفض.`;
+}
+
+export function readShownText(shown: string, agentNames: string[], skillNames: string[]) {
+  const words = shown.split(" ");
+  const agents: string[] = [];
+  while (words[0]?.startsWith("@") && agentNames.includes(words[0].slice(1))) agents.push(words.shift()!.slice(1));
+  const hasSkill = words[0]?.startsWith("/") && skillNames.includes(words[0].slice(1));
+  const skill = hasSkill ? words.shift()!.slice(1) : "";
+  return { text: words.join(" "), agents, skill };
+}
+
+export const PICK_MODEL_TEXT = "اختر موديل من الزر تحت الصندوق أول، وبعدها أرسل.";

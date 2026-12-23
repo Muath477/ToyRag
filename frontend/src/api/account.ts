@@ -8,5 +8,6 @@ export function getAccount() {
 
 export async function logOut() {
   await sendJson("/api/auth/logout", "POST").catch(() => null);
+  sessionStorage.clear();
   window.location.assign("/login");
 }

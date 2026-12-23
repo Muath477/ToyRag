@@ -7,7 +7,7 @@ export default function LoginArt() {
       <ArtShapes />
       <div className="art-middle">
         <img src="/static/brand/toyrag-mark.svg" alt="" width="96" height="96" />
-        <p>كل محادثة، كل ملف، كل رد<br />ما يغادر جهازك أبداً.</p>
+        <p>محادثاتك وملفاتك محفوظة على جهازك، وما تطلع إلا لموديل أو أداة تختارها.</p>
       </div>
       <ArtLinks />
     </section>

@@ -1,7 +1,7 @@
 import type { ChatItem } from "../chat/chatTypes";
 
 export const SLOW_SECONDS = 15;
-export const SLOW_NOTE = "لسه شغّال، الموديل المحلي ياخذ وقته";
+export const SLOW_NOTE = "لسه شغّال، الموديل اللي على جهازك ياخذ وقته";
 
 const FINISHED = ["completed", "failed"];
 

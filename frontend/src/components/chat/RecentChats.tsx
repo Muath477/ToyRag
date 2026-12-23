@@ -1,9 +1,10 @@
 import { Link } from "react-router";
 import Icon from "../shell/Icon";
 import { useChatList } from "../../hooks/useChatList";
-import type { SavedChat } from "../../api/chat";
+import type { ListedChat } from "../../api/chatList";
+import { countChats } from "../../words/chatListWords";
 
-function RecentCard({ chat }: { chat: SavedChat }) {
+function RecentCard({ chat }: { chat: ListedChat }) {
   return (
     <li>
       <Link to={`/c/${chat.id}`}>
@@ -22,7 +23,7 @@ export default function RecentChats() {
     <section className="recent-chats" aria-labelledby="recent-heading">
       <div className="recent-top">
         <h2 id="recent-heading">كمّل من وين وقفت</h2>
-        {chats.length > recent.length && <span className="recent-count">{chats.length} محادثة</span>}
+        {chats.length > recent.length && <span className="recent-count">{countChats(chats.length)}</span>}
       </div>
       <ul>{recent.map((chat) => <RecentCard key={chat.id} chat={chat} />)}</ul>
     </section>

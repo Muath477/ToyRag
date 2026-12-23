@@ -1,7 +1,7 @@
 import Icon from "../shell/Icon";
-import type { useChatFiles } from "../../hooks/useChatFiles";
+import type { ChatFiles } from "../../hooks/useChatFiles";
 
-export default function FileButton({ files }: { files: ReturnType<typeof useChatFiles> }) {
+export default function FileButton({ files }: { files: ChatFiles }) {
   return (
     <>
       <input ref={files.picker} type="file" className="visually-hidden" aria-hidden="true" tabIndex={-1}
@@ -11,7 +11,7 @@ export default function FileButton({ files }: { files: ReturnType<typeof useChat
           event.target.value = "";
         }} />
       <button type="button" className="icon-button" aria-label="أرفق ملف" title="أرفق ملف"
-        disabled={files.sending} onClick={files.open}>
+        disabled={Boolean(files.sending)} onClick={files.open}>
         <Icon name="file" />
       </button>
     </>

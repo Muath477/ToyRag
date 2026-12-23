@@ -17,7 +17,8 @@ export function fakeServer(answers: Record<string, unknown>) {
   const calls: { url: string; method: string; body: string }[] = [];
   const answer = (url: string, options: RequestInit = {}) => {
     calls.push({ url, method: options.method || "GET", body: String(options.body || "") });
-    const path = url.split("?")[0];
+    const address = url.split("?")[0];
+    const path = `${options.method} ${address}` in answers ? `${options.method} ${address}` : address;
     const found = path in answers;
     const reply = new Response(JSON.stringify(found ? answers[path] : { detail: "مو موجود" }), { status: found ? 200 : 404 });
     return Promise.resolve(reply);

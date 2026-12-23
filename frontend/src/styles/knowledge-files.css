@@ -1,13 +1,39 @@
+.files-title,
+.delete-question {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.files-title {
+  justify-content: space-between;
+}
+
+.files-title h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.delete-question p {
+  margin: 0;
+}
+
 .file-drop {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 4px;
   margin-block: 12px;
   padding: 22px;
-  border: 2px dashed var(--line);
+  border: 2px dashed color-mix(in srgb, var(--muted) 65%, var(--line));
   border-radius: var(--radius-md);
   text-align: center;
   cursor: pointer;
+}
+
+.file-drop:hover {
+  border-color: var(--muted);
 }
 
 .file-drop[data-over="true"] {
@@ -37,9 +63,21 @@
 }
 
 .file-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+}
+
+.indexing-note {
+  margin-block-end: var(--space-3);
+}
+
+@media (max-width: 560px) {
+  .file-row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .file-row .file-name {
+    grid-column: 1 / -1;
+  }
 }
 
 .file-status[data-status="indexing"] {
@@ -50,7 +88,7 @@
   color: var(--green);
 }
 
-.found-list p {
-  margin: 4px 0 0;
-  white-space: pre-wrap;
+.file-reason {
+  grid-column: 1 / -1;
+  margin: 0;
 }

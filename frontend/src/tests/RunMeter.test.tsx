@@ -40,8 +40,9 @@ test("nothing shows before a model is chosen", () => {
 });
 
 test("the run line counts while it answers and totals when it stops", () => {
-  expect(runLine({ running: true, seconds: 2, letters: 120 })).toBe("2.0s · 60 حرف/ث");
-  expect(runLine({ running: false, seconds: 4, letters: 400 })).toBe("4.0s · 400 حرف · 100 حرف/ث");
+  expect(runLine({ running: true, seconds: 2, letters: 120 })).toBe("2.0 ث · 60 حرف/ث");
+  expect(runLine({ running: false, seconds: 4, letters: 400 })).toBe("4.0 ث · 400 حرف · 100 حرف/ث");
+  expect(runLine({ running: true, seconds: 125.4, letters: 250 })).toBe("2 د 5 ث · 2 حرف/ث");
   expect(runLine(QUIET)).toBe("");
 });
 

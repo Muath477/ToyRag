@@ -9,3 +9,8 @@ export function recordClip(stream: MediaStream, onClip: (clip: Blob) => void) {
   machine.start();
   return machine;
 }
+
+export function dropClip(machine: MediaRecorder) {
+  machine.onstop = null;
+  machine.stream.getTracks().forEach((track) => track.stop());
+}

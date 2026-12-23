@@ -2,6 +2,7 @@ import { useEffect, useRef, type RefObject } from "react";
 import type { ServerMessage } from "../chat/serverMessages";
 
 const RECONNECT_DELAY = 1500;
+const SESSION_ENDED = 4401;
 
 type SocketEvents = { onMessage: (message: ServerMessage) => void; onDrop: () => void };
 
@@ -21,7 +22,8 @@ function dropSocket(socket: RefObject<WebSocket | null>) {
 function openSocket(socket: RefObject<WebSocket | null>, latest: RefObject<SocketEvents>) {
   const next = new WebSocket(socketAddress());
   next.onmessage = (event) => latest.current.onMessage(JSON.parse(event.data));
-  next.onclose = () => {
+  next.onclose = (event) => {
+    if (event.code === SESSION_ENDED) return window.location.assign("/login");
     latest.current.onDrop();
     setTimeout(() => {
       if (socket.current === next) openSocket(socket, latest);

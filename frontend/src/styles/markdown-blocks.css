@@ -1,0 +1,87 @@
+.code-block {
+  margin: 0 0 12px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--sidebar);
+  text-align: start;
+}
+
+.code-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-block: 2px;
+  padding-inline: 14px 4px;
+  border-block-end: 1px solid var(--line);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+}
+
+.code-top .copy-button {
+  min-block-size: 32px;
+  padding: 2px 12px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-read);
+  font-size: var(--text-label);
+}
+
+.code-top .copy-button:hover {
+  border-color: var(--line);
+  color: var(--text);
+}
+
+.code-block pre {
+  margin: 0;
+  padding: 12px 14px;
+  overflow-x: auto;
+  line-height: 1.6;
+}
+
+.code-block pre code {
+  padding: 0;
+  background: none;
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  white-space: pre;
+}
+
+:is(.code-block pre, .table-scroll):focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: -3px;
+}
+
+.table-scroll {
+  margin: 0 0 12px;
+  overflow-x: auto;
+}
+
+.table-scroll table {
+  border-collapse: collapse;
+  font-size: var(--text-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.table-scroll :is(th, td) {
+  min-inline-size: 72px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  overflow-wrap: normal;
+  text-align: start;
+  vertical-align: top;
+}
+
+.table-scroll th {
+  background: var(--raised);
+  font-weight: 600;
+}
+
+@media (pointer: coarse) {
+  .code-top .copy-button {
+    min-block-size: 44px;
+  }
+}

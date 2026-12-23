@@ -1,4 +1,4 @@
-import type { ChatItem, ChatState, ReplyItem, SavedMessage } from "./chatTypes";
+import type { ChatItem, ChatState, ReplyItem, SavedMessage, UserItem } from "./chatTypes";
 
 let lastId = 0;
 
@@ -12,7 +12,7 @@ export function makeReply(text: string, tools: boolean): ReplyItem {
 }
 
 export function makeSavedItem(message: SavedMessage): ChatItem {
-  if (message.role === "user") return { kind: "user", id: newId(), text: message.text };
+  if (message.role === "user") return { kind: "user", id: newId(), text: message.text, files: message.files };
   return { ...makeReply(message.text, true), fileReport: message.fileReport };
 }
 
@@ -36,7 +36,7 @@ export function findReply(state: ChatState) {
 
 export function dropEmptyReply(state: ChatState): ChatState {
   const reply = findReply(state);
-  if (!reply || (reply.kind === "reply" && (reply.text || reply.fileReport))) return state;
+  if (!reply || (reply.kind === "reply" && (reply.text || reply.problem || reply.fileReport))) return state;
   return { ...state, items: state.items.filter((item) => item.id !== reply.id), replyId: "" };
 }
 
@@ -50,10 +50,15 @@ export function finishReply(state: ChatState): ChatState {
   return { ...stopped, items: stopped.items.map(closePermission), replyId: "", busy: false };
 }
 
-export function askedBefore(items: ChatItem[], index: number) {
-  for (let place = index - 1; place >= 0; place -= 1) {
-    const item = items[place];
-    if (item.kind === "user") return item.text;
+export function lastAsked(items: ChatItem[]) {
+  let asked: UserItem | undefined;
+  for (const item of items) {
+    if (item.kind === "user") asked = item;
   }
-  return "";
+  return asked;
+}
+
+export function askedBefore(items: ChatItem[], replyId: string) {
+  const place = items.findIndex((item) => item.id === replyId);
+  return lastAsked(items.slice(0, place));
 }

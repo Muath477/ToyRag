@@ -20,7 +20,30 @@
   text-overflow: ellipsis;
 }
 
+button.file-chip {
+  gap: var(--space-1);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+button.file-chip:hover {
+  border-color: var(--muted);
+  color: var(--text);
+}
+
+button.file-chip:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.file-chip bdi {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .file-chip.bad {
+  max-inline-size: 100%;
+  white-space: normal;
   border-color: var(--danger);
   color: var(--danger);
 }

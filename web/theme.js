@@ -9,6 +9,7 @@ if (savedTheme === "system") {
 if (localStorage.getItem("toyrag-accent")) {
   themeRoot.dataset.accent = localStorage.getItem("toyrag-accent");
 }
-if (localStorage.getItem("toyrag-sidebar") === "closed") {
+const narrowScreen = matchMedia("(max-width: 860px)").matches;
+if (narrowScreen || localStorage.getItem("toyrag-sidebar") === "closed") {
   themeRoot.dataset.sidebar = "closed";
 }

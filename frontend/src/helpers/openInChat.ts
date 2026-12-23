@@ -1,3 +1,3 @@
-export function openInChat(text: string) {
-  window.location.assign(`/?use=${encodeURIComponent(text)}`);
+export function chatAddress(command: string) {
+  return `/?use=${encodeURIComponent(command)}`;
 }

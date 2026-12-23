@@ -6,8 +6,8 @@ export function listMyAgents() {
   return getJson<MyAgent[]>("/api/my-agents");
 }
 
-export function saveAgent(agent: MyAgent) {
-  return sendJson<{ name: string }>("/api/agents", "POST", agent);
+export function saveAgent(agent: MyAgent, replace: boolean) {
+  return sendJson<{ name: string }>("/api/agents", "POST", { ...agent, replace });
 }
 
 export function removeAgent(name: string) {

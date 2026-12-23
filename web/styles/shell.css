@@ -5,7 +5,7 @@
 
 body {
   margin: 0;
-  min-height: 100vh;
+  min-block-size: 100dvh;
   display: flex;
   background: var(--bg);
   color: var(--text);
@@ -80,41 +80,24 @@ html {
   display: flex;
 }
 
+[data-sidebar="closed"] .chat > .top-bar {
+  padding-block: 2px;
+  pointer-events: none;
+}
+
+.top-bar .icon-button {
+  pointer-events: auto;
+}
+
+[data-sidebar="closed"] .chat > .run-meter {
+  min-block-size: 48px;
+  padding-inline-end: 64px;
+}
+
 .visually-hidden {
   position: absolute;
   inline-size: 1px;
   block-size: 1px;
   overflow: hidden;
   clip-path: inset(50%);
-}
-
-@media (max-width: 860px) {
-  .sidebar {
-    position: fixed;
-    inset-block: 0;
-    inset-inline-start: 0;
-    z-index: 20;
-    inline-size: min(300px, 86vw);
-    box-shadow: var(--shadow-block);
-  }
-
-  :root:not([data-sidebar="closed"]) .sidebar-scrim {
-    display: block;
-    position: fixed;
-    inset: 0;
-    z-index: 10;
-    background: var(--scrim);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .sidebar {
-    animation: sidebar-in 180ms ease-out;
-  }
-}
-
-@keyframes sidebar-in {
-  from {
-    opacity: 0.6;
-  }
 }

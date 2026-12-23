@@ -9,7 +9,7 @@ export default function EnginePanel({ ram }: { ram: number }) {
   const { data: state, isError } = useQuery({ queryKey: ["engine"], queryFn: readEngine });
   const [problem, setProblem] = useState("");
   const pick = (engine: EngineName) =>
-    chooseEngine(engine).then((saved) => { setProblem(""); queryClient.setQueryData(["engine"], saved); }, () => setProblem("ما قدرت أغيّر المحرّك، جرّب مرة ثانية."));
+    chooseEngine(engine).then((saved) => { setProblem(""); queryClient.setQueryData(["engine"], saved); }, (failure: Error) => setProblem(failure.message));
   const engines = Object.keys(ENGINE_NAMES) as EngineName[];
   return (
     <section className="panel" aria-labelledby="engine-title">

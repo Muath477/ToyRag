@@ -1,21 +1,67 @@
 .login-form {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 14px;
+}
+
+.login-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.login-field label {
+  padding-inline: 4px;
+  font-size: var(--text-label);
+}
+
+.login-hint {
+  margin: 0;
+  padding-inline: 4px;
+  color: var(--muted);
+  font-size: var(--text-label);
+}
+
+.password-box {
+  position: relative;
+}
+
+.password-box input {
+  padding-inline-start: 72px;
+}
+
+.password-box button {
+  position: absolute;
+  inset-block: 4px;
+  inset-inline-end: 6px;
+  min-inline-size: 56px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--text-label);
+  cursor: pointer;
+}
+
+.password-box button:hover {
+  color: var(--text);
 }
 
 .login-form input {
-  border: 1px solid var(--line);
+  border: 1px solid color-mix(in srgb, var(--muted) 65%, var(--line));
   background: transparent;
   color: var(--text);
   text-align: start;
 }
 
-.login-form input::placeholder {
-  color: var(--muted);
+.login-form input:autofill {
+  box-shadow: inset 0 0 0 60px var(--bg);
+  -webkit-text-fill-color: var(--text);
 }
 
 .login-form input:focus-visible,
+.password-box button:focus-visible,
 .google-button:focus-visible,
 .login-submit:focus-visible,
 .login-switch button:focus-visible,
@@ -56,7 +102,7 @@
 .login-switch {
   margin: 24px 0 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-label);
   text-align: center;
 }
 
@@ -70,8 +116,4 @@
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
-}
-
-.login-form input[dir="ltr"]:placeholder-shown {
-  direction: rtl;
 }

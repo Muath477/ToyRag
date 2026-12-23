@@ -1,15 +1,17 @@
-.mcp-status,
-.browser-box p,
-.server-url {
-  color: var(--muted);
-}
-
 .mcp-form,
-.browser-box {
-  padding: 16px;
+.ready-box {
+  padding: var(--space-4);
   border: var(--border-chunky);
   border-radius: var(--radius-lg);
   background: var(--surface);
+}
+
+.mcp-form h2,
+.ready-box h2,
+.saved-servers h2 {
+  margin: 0;
+  font-size: var(--text-title);
+  line-height: var(--leading-tight);
 }
 
 .mcp-form {
@@ -19,101 +21,68 @@
   align-items: center;
 }
 
+.mcp-form h2 {
+  grid-column: 1 / -1;
+}
+
 .mcp-form input,
 .mcp-form select {
+  min-inline-size: 0;
+  min-block-size: 40px;
   padding: 8px 10px;
-  border: 1px solid var(--line);
+  border: 1px solid color-mix(in srgb, var(--muted) 65%, var(--line));
   border-radius: var(--radius-sm);
   background: var(--raised);
   color: var(--text);
   font: inherit;
 }
 
-.command-hint {
-  grid-column: 2;
-  margin: 0;
+.mcp-form input::placeholder {
   color: var(--muted);
-  font-size: 14px;
-}
-
-.mcp-form [hidden] {
-  display: none;
-}
-
-.mcp-form button {
-  grid-column: 2;
-  justify-self: start;
 }
 
 .mcp-form input:focus-visible,
-.mcp-form select:focus-visible,
-.remove-button:focus-visible {
+.mcp-form select:focus-visible {
   outline: 3px solid var(--blue);
   outline-offset: 2px;
 }
 
-.server-list {
+.form-hint {
+  grid-column: 2;
   margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  color: var(--muted);
+  font-size: var(--text-label);
 }
 
-.server-list li {
+.mcp-actions {
+  grid-column: 2;
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--surface);
+  gap: var(--space-2) var(--space-3);
 }
 
-.server-list li div {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-inline-size: 0;
-}
-
-.server-url {
-  overflow-wrap: anywhere;
-  font-family: var(--font-mono);
-  font-size: 14px;
-}
-
-.remove-button {
-  padding: 6px 12px;
-  border: var(--border-chunky);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--danger);
-  font: inherit;
-  cursor: pointer;
-}
-
-.browser-box {
-  display: flex;
-  flex-direction: column;
-  align-items: start;
-  gap: 8px;
-}
-
-.browser-box h2,
-.browser-box p {
+.save-note {
   margin: 0;
+  color: var(--text);
 }
 
-.browser-box code {
-  padding: 6px 10px;
-  border-radius: var(--radius-sm);
-  background: var(--raised);
-  font-family: var(--font-mono);
+.save-note[data-problem="true"] {
+  color: var(--danger);
 }
 
-.browser-box .whatsapp-warning {
-  color: var(--orange);
+.save-note:empty,
+.mcp-status:empty {
+  display: none;
+}
+
+@media (max-width: 520px) {
+  .mcp-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .form-hint,
+  .mcp-actions {
+    grid-column: 1;
+  }
 }

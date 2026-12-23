@@ -1,24 +1,21 @@
-import { useQueryClient } from "@tanstack/react-query";
+import type { ReactNode } from "react";
+import SaveNote from "./SaveNote";
 import { addReadyServer } from "../../api/mcpServers";
-import { READY_SERVERS, addedText } from "../../words/mcpWords";
+import { useSaveServer } from "../../hooks/useSaveServer";
+import { READY_SERVERS, type ReadyKind } from "../../words/mcpWords";
 
-type ReadyServerBoxProps = { kind: "browser" | "whatsapp"; setStatus: (text: string) => void };
-
-export default function ReadyServerBox({ kind, setStatus }: ReadyServerBoxProps) {
-  const queryClient = useQueryClient();
+export default function ReadyServerBox({ kind, children }: { kind: ReadyKind; children?: ReactNode }) {
+  const { saving, result, save } = useSaveServer();
   const box = READY_SERVERS[kind];
-  const add = async () => {
-    const added = await addReadyServer(kind).then(() => true, () => false);
-    setStatus(added ? addedText(box.name) : `ما قدرت أضيف ${box.name}.`);
-    queryClient.invalidateQueries({ queryKey: ["mcp-servers"] });
-  };
   return (
-    <section className="browser-box" aria-label={box.title}>
+    <section className="ready-box" aria-label={box.title}>
       <h2>{box.title}</h2>
       <p>{box.text}</p>
-      {"command" in box && <code dir="ltr">{box.command}</code>}
-      {"warning" in box && <p className="whatsapp-warning">{box.warning}</p>}
-      <button className="block-button" type="button" onClick={add}>{box.button}</button>
+      {children}
+      <button className="quiet-button" type="button" disabled={saving} onClick={() => save(addReadyServer(kind), box.name)}>
+        {saving ? "أحفظ..." : box.button}
+      </button>
+      <SaveNote result={result} />
     </section>
   );
 }

@@ -1,0 +1,34 @@
+.load-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.load-rows i {
+  block-size: 46px;
+  border-radius: var(--radius-sm);
+  background: var(--raised);
+  animation: load-pulse 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes load-pulse {
+  to {
+    opacity: 0.45;
+  }
+}
+
+.load-problem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-md);
+}
+
+.load-problem p {
+  flex: 1 1 200px;
+  margin: 0;
+}

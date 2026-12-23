@@ -6,7 +6,7 @@ export const EMPTY_WORKFLOW: Workflow = { name: "", description: "", steps: [EMP
 export function modelOptions(choices: StepChoices) {
   const options = [{ value: "", label: "موديل المحادثة" }];
   for (const model of choices.models) {
-    options.push({ value: model.id, label: `${model.id} (${model.where === "local" ? "لوكل" : "API"})` });
+    options.push({ value: model.id, label: `${model.id} (${model.where === "local" ? "على جهازك" : "API"})` });
   }
   return options;
 }

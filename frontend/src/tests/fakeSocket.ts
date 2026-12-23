@@ -6,7 +6,7 @@ export class FakeSocket {
   readyState = 1;
   sent: Record<string, unknown>[] = [];
   onmessage: ((event: { data: string }) => void) | null = null;
-  onclose: (() => void) | null = null;
+  onclose: ((event: { code: number }) => void) | null = null;
 
   constructor() {
     FakeSocket.last = this;
@@ -18,6 +18,11 @@ export class FakeSocket {
 
   close() {
     this.readyState = 3;
+  }
+
+  drop(code = 1006) {
+    this.readyState = 3;
+    this.onclose?.({ code });
   }
 
   answer(message: Record<string, unknown>) {

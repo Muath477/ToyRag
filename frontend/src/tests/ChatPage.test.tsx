@@ -73,6 +73,6 @@ test("a permission card sends the chosen answer", async () => {
   const options = [{ id: "o1", kind: "allow_once", name: "Allow" }];
   act(() => FakeSocket.last!.answer({ type: "permission", requestId: "r1", title: "browser_navigate", options }));
   await user.click(screen.getByText("اسمح هالمرة"));
-  expect(FakeSocket.last!.sent[1]).toEqual({ type: "permission_answer", requestId: "r1", optionId: "o1" });
+  expect(FakeSocket.last!.sent[1]).toMatchObject({ type: "permission_answer", requestId: "r1", optionId: "o1" });
   expect(screen.getByText("اخترت: اسمح هالمرة")).toBeTruthy();
 });

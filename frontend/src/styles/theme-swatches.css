@@ -1,0 +1,39 @@
+[data-swatch="red"] {
+  --swatch: #E05A48;
+}
+
+[data-swatch="blue"] {
+  --swatch: #4E8FD4;
+}
+
+[data-swatch="green"] {
+  --swatch: #4FB97C;
+}
+
+[data-swatch="purple"] {
+  --swatch: #A97BD0;
+}
+
+[data-swatch="orange"] {
+  --swatch: #D08B3F;
+}
+
+[data-theme="light"] [data-swatch="red"] {
+  --swatch: #BE3B2A;
+}
+
+[data-theme="light"] [data-swatch="blue"] {
+  --swatch: #1F5FA8;
+}
+
+[data-theme="light"] [data-swatch="green"] {
+  --swatch: #126B33;
+}
+
+[data-theme="light"] [data-swatch="purple"] {
+  --swatch: #6B3A9E;
+}
+
+[data-theme="light"] [data-swatch="orange"] {
+  --swatch: #8A5B12;
+}

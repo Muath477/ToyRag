@@ -2,7 +2,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-block-start: -12px;
 }
 
 .source-chip {
@@ -12,7 +11,7 @@
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--text-micro);
   text-overflow: ellipsis;
   white-space: nowrap;
 }

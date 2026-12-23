@@ -18,11 +18,13 @@
 }
 
 .composer-box textarea {
+  field-sizing: content;
+  inline-size: 100%;
   padding: 0 var(--space-1);
   border: none;
   resize: none;
   min-block-size: 52px;
-  max-block-size: 208px;
+  max-block-size: 224px;
   background: transparent;
   color: var(--text);
   font: inherit;

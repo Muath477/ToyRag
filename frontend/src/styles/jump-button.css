@@ -1,0 +1,33 @@
+.jump-button {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 1;
+  align-self: center;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 40px;
+  padding: 6px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-label);
+  cursor: pointer;
+}
+
+.jump-button:hover {
+  border-color: var(--text);
+}
+
+.jump-button:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.jump-button .icon {
+  inline-size: 16px;
+  block-size: 16px;
+}
